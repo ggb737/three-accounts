@@ -395,6 +395,24 @@ tr{scroll-margin-top:20px}
 .td-start-card{background:var(--accentBg)}
 .td-start-title{font-size:18px;font-weight:700;line-height:1.5}
 .td-start-meta{font-size:13px;color:var(--text2);margin-top:5px}
+.td-start-guide{font-size:13px;line-height:1.65;margin-top:9px;padding-top:9px;border-top:1px solid var(--border)}
+.td-subtitle{font-size:13px;font-weight:600;color:var(--text2);margin:4px 0 8px}
+.td-goal-card{padding:14px 0;border-top:1px solid var(--border)}
+.td-goal-card:first-child{border-top:none;padding-top:0}
+.td-goal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.td-goal-name{font-size:12px;color:var(--accent);font-weight:600;line-height:1.5}
+.td-goal-time{font-size:12px;color:var(--text2);white-space:nowrap}
+.td-goal-title{font-size:16px;font-weight:600;line-height:1.5;margin-top:4px}
+.td-goal-card.done .td-goal-title{text-decoration:line-through;color:var(--text2)}
+.td-goal-label{font-size:12px;font-weight:600;margin-top:10px}
+.td-goal-steps{margin:5px 0 0;padding-left:20px;font-size:13px;line-height:1.7;color:var(--text)}
+.td-goal-note{font-size:13px;line-height:1.65;margin-top:6px}
+.td-goal-minimum{font-size:13px;line-height:1.65;margin-top:10px;padding:9px 11px;background:var(--accentBg);border-radius:8px}
+.td-goal-review{font-size:12px;color:var(--text2);line-height:1.6;margin-top:9px}
+.td-goal-done-btn{width:100%;min-height:44px;margin-top:12px}
+.td-other-title{margin-top:16px;padding-top:12px;border-top:1px solid var(--border)}
+.goal-path{font-size:13px;line-height:1.7;color:var(--text2);padding:8px 0}
+.goal-path ol{margin:6px 0 0;padding-left:20px}
 .td-brief-section{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
 .td-brief-section:first-child{margin-top:0;padding-top:0;border-top:none}
 .td-brief-title{font-size:13px;font-weight:600;margin-bottom:6px}
@@ -489,6 +507,8 @@ body.full-mode .legacy-form.chip-row{display:flex !important}
 
         <div class="card">
             <h2 style="font-size:16px;font-weight:600;margin-bottom:10px;">今天要做哪些事</h2>
+            <div class="td-subtitle">今日目标</div>
+            <div id="td-goals"></div>
             <div id="td-todos"></div>
         </div>
 
@@ -2066,8 +2086,13 @@ const Core = (() => {
                     if (p.period !== undefined) pl.period = p.period;
                     if (p.reward !== undefined) pl.reward = p.reward;
                     if (p.punish !== undefined) pl.punish = p.punish;
+                    if (p.status !== undefined) {
+                        if (!['next', 'doing', 'done', 'someday'].includes(p.status)) return { ok: false, error: '执行点状态无效' };
+                        pl.status = p.status;
+                        pl.doneAt = p.status === 'done' ? todayStr() : null;
+                    }
                     await saveGoalsCloud();
-                    RenderBus.emitAll(['execution', 'goals', 'rhythm']);
+                    RenderBus.emitAll(['execution', 'goals', 'rhythm', 'today', 'review', 'secretary']);
                     return { ok: true };
                 }
             }
@@ -2122,11 +2147,11 @@ const Core = (() => {
         query(module, opts) { const fn = QUERY_MAP[module]; return fn ? fn() : null; },
 
         /** 今日聚合视图：从现有模块数据实时聚合，不新增存储。
-         *  @returns {{date:string, timeline:Array, todos:Array, startWith:Object|null, promises:Array, anomalies:Array, healthBrief:Object, newsBriefing:Object|null}} */
+         *  @returns {{date:string, timeline:Array, todos:Array, goalActions:Array, startWith:Object|null, promises:Array, anomalies:Array, healthBrief:Object, newsBriefing:Object|null}} */
         queryToday() {
             const today = todayStr();
             const yesterday = addDays(today, -1);
-            const r = { date: today, timeline: [], todos: [], startWith: null, promises: [], anomalies: [], healthBrief: { sleep: null, energy: null, exercise: { count: 0, totalMinutes: 0, items: [] } }, newsBriefing: null };
+            const r = { date: today, timeline: [], todos: [], goalActions: [], startWith: null, promises: [], anomalies: [], healthBrief: { sleep: null, energy: null, exercise: { count: 0, totalMinutes: 0, items: [] } }, newsBriefing: null };
             const sleepHours = (s) => {
                 if (!s || !s.start_time || !s.end_time) return null;
                 const p = (v) => v.split(':').map(Number);
@@ -2148,15 +2173,26 @@ const Core = (() => {
             state.goalData.goals.forEach(g => {
                 if (g.status !== 'active') return;
                 g.plans.forEach(p => {
-                    if (p.due !== today || (p.status !== 'next' && p.status !== 'doing')) return;
-                    todos.push({ id: p.id, title: p.work, priority: 'mid', module: 'goal' });
+                    if (p.due !== today || p.status === 'someday') return;
+                    const guide = p.guide || {};
+                    r.goalActions.push({
+                        id: p.id, goalId: g.id, goalTitle: g.title, title: p.work, status: p.status,
+                        minutes: Number.isFinite(Number(guide.minutes)) ? Number(guide.minutes) : null,
+                        steps: Array.isArray(guide.steps) ? guide.steps : [], doneWhen: guide.doneWhen || '',
+                        minimum: guide.minimum || '', reviewPrompt: guide.reviewPrompt || '',
+                        order: { gl_personal_fitness: 1, gl_personal_english: 2, gl_personal_python: 3, gl_personal_reading: 4 }[g.id] || 20
+                    });
+                    if (p.status === 'next' || p.status === 'doing') todos.push({ id: p.id, title: p.work, priority: 'mid', module: 'goal' });
                 });
             });
+            r.goalActions.sort((a, b) => a.order - b.order);
             state.habits.forEach(h => {
                 if (!(h.dates || []).includes(today)) todos.push({ id: h.id, title: h.name, priority: 'low', module: 'habit' });
             });
             r.todos = todos.sort((a, b) => prio[a.priority] - prio[b.priority]);
-            r.startWith = r.todos[0] || null;
+            const first = r.todos[0] || null;
+            const firstAction = first ? r.goalActions.find(a => a.id === first.id) : null;
+            r.startWith = firstAction ? Object.assign({}, first, { goalTitle: firstAction.goalTitle, firstStep: firstAction.steps[0] || '', minimum: firstAction.minimum }) : first;
             /* ③ 承诺：活跃目标里带外部验证方式（feedback 非空）且未过期的 KR */
             state.goalData.goals.forEach(g => {
                 if (g.status !== 'active') return;
@@ -2437,13 +2473,25 @@ const Core = (() => {
          *  @returns {Promise<{ok:boolean, id?:string, error?:string}>} */
         async update(id, patch) {
             const t0 = Date.now();
-            const card = state.cards[id];
+            let card = state.cards[id];
+            /* 今日目标可直接操作既有执行点：首次操作时补登记为 Core 卡片，仍走统一 update 链路 */
+            if (!card) {
+                for (const g of state.goalData.goals) {
+                    const pl = g.plans.find(x => x.id === id);
+                    if (!pl) continue;
+                    card = { id, module: 'goal', type: 'plan', title: pl.work, fields: { work: pl.work, due: pl.due, period: pl.period, reward: pl.reward || '', punish: pl.punish || '', status: pl.status }, time: pl.due || todayStr(), confidence: 1, sourceText: '今日目标执行点', status: 'confirmed' };
+                    state.cards[id] = card;
+                    break;
+                }
+            }
             if (!card) return { ok: false, error: '卡片不存在：' + id };
             if (card.status === 'revoked') return { ok: false, error: '卡片已撤销，不能再改' };
             const p = (patch && typeof patch === 'object') ? ((patch.fields && typeof patch.fields === 'object') ? patch.fields : patch) : {};
             const wl = FIELD_WHITELIST[card.module] && FIELD_WHITELIST[card.module][card.type] || [];
+            /* status 只允许在 update 既有执行点时使用，不进入 parse/commit 的字段白名单 */
+            const updateWl = card.module === 'goal' && card.type === 'plan' ? wl.concat('status') : wl;
             const clean = {};
-            wl.forEach(k => { if (p[k] !== undefined) clean[k] = p[k]; });
+            updateWl.forEach(k => { if (p[k] !== undefined) clean[k] = p[k]; });
             if (!Object.keys(clean).length) return { ok: false, error: '没有可更新的字段' };
             const before = JSON.parse(JSON.stringify(card.fields || {}));
             const r = await updateByModule(card, clean);
@@ -2939,6 +2987,7 @@ function loadCache() {
         Core.state.wardrobeLog = d.wardrobeLog || Core.state.wardrobeLog;
         if (d.schedule) { Core.state.scheduleData = { tasks: [], ...d.schedule }; Core.state.scheduleData.tasks = Core.state.scheduleData.tasks || []; }
         if (Array.isArray(d.review)) Core.state.reviewHistory = d.review;
+        if (ensurePersonalGoalBlueprints()) saveCache();
         return true;
     } catch (e) { return false; }
 }
@@ -3029,6 +3078,7 @@ async function loadAllFromCloud(silent = false) {
             if (listKey) Core.state.healthData[listKey].push(item);
         });
 
+        if (ensurePersonalGoalBlueprints()) await saveGoalsCloud();
         loadRssFeedsLocal();
         if (Array.isArray(cloudFeeds)) { Core.state.rssFeeds = cloudFeeds; saveRssFeedsLocal(); }
         else if (Core.state.rssFeeds.length) { await pushRssFeedsToCloud(); }
@@ -3095,38 +3145,113 @@ function setupRealtime() {
 const GOAL_PERIODS = { day: '日', week: '周', month: '月', quarter: '季度', year: '年' };
 const GOAL_TRACK = { long: { tag: '🛤️ 长期回报轨道', cls: 'track-long', desc: '杠杆作用 + 不可逆性' }, quick: { tag: '⚡ 快速回报轨道', cls: 'track-quick', desc: '快速兑现价值、改善当下' } };
 
+function personalGoalBlueprints() {
+    const end12 = addDays(todayStr(), 83), end8 = addDays(todayStr(), 55);
+    const act = (title, minutes, steps, doneWhen, minimum, reviewPrompt) => ({ title, minutes, steps, doneWhen, minimum, reviewPrompt });
+    return [
+        {
+            id: 'gl_personal_fitness', title: '健身增肌：62kg → 75kg', why: '先用 12 周建立动作质量和稳定训练，再按周均体重与训练表现渐进，不用短期冲重换取假进度。', track: 'long', status: 'active', createdAt: Date.now(),
+            path: ['第 1–2 周：学习深蹲、推、拉、髋铰链，保留 2–3 次余力', '第 3–8 周：每周 3 次全身训练，动作稳定后小幅增加次数或重量', '第 9–12 周：按周均体重、围度和训练记录调整饮食与训练量'],
+            weekly: '周一／三／五力量训练；每次约 50 分钟，不安排补课式双倍训练。',
+            krs: [
+                { id: 'gkr_personal_weight', text: '体重从 62kg 逐步增至 75kg', baseline: 62, target: 75, current: 62, unit: 'kg', deadline: null, feedback: '每周固定条件称重，比较周平均值，不看单日波动' },
+                { id: 'gkr_personal_training', text: '12 周完成 36 次全身力量训练', target: 36, current: 0, unit: '次', deadline: end12, feedback: '每次记录动作、组数、次数、重量和主观用力感' }
+            ],
+            routine: {
+                1: act('全身力量 A：深蹲 + 推 + 拉', 50, ['热身 5 分钟，并空手试做各主动作 1 组', '深蹲、俯卧撑或卧推、划船各 2–3 组，每组 6–12 次，保留 2–3 次余力', '记录重量和次数，训练后正常吃正餐或加餐'], '完成 3 个主动作并留下训练记录；出现锐痛就停止并换无痛版本', '只做热身和每个主动作 1 组，约 10 分钟；次日不翻倍补偿', '记录重量／次数、用力感，以及是否有疼痛'),
+                3: act('全身力量 B：髋铰链 + 推 + 拉', 50, ['热身 5 分钟，先复习动作轨迹再加重量', '臀桥或罗马尼亚硬拉、肩上推举、下拉或划船各 2–3 组', '记录重量和次数；与上次相比只选择次数或重量的一项小幅增加'], '完成 3 个主动作并留下训练记录，动作质量优先于重量', '只做热身和每个主动作 1 组，约 10 分钟', '哪个动作最稳、哪个动作需要降重量或继续练技术'),
+                5: act('全身力量 A：巩固动作并小幅渐进', 50, ['热身 5 分钟，回顾本周一的训练记录', '重复深蹲、推、拉；同重量多做 1 次，或动作稳定后小幅加重', '记录本周训练感受，周末观察恢复和食欲'], '完成本周第 3 练并记录；不为了凑数牺牲动作质量', '完成每个主动作 1 组就算守住节奏', '本周 3 练是否完成，下周只调整一个变量')
+            }, plans: []
+        },
+        {
+            id: 'gl_personal_english', title: '英语能力：口语交流与阅读（雅思／托福基础期）', why: '先打通用英语基础，再根据实际用途选择雅思或托福，不同时刷两套考试。', track: 'long', status: 'active', createdAt: Date.now(),
+            path: ['第 1–4 周：发音、日常句型、短篇理解，先敢说和读懂大意', '第 5–8 周：跟读仿说、口头复述、观点表达，并完成一次考试诊断', '第 9–12 周：确定雅思或托福其一，把通用能力练习与所选考试题型结合'],
+            weekly: '每天 20 分钟；口语和阅读交替，周日回听录音并调整材料难度。',
+            krs: [
+                { id: 'gkr_personal_speaking', text: '12 周完成 60 次口语输出', target: 60, current: 0, unit: '次', deadline: end12, feedback: '每次保留 1–2 分钟录音或真实对话记录' },
+                { id: 'gkr_personal_reading_en', text: '12 周完成 60 段英语阅读与复述', target: 60, current: 0, unit: '段', deadline: end12, feedback: '能说出主旨和一个细节，不逐词翻译' },
+                { id: 'gkr_personal_exam', text: '完成一次诊断并确定雅思或托福主考试', target: 1, current: 0, unit: '次', deadline: end8, feedback: '记录各单项表现、考试用途和选择理由' }
+            ],
+            routine: {
+                0: act('英语周复盘：回听录音 + 调整材料', 20, ['回听本周一段录音，只挑一个最影响理解的问题', '重读一段旧材料，说出主旨和一个细节', '下周材料只调整一个变量：速度、长度或主题难度'], '留下一段新录音和一句下周调整', '回听 1 分钟并写下一句调整', '本周是否能更快开口，阅读是否还需要逐词翻译'),
+                1: act('口语：跟读并仿说 6 句', 20, ['选 1 分钟以内、能懂七成的音频，听一遍看文本', '逐句跟读 6 句，再不看文本仿说', '录下最后 6 句，回听并标出一个发音或停顿问题'], '完成 6 句录音，并说出一个要改进点', '只跟读 3 句并录音 1 遍，约 5 分钟', '哪一句最不顺，明天只重练这一句'),
+                2: act('阅读：读懂一段并口头复述', 20, ['选一段 100–150 词的短文，先限时读大意', '只查影响理解的 3–5 个词，再读第二遍', '不看文本，用英语说出主旨和一个细节'], '完成一段阅读和 30 秒口头复述', '只读一段并说出一句主旨，约 5 分钟', '生词、长句还是背景知识最影响理解'),
+                3: act('交流：围绕日常主题自问自答', 20, ['选一个主题：今天的工作、一次出行或最近学到的事', '准备 5 个关键词，不逐句写稿', '围绕主题说 2 分钟并录音，再用 3 个问题追问自己'], '完成 2 分钟表达和 3 个问答', '只回答 1 个问题并说满 30 秒', '卡壳时是缺词、缺句型还是缺想法'),
+                4: act('阅读：找出段落逻辑并复述', 20, ['读一段短文，圈出转折、因果或举例词', '用一句中文或英文概括作者意图', '不看文本，用英语复述主旨和一个细节'], '留下段落逻辑标记和一次复述', '只找一个逻辑词并复述一句', '复述时漏掉的是主旨还是细节'),
+                5: act('口语：录一段 2 分钟表达并回听', 20, ['选一个熟悉主题，列 3 个关键词', '连续说 2 分钟，不中途重录', '回听并重说最差的 20 秒'], '保留原录音和修正后的片段', '只说 30 秒并重说一句', '本周同样的错误是否减少'),
+                6: act('综合：阅读后用英语表达观点', 25, ['读一段感兴趣且能懂七成的英文内容', '用英语说主旨、一个细节和自己的看法', '把最不自然的一句改写并再说一遍'], '完成阅读、观点录音和一句改写', '读完只说一句“我同意／不同意，因为……”', '观点表达是否比逐句翻译更自然')
+            }, plans: []
+        },
+        {
+            id: 'gl_personal_python', title: 'Python 编程：完成千锋教育 0 基础课程', why: '课程输入必须配套亲手写代码；以课程实际目录为准，按顺序完成基础语法、综合练习和小项目。', track: 'long', status: 'active', createdAt: Date.now(),
+            path: ['第 1–4 周：运行环境、变量、条件、循环，每节都关闭视频复现', '第 5–8 周：函数、常用数据结构、文件与异常，开始做综合练习', '第 9–12 周：模块和小项目，把不会的问题整理成可复用笔记'],
+            weekly: '周二／四各 45 分钟跟课练习，周六 60 分钟综合练习或项目。',
+            krs: [
+                { id: 'gkr_personal_python_practice', text: '12 周完成 36 次课程配套编码练习', target: 36, current: 0, unit: '次', deadline: end12, feedback: '每次保留可运行代码和一句问题记录' },
+                { id: 'gkr_personal_python_projects', text: '独立完成 3 个可运行 Python 小项目', target: 3, current: 0, unit: '个', deadline: end12, feedback: '不看视频能说明输入、处理和输出，并演示运行' },
+                { id: 'gkr_personal_python_notes', text: '整理 12 份知识点／报错复盘', target: 12, current: 0, unit: '份', deadline: end12, feedback: '记录问题、原因、解决方法和最小示例' }
+            ],
+            routine: {
+                2: act('Python：跟课 1 小节并独立复现', 45, ['按千锋课程当前目录看 1 个小节，不连续刷课', '关闭视频，亲手写出示例并运行', '改一个条件或参数观察结果，记下一句收获或报错'], '代码运行成功，并留下一个改动和一句笔记', '只手写并运行一个最小例子，约 10 分钟', '今天能独立写出什么，哪一步仍依赖视频'),
+                4: act('Python：跟课 1 小节并完成变形练习', 45, ['复习上次笔记后再看当前课程 1 小节', '关闭视频复现代码，再自己出一道变形题', '运行并检查错误，记录一个知识点'], '完成原例和一道变形题，代码均可运行', '只复现一个例子并改动一处', '报错能否根据提示定位，下一次先检查什么'),
+                6: act('Python：本周综合练习／小项目推进', 60, ['不看新课，列出本周学到的 2–3 个知识点', '用这些知识点完成一个小练习，或推进当前小项目一个功能', '运行测试并整理一条知识点／报错复盘'], '交付一个可运行结果和一份复盘，不以看视频代替编码', '只修复一个报错或写一个函数，约 15 分钟', '是否脱离视频完成，下周项目最小一步是什么')
+            }, plans: []
+        },
+        {
+            id: 'gl_personal_reading', title: '阅读知识拓展：一次专注读完一本书', why: '用低启动成本取代囤书焦虑：固定当前书目，短时间阅读并留下可检索的一句话输出。', track: 'long', status: 'active', createdAt: Date.now(),
+            path: ['第 1 周：只选一本当前最想读的书，确定固定阅读场景', '第 2–11 周：每次 10–15 分钟，只标记一个重点并写一句话', '每本书结束：整理 5 条笔记，写一段总结并选一个可实践点'],
+            weekly: '周一／二／四／六阅读，周日 15 分钟整理；其他书先留在清单，不频繁切换。',
+            krs: [
+                { id: 'gkr_personal_books', text: '12 周读完 2 本当前优先书籍', target: 2, current: 0, unit: '本', deadline: end12, feedback: '以读完并输出一段总结为准，不以翻页数代替理解' },
+                { id: 'gkr_personal_read_notes', text: '积累 60 条一句话阅读笔记', target: 60, current: 0, unit: '条', deadline: end12, feedback: '每条包含一个观点，以及它对自己的一个启发' }
+            ],
+            routine: {
+                0: act('阅读周整理：汇总 5 条笔记', 15, ['只看本周标记，不重读整章', '最多保留 5 条一句话笔记', '选一条最有用的，写成下周一个行动'], '完成最多 5 条笔记和一个行动', '只整理 1 条笔记，约 3 分钟', '哪条知识值得实践，当前书是否仍值得继续'),
+                1: act('阅读：当前书读 10 分钟并写一句', 10, ['只打开当前这一本书，不重新挑书', '读 10 分钟，只标记一个最有用的点', '合上书，用自己的话写一句话'], '留下一个标记和一句话笔记', '读 2 页或 3 分钟，只写一个关键词', '今天这句话对我有什么用'),
+                2: act('阅读：继续当前书并留下一个问题', 10, ['从上次标记处继续读 10 分钟', '标记一个重点或一个不同意的地方', '写一句收获，或一个想继续求证的问题'], '留下一句话笔记或一个问题', '只读 2 页并留下一个问题', '作者是怎样得出结论的，我是否理解'),
+                4: act('阅读：当前书读 10 分钟并联系实际', 10, ['读当前书 10 分钟，不切换书目', '选一个与生活或工作有关的观点', '写一句“我可以在什么场景使用它”'], '留下观点和一个应用场景', '只读 3 分钟并写一句应用', '这条知识是否能转化成具体行动'),
+                6: act('阅读：当前书读 15 分钟并口头复述', 15, ['读当前书 10 分钟', '合上书，用 30 秒说出今天读到的内容', '补写一句笔记；读完一本书时写一段总结'], '完成复述和一句笔记', '只读 2 页并复述一句', '能否不看原文讲清楚一个观点')
+            }, plans: []
+        }
+    ];
+}
+function ensurePersonalGoalBlueprints() {
+    const d = Core.state.goalData;
+    if (!d || !Array.isArray(d.goals)) return false;
+    let changed = false;
+    if ((d.personalBlueprintVersion || 0) < 1) {
+        d.goals.forEach(g => { if (['gl_seed_kaoyan', 'gl_seed_ielts'].includes(g.id) && g.status === 'active') { g.status = 'paused'; changed = true; } });
+        personalGoalBlueprints().forEach(seed => { if (!d.goals.some(g => g.id === seed.id)) { d.goals.push(seed); changed = true; } });
+        d.personalBlueprintVersion = 1;
+        changed = true;
+    }
+    d.personalPlanIndex = d.personalPlanIndex || {};
+    const today = todayStr(), weekday = new Date(today + 'T00:00:00').getDay();
+    d.goals.forEach(g => {
+        if (g.status !== 'active' || !g.routine) return;
+        const spec = g.routine[weekday];
+        if (!spec) return;
+        const id = 'gp_' + g.id.replace(/^gl_/, '') + '_' + today;
+        g.plans = g.plans || [];
+        if (d.personalPlanIndex[id]) return;
+        d.personalPlanIndex[id] = true;
+        changed = true;
+        if (g.plans.some(p => p.id === id)) return;
+        g.plans.push({
+            id, krId: g.krs[0] ? g.krs[0].id : null, period: 'day', work: spec.title, due: today,
+            reward: '', punish: '', status: 'next', doneAt: null,
+            risk: { buffer: '', precontrol: '', plan: '', rebuild: '' }, resource: { current: '', match: '', supplement: '' },
+            feedback: { resistance: '', results: '' }, optimize: { root: '', solution: '', effect: '' },
+            source: 'personal_blueprint', guide: JSON.parse(JSON.stringify(spec))
+        });
+    });
+    return changed;
+}
 function defaultGoalData() {
-    const today = todayStr();
-    const mkDept = () => ({ risk: { buffer: '', precontrol: '', plan: '', rebuild: '' }, resource: { current: '', match: '', supplement: '' }, feedback: { resistance: '', results: '' }, optimize: { root: '', solution: '', effect: '' } });
-    return {
-        goals: [
-            {
-                id: 'gl_seed_kaoyan', title: '2028 年考入北航 VR 学硕', why: '学历跃迁 + 方向切换：长期杠杆且不可逆', track: 'long', status: 'active', createdAt: Date.now(),
-                krs: [
-                    { id: 'gkr_seed_1', text: '考研初试过线进入复试', target: 1, current: 0, unit: '次', deadline: '2027-12-25', feedback: '初试成绩单与当年国家线对比' },
-                    { id: 'gkr_seed_2', text: '复试通过，收到拟录取通知', target: 1, current: 0, unit: '次', deadline: '2028-04-30', feedback: '北航拟录取名单公示' }
-                ],
-                plans: [
-                    Object.assign({ id: 'gp_seed_1', krId: 'gkr_seed_1', period: 'day', work: '数学第三章习题 10 道', due: today, reward: '听一首喜欢的歌', punish: '明早优先补', status: 'next', doneAt: null }, mkDept())
-                ]
-            },
-            {
-                id: 'gl_seed_ielts', title: '雅思总分 7.0', why: '考研英语能力 + 未来出国选项，快速兑现价值', track: 'quick', status: 'active', createdAt: Date.now(),
-                krs: [
-                    { id: 'gkr_seed_3', text: '雅思总分 7.0', target: 7, current: 0, unit: '分', deadline: '2027-06-30', feedback: '每月一次剑桥真题模考分数' }
-                ],
-                plans: [
-                    Object.assign({ id: 'gp_seed_2', krId: 'gkr_seed_3', period: 'day', work: '墨墨背单词 50 个', due: today, reward: '刷 10 分钟视频', punish: '明天背 100 个', status: 'next', doneAt: null }, mkDept()),
-                    Object.assign({ id: 'gp_seed_3', krId: 'gkr_seed_3', period: 'day', work: '赖世雄音标课 1 节', due: today, reward: '一杯奶茶', punish: '周末补 2 节', status: 'next', doneAt: null }, mkDept())
-                ]
-            }
-        ],
-        ideas: [],
-        gate: { date: '', picked: [] },
-        dailyReviews: []
-    };
+    return { goals: personalGoalBlueprints(), ideas: [], gate: { date: '', picked: [] }, dailyReviews: [], personalBlueprintVersion: 0, personalPlanIndex: {} };
 }
 Core.state.goalData = defaultGoalData();
+ensurePersonalGoalBlueprints();
 let gdEditingGoalId = null, gdEditingKrId = null, gdEditingPlanId = null;
 
 async function saveGoalsCloud() {
@@ -3137,7 +3262,11 @@ async function saveGoalsCloud() {
 function goalById(id) { return Core.state.goalData.goals.find(g => g.id === id); }
 function krLocate(id) { for (const g of Core.state.goalData.goals) { const k = g.krs.find(x => x.id === id); if (k) return { goal: g, kr: k }; } return null; }
 function planLocate(id) { for (const g of Core.state.goalData.goals) { const pl = g.plans.find(x => x.id === id); if (pl) return { goal: g, plan: pl }; } return null; }
-function krPct(k) { return k.target > 0 ? Math.min(100, Math.round((k.current / k.target) * 100)) : (k.current >= k.target ? 100 : 0); }
+function krPct(k) {
+    const baseline = k.baseline !== undefined && Number.isFinite(Number(k.baseline)) ? Number(k.baseline) : 0;
+    const current = Number(k.current) || 0, target = Number(k.target) || 0;
+    return target > baseline ? Math.max(0, Math.min(100, Math.round(((current - baseline) / (target - baseline)) * 100))) : (current >= target ? 100 : 0);
+}
 function goalPct(g) {
     if (!g.krs.length) {
         if (!g.plans.length) return 0;
@@ -3314,8 +3443,10 @@ async function saveGoalKr() {
     if (!g) return;
     const text = $('goal-kr-text').value.trim();
     if (!text) return alert('请填写关键结果');
+    const old = gdEditingKrId ? g.krs.find(x => x.id === gdEditingKrId) : null;
     const data = {
         id: gdEditingKrId || ('gkr_' + Date.now() + Math.random().toString(36).slice(2, 6)),
+        baseline: old && old.baseline !== undefined ? old.baseline : undefined,
         text: text,
         current: parseFloat($('goal-kr-current').value) || 0,
         target: parseFloat($('goal-kr-target').value) || 1,
@@ -3376,7 +3507,9 @@ async function saveGoalPlan() {
         risk: (old && old.risk) || { buffer: '', precontrol: '', plan: '', rebuild: '' },
         resource: (old && old.resource) || { current: '', match: '', supplement: '' },
         feedback: (old && old.feedback) || { resistance: '', results: '' },
-        optimize: (old && old.optimize) || { root: '', solution: '', effect: '' }
+        optimize: (old && old.optimize) || { root: '', solution: '', effect: '' },
+        source: old && old.source ? old.source : undefined,
+        guide: old && old.guide ? old.guide : undefined
     };
     if (gdEditingPlanId) g.plans = g.plans.map(x => x.id === gdEditingPlanId ? data : x);
     else g.plans.push(data);
@@ -3466,6 +3599,7 @@ function renderGoalManageList() {
             '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"><button class="btn btn-secondary btn-sm" data-action="goal-edit" data-id="' + g.id + '">✏️</button><button class="btn btn-primary btn-sm" data-action="goal-kr-add" data-goal="' + g.id + '">＋KR</button><button class="btn btn-primary btn-sm" data-action="goal-plan-add" data-goal="' + g.id + '">＋执行点</button><button class="btn btn-danger btn-sm" data-action="goal-del" data-id="' + g.id + '">删除</button></div>' +
             '<div class="goal-big-bar"><div class="goal-big-fill" style="width:' + pct + '%"></div></div>' +
             (g.why ? '<div class="goal-why">💭 ' + esc(g.why) + '</div>' : '') +
+            (Array.isArray(g.path) && g.path.length ? '<details class="goal-kr-fold"><summary>🛤️ 路径与每周节奏</summary><div class="goal-path">' + (g.weekly ? '<b>' + esc(g.weekly) + '</b>' : '') + '<ol>' + g.path.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol></div></details>' : '') +
             '<details class="goal-kr-fold"><summary>🎯 关键结果 ' + g.krs.length + ' 条（含外部反馈）</summary>' + (krHtml || '<div class="empty-hint">暂无 KR</div>') + '</details>' +
             (plansHtml || '<div class="empty-hint">暂无执行点</div>') +
             '</div></details>';
@@ -6666,14 +6800,33 @@ function renderToday() {
             const meta = [];
             if (t.time) meta.push(t.time);
             meta.push((labels[t.priority] || '中') + '优先级', mods[t.module] || t.module);
-            start.innerHTML = '<div class="td-start-title">' + esc(t.title) + '</div><div class="td-start-meta">建议先做 · ' + esc(meta.join(' · ')) + '</div>';
+            let html = '<div class="td-start-title">' + esc(t.title) + '</div><div class="td-start-meta">建议先做 · ' + esc(meta.join(' · ')) + (t.goalTitle ? ' · ' + esc(t.goalTitle) : '') + '</div>';
+            if (t.firstStep) html += '<div class="td-start-guide"><b>第一步：</b>' + esc(t.firstStep) + '</div>';
+            if (t.minimum) html += '<div class="td-start-guide"><b>低状态：</b>' + esc(t.minimum) + '</div>';
+            start.innerHTML = html;
         }
+    }
+
+    const goals = $('td-goals');
+    if (goals) {
+        const list = q.goalActions || [];
+        goals.innerHTML = list.length ? list.map(a => {
+            const done = a.status === 'done';
+            let html = '<div class="td-goal-card' + (done ? ' done' : '') + '"><div class="td-goal-head"><div class="td-goal-name">' + esc(a.goalTitle) + '</div>' + (a.minutes ? '<div class="td-goal-time">约 ' + a.minutes + ' 分钟</div>' : '') + '</div><div class="td-goal-title">' + esc(a.title) + '</div>';
+            if (a.steps.length) html += '<div class="td-goal-label">怎么做</div><ol class="td-goal-steps">' + a.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>';
+            if (a.doneWhen) html += '<div class="td-goal-note"><b>完成标准：</b>' + esc(a.doneWhen) + '</div>';
+            if (a.minimum) html += '<div class="td-goal-minimum"><b>没时间／低状态：</b>' + esc(a.minimum) + '</div>';
+            if (a.reviewPrompt) html += '<div class="td-goal-review">晚间复盘：' + esc(a.reviewPrompt) + '</div>';
+            html += '<button type="button" class="btn ' + (done ? 'btn-secondary' : 'btn-primary') + ' td-goal-done-btn" data-action="td-goal-toggle" data-id="' + esc(a.id) + '" data-done="' + (done ? 'true' : 'false') + '" aria-pressed="' + (done ? 'true' : 'false') + '">' + (done ? '已完成 ✓（点击撤销）' : '标记完成') + '</button></div>';
+            return html;
+        }).join('') + '<button type="button" class="btn btn-secondary td-goal-done-btn" data-action="td-review-open">按今日目标做晚间复盘</button>' : '<div class="empty-hint">今天没有安排目标执行点</div>';
     }
 
     const todos = $('td-todos');
     if (todos) {
-        if (!q.todos.length) todos.innerHTML = '<div class="empty-hint">今天没有待办事项</div>';
-        else todos.innerHTML = q.todos.map((t, i) => '<div class="td-row"><div class="main"><b>' + (i + 1) + '.</b> <span class="td-pri ' + t.priority + '"></span>' + (t.time ? esc(t.time) + ' · ' : '') + esc(t.title) + '</div><div class="side">' + (labels[t.priority] || '中') + ' · ' + (mods[t.module] || t.module) + '</div></div>').join('');
+        const other = q.todos.filter(t => t.module !== 'goal');
+        if (!other.length) todos.innerHTML = (q.goalActions || []).length ? '' : '<div class="empty-hint">今天没有待办事项</div>';
+        else todos.innerHTML = '<div class="td-subtitle td-other-title">其他待办</div>' + other.map((t, i) => '<div class="td-row"><div class="main"><b>' + (i + 1) + '.</b> <span class="td-pri ' + t.priority + '"></span>' + (t.time ? esc(t.time) + ' · ' : '') + esc(t.title) + '</div><div class="side">' + (labels[t.priority] || '中') + ' · ' + (mods[t.module] || t.module) + '</div></div>').join('');
     }
 
     const brief = $('td-briefing');
@@ -6690,6 +6843,11 @@ function renderToday() {
     }
 }
 function tdOpenReview() {
+    const ta = $('td-review-text');
+    if (ta && !ta.value.trim()) {
+        const actions = Core.queryToday().goalActions || [];
+        ta.value = actions.map(a => (a.status === 'done' ? '✅ ' : '⬜ ') + a.goalTitle + '：' + (a.reviewPrompt || a.title)).join('\n');
+    }
     const m = $('td-review-modal');
     if (m) m.classList.add('active');
 }
@@ -6923,9 +7081,17 @@ function showSecAlert() {
     if (b) b.textContent = secAlertQueue[0].body;
     if (m) m.classList.add('active');
 }
+let secGoalPlanDate = todayStr();
 function secTick() {
-    if (!secSchedule.enabled || !currentUser) return;
     const today = todayStr();
+    if (secGoalPlanDate !== today) {
+        secGoalPlanDate = today;
+        if (ensurePersonalGoalBlueprints()) {
+            saveGoalsCloud().catch(e => console.warn('跨日目标执行点保存失败', e));
+            RenderBus.emitAll(['execution', 'goals', 'today', 'review', 'secretary']);
+        }
+    }
+    if (!secSchedule.enabled || !currentUser) return;
     if (secFired.date !== today) secFired = { date: today, slots: {} };
     const now = new Date();
     const hhmm = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
@@ -7244,6 +7410,15 @@ bindEvent('[data-action="td-jump"]', 'click', (e, el) => tdJumpSecretary(el.data
 bindEvent('#td-review-btn', 'click', tdOpenReview);
 bindEvent('#td-review-cancel', 'click', tdCloseReview);
 bindEvent('#td-review-save', 'click', tdSaveReview);
+bindEvent('[data-action="td-review-open"]', 'click', tdOpenReview);
+bindEvent('[data-action="td-goal-toggle"]', 'click', async (e, el) => {
+    if (el.disabled) return;
+    el.disabled = true;
+    try {
+        const r = await Core.update(el.dataset.id, { status: el.dataset.done === 'true' ? 'next' : 'done' });
+        if (!r.ok) alert(r.error || '目标状态保存失败');
+    } finally { el.disabled = false; }
+});
 
 // 回顾页
 bindEvent('[data-action="rv-period"]', 'click', (e, el) => { rvPeriod = ['day', 'week', 'month'].includes(el.dataset.period) ? el.dataset.period : 'week'; reviewCloseDetail(); renderReview(); });
