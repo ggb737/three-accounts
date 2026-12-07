@@ -418,6 +418,49 @@ tr{scroll-margin-top:20px}
 .td-brief-title{font-size:13px;font-weight:600;margin-bottom:6px}
 .td-news-content{font-size:14px;line-height:1.75;color:var(--text)}
 .td-news-content strong{font-weight:600}
+/* ========== 规划面板（执行系统阶段 1） ========== */
+.td-planning-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.td-planning-entry{flex:0 0 auto;min-height:44px}
+.td-planning-summary{font-size:12px;color:var(--accent);margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.planning-box{max-width:680px;max-height:92vh;overflow-y:auto;padding:0}
+.planning-head{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 24px 16px;background:#fff;border-bottom:1px solid var(--border)}
+.planning-head .modal-title{margin-bottom:5px}
+.planning-intro{font-size:12px;color:var(--text2);line-height:1.7}
+.planning-close{min-width:44px;min-height:44px;padding:8px}
+.planning-body{padding:20px 24px 24px}
+.planning-form-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;font-size:15px;font-weight:700}
+.planning-form-note{font-size:12px;color:var(--text2);line-height:1.7;margin:-4px 0 16px;padding:10px 12px;background:var(--accentBg);border-radius:var(--rSm)}
+.planning-field-help{display:block;font-size:12px;color:var(--text3);font-weight:400;line-height:1.6;margin-top:5px}
+.planning-form-actions{display:flex;align-items:center;gap:10px;margin-top:16px}
+.planning-form-actions .btn-primary{flex:1;min-height:44px}
+.planning-message{min-height:20px;margin-top:10px;font-size:12px;line-height:1.6;color:var(--accent)}
+.planning-message.error{color:#c0392b}
+.planning-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 4px;padding-top:18px;border-top:1px solid var(--border);font-size:15px;font-weight:700}
+.planning-list-count{font-size:12px;color:var(--text2);font-weight:400}
+.planning-loop{padding:18px 0;border-bottom:1px solid var(--border)}
+.planning-loop:last-child{border-bottom:none}
+.planning-loop-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.planning-loop-title{font-size:16px;font-weight:700;line-height:1.5;word-break:break-word;flex:1;min-width:160px}
+.planning-status{display:inline-flex;align-items:center;min-height:24px;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;background:#fef3e0;color:#b87000}
+.planning-status.active{background:#e0f2e8;color:#1a7a4a}
+.planning-version{font-size:12px;color:var(--text3)}
+.planning-start{font-size:14px;line-height:1.7;padding:10px 12px;background:var(--accentBg);border-radius:var(--rSm)}
+.planning-start span{display:block;font-size:12px;color:var(--text2);margin-bottom:2px}
+.planning-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin:12px 0 0;font-size:12px;line-height:1.7}
+.planning-facts div{min-width:0}
+.planning-facts dt{color:var(--text3)}
+.planning-facts dd{margin:0;color:var(--text);word-break:break-word}
+.planning-loop-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.planning-loop-actions .btn{min-height:44px}
+.planning-locked{font-size:12px;color:var(--text2);line-height:1.7;margin-top:10px}
+.planning-form-title .btn,[data-action="planning-open"].chip{min-height:44px}
+[data-action="planning-open"].chip{display:inline-flex;align-items:center;cursor:pointer}
+#planning-modal button:focus-visible,[data-action="planning-open"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#planning-modal button:disabled{opacity:.55;cursor:not-allowed}
+.planning-intro,.planning-form-note,.planning-field-help,.planning-list-count,.planning-version,.planning-start span,.planning-facts dt,.planning-locked{color:#616166}
+.planning-status{color:#8a5a00}
+.planning-box .field label,.planning-box .empty-hint{color:#616166}
+@media(max-width:500px){#planning-modal.modal-overlay{padding:0}.planning-box{max-height:100vh;height:100%;border-radius:0}.planning-head{padding:18px 16px 14px}.planning-body{padding:16px}.planning-facts{grid-template-columns:1fr}.planning-loop-actions .btn{flex:1}.td-planning-head{align-items:center}}
 /* ========== 回顾页（阶段 5） ========== */
 .rv-range{font-size:12px;color:var(--text2);margin-left:auto}
 .rv-card{display:block;width:100%;text-align:left;font:inherit;color:var(--text);background:transparent;border:1px solid var(--border);border-radius:var(--rSm);padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:all .15s}
@@ -487,6 +530,7 @@ body.full-mode .legacy-form.chip-row{display:flex !important}
                 <span class="chip" data-action="sec-quick" data-q="note">✏️ 记一笔</span>
                 <span class="chip" data-action="sec-quick" data-q="schedule">📅 加日程</span>
                 <span class="chip" data-action="sec-quick" data-q="ask">💬 问一句</span>
+                <span class="chip" data-action="planning-open" role="button" tabindex="0">做规划</span>
             </div>
         </div>
     </div>
@@ -496,8 +540,14 @@ body.full-mode .legacy-form.chip-row{display:flex !important}
         <h1 class="page-title">今天</h1>
 
         <div class="card">
-            <div class="td-head" id="td-head"></div>
-            <div class="td-summary" id="td-summary"></div>
+            <div class="td-planning-head">
+                <div>
+                    <div class="td-head" id="td-head"></div>
+                    <div class="td-summary" id="td-summary"></div>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm td-planning-entry" data-action="planning-open">规划</button>
+            </div>
+            <div class="td-planning-summary" id="td-planning-summary">查看短期 Loop 草案与已启用规划</div>
         </div>
 
         <div class="card td-start-card">
@@ -525,6 +575,65 @@ body.full-mode .legacy-form.chip-row{display:flex !important}
             <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
                 <button class="btn btn-secondary btn-sm" id="td-review-cancel">取消</button>
                 <button class="btn btn-primary btn-sm" id="td-review-save">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 规划：短期 Loop 草案、查看与确认启用 ========== -->
+    <div class="modal-overlay" id="planning-modal" role="dialog" aria-modal="true" aria-labelledby="planning-title" aria-describedby="planning-intro">
+        <div class="modal-box planning-box">
+            <div class="planning-head">
+                <div>
+                    <div class="modal-title" id="planning-title">规划</div>
+                    <div class="planning-intro" id="planning-intro">只定义“如何开始”，不安排具体任务内容。先保存草案，再由你确认启用。</div>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm planning-close" id="planning-close" aria-label="关闭规划面板">关闭</button>
+            </div>
+            <div class="planning-body">
+                <section aria-labelledby="planning-form-title">
+                    <div class="planning-form-title">
+                        <span id="planning-form-title">新建短期 Loop</span>
+                        <button type="button" class="btn btn-secondary btn-sm" id="planning-new">新建</button>
+                    </div>
+                    <div class="planning-form-note">本阶段只建立规划。启用后不会自动生成今日任务，也不会自动拆解未来内容。</div>
+                    <input type="hidden" id="planning-edit-id">
+                    <div class="field">
+                        <label for="planning-name">规划名称</label>
+                        <input type="text" id="planning-name" maxlength="60" placeholder="例如：健身增肌" autocomplete="off">
+                    </div>
+                    <div class="field">
+                        <label for="planning-start-item">启动项</label>
+                        <input type="text" id="planning-start-item" maxlength="100" placeholder="例如：来到健身房" autocomplete="off">
+                        <span class="planning-field-help">写到达、打开或开始的最小动作；不要写腿举重量、组数等具体执行内容。</span>
+                    </div>
+                    <div class="grid-2">
+                        <div class="field"><label for="planning-start-date">开始日期</label><input type="date" id="planning-start-date"></div>
+                        <div class="field"><label for="planning-end-date">结束日期</label><input type="date" id="planning-end-date"></div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="field">
+                            <label for="planning-frequency">启动频率</label>
+                            <select id="planning-frequency"><option value="1">每周 1 次</option><option value="2">每周 2 次</option><option value="3" selected>每周 3 次</option><option value="4">每周 4 次</option><option value="5">每周 5 次</option><option value="6">每周 6 次</option><option value="7">每周 7 次</option></select>
+                        </div>
+                        <div class="field">
+                            <label for="planning-record-mode">记录方式</label>
+                            <select id="planning-record-mode"><option value="free_text">自由文字记录</option></select>
+                            <span class="planning-field-help">实际记录入口在执行阶段开放。</span>
+                        </div>
+                    </div>
+                    <div class="field"><label for="planning-review-date">复盘日期</label><input type="date" id="planning-review-date"></div>
+                    <div class="planning-form-actions">
+                        <button type="button" class="btn btn-primary" id="planning-save">保存草案</button>
+                    </div>
+                    <div class="planning-message" id="planning-message" role="status" aria-live="polite"></div>
+                </section>
+                <section aria-labelledby="planning-list-title">
+                    <div class="planning-list-head">
+                        <span id="planning-list-title">我的规划</span>
+                        <span class="planning-list-count" id="planning-list-count"></span>
+                    </div>
+                    <div id="planning-list"><div class="empty-hint">还没有规划，先保存一份草案</div></div>
+                </section>
             </div>
         </div>
     </div>
@@ -1489,6 +1598,7 @@ const Core = (() => {
         schedule: () => renderSchedule(),
         goal: () => renderGoals(),
         goals: () => renderGoals(),
+        planning: () => renderPlanning(),
         accounts: () => renderAccounts(),
         finance: () => renderAccounts(),
         rhythm: () => renderRhythm(),
@@ -1519,7 +1629,8 @@ const Core = (() => {
         goal: {
             plan: ['goalKeyword', 'work', 'due', 'period', 'reward', 'punish'],
             review: ['done', 'fail', 'adjust'],
-            create: ['title', 'why', 'deadline', 'done', 'week']
+            create: ['title', 'why', 'deadline', 'done', 'week'],
+            loop: ['title', 'startItem', 'startDate', 'endDate', 'timesPerWeek', 'recordMode', 'reviewDate']
         },
         health: {
             sleep: ['start', 'end', 'feeling', 'note'],
@@ -1544,6 +1655,42 @@ const Core = (() => {
         if (state.debugLogs.length > 200) state.debugLogs.length = 200;
     }
     function clamp(n, lo, hi) { n = parseFloat(n); if (isNaN(n)) return lo; return Math.max(lo, Math.min(hi, n)); }
+
+    /* ---------- 执行系统：短期 Loop 规划（草案与启用版本分离） ---------- */
+    function getLoopSystem() {
+        if (!state.goalData) state.goalData = defaultGoalData();
+        if (!state.goalData.loopSystem || typeof state.goalData.loopSystem !== 'object' || Array.isArray(state.goalData.loopSystem)) state.goalData.loopSystem = { schemaVersion: 1, loops: [] };
+        if (!Array.isArray(state.goalData.loopSystem.loops)) state.goalData.loopSystem.loops = [];
+        state.goalData.loopSystem.schemaVersion = 1;
+        return state.goalData.loopSystem;
+    }
+    function loopFields(loop) {
+        return {
+            title: String(loop.title || ''), startItem: String(loop.startItem || ''),
+            startDate: String(loop.startDate || ''), endDate: String(loop.endDate || ''),
+            timesPerWeek: Number(loop.timesPerWeek), recordMode: String(loop.recordMode || 'free_text'),
+            reviewDate: String(loop.reviewDate || '')
+        };
+    }
+    function findLoop(id) { return getLoopSystem().loops.find(loop => String(loop.id) === String(id)) || null; }
+    function ensureLoopCard(id) {
+        if (state.cards[id]) return state.cards[id];
+        const loop = findLoop(id);
+        if (!loop) return null;
+        const card = { id: loop.id, module: 'goal', type: 'loop', title: loop.title, fields: loopFields(loop), time: loop.startDate, confidence: 1, sourceText: '规划面板', status: 'committed', committedAt: loop.createdAt || Date.now(), _recordType: 'loop' };
+        state.cards[id] = card;
+        return card;
+    }
+    async function mutateLoopSystem(mutator) {
+        const before = JSON.stringify(getLoopSystem());
+        const result = mutator(getLoopSystem());
+        if (!result || !result.ok) return result || { ok: false, error: '规划操作失败' };
+        const saved = await saveGoalsCloud();
+        if (saved) return result;
+        state.goalData.loopSystem = JSON.parse(before);
+        saveCache();
+        return { ok: false, error: '规划保存失败，请检查网络后重试' };
+    }
 
     /* ---------- 本地规则解析（无 API Key 兜底；分类/账户/时间默认全部读 Core.state.rules） ---------- */
     const WEEK_MAP = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '日': 0, '天': 0 };
@@ -1793,6 +1940,17 @@ const Core = (() => {
             if (type === 'plan') { if (!str(f.work)) return { ok: false, error: '请说明执行点内容' }; if (f.due && !isValidDay(f.due)) return { ok: false, error: '日期格式无效' }; return { ok: true }; }
             if (type === 'review') { if (!str(f.done) && !str(f.fail) && !str(f.adjust)) return { ok: false, error: '复盘内容为空' }; return { ok: true }; }
             if (type === 'create') { if (!str(f.title)) return { ok: false, error: '缺少目标标题' }; if (!str(f.done)) return { ok: false, error: '缺少完成标准' }; return { ok: true }; }
+            if (type === 'loop') {
+                if (!str(f.title)) return { ok: false, error: '请填写规划名称' };
+                if (!str(f.startItem)) return { ok: false, error: '请填写启动项' };
+                if (!isValidDay(f.startDate) || !isValidDay(f.endDate) || !isValidDay(f.reviewDate)) return { ok: false, error: '请完整填写有效日期' };
+                if (f.endDate < f.startDate) return { ok: false, error: '结束日期不能早于开始日期' };
+                if (f.reviewDate < f.startDate) return { ok: false, error: '复盘日期不能早于开始日期' };
+                const times = Number(f.timesPerWeek);
+                if (!Number.isInteger(times) || times < 1 || times > 7) return { ok: false, error: '启动频率须为每周 1～7 次' };
+                if (f.recordMode !== 'free_text') return { ok: false, error: '记录方式无效' };
+                return { ok: true };
+            }
         }
         if (module === 'health') {
             if (type === 'sleep') { if (!str(f.start) || !str(f.end)) return { ok: false, error: '睡眠时间不完整' }; return { ok: true }; }
@@ -1833,6 +1991,20 @@ const Core = (() => {
     }
 
     async function commitGoal(type, f) {
+        if (type === 'loop') {
+            const now = Date.now();
+            const loop = {
+                id: 'loop_' + now + '_' + Math.random().toString(36).slice(2, 7),
+                scope: 'short', status: 'draft', version: 1,
+                title: String(f.title).trim(), startItem: String(f.startItem).trim(),
+                startDate: f.startDate, endDate: f.endDate, timesPerWeek: Number(f.timesPerWeek),
+                recordMode: f.recordMode, reviewDate: f.reviewDate,
+                createdAt: now, updatedAt: now, activatedAt: null, versions: []
+            };
+            const r = await mutateLoopSystem(root => { root.loops.push(loop); return { ok: true, id: loop.id, _recordType: 'loop' }; });
+            if (r.ok) RenderBus.emit('planning');
+            return r;
+        }
         if (type === 'plan') {
             const gkw = String(f.goalKeyword || '').trim();
             const goal = state.goalData.goals.find(g => g.status === 'active' && g.title.indexOf(gkw) >= 0) || state.goalData.goals.find(g => g.status === 'active');
@@ -1955,6 +2127,19 @@ const Core = (() => {
             return { ok: true };
         }
         if (card.module === 'goal') {
+            if (card.type === 'loop') {
+                const loop = findLoop(card.id);
+                if (!loop) return { ok: false, error: '规划已不存在' };
+                if (loop.status !== 'draft') return { ok: false, error: '已启用规划不能删除，请在后续优化阶段处理' };
+                const r = await mutateLoopSystem(root => {
+                    const idx = root.loops.findIndex(item => String(item.id) === String(card.id));
+                    if (idx === -1) return { ok: false, error: '规划已不存在' };
+                    root.loops.splice(idx, 1);
+                    return { ok: true };
+                });
+                if (r.ok) RenderBus.emit('planning');
+                return r;
+            }
             if (card.type === 'plan') {
                 for (const g of state.goalData.goals) {
                     const idx = g.plans.findIndex(p => p.id === card.id);
@@ -2077,6 +2262,25 @@ const Core = (() => {
             return { ok: true };
         }
         if (card.module === 'goal') {
+            if (card.type === 'loop') {
+                const loop = findLoop(card.id);
+                if (!loop) return { ok: false, error: '规划已不存在' };
+                if (loop.status !== 'draft') return { ok: false, error: '已启用规划不能直接修改，请经复盘与优化形成新版本' };
+                const valid = validateFields('goal', 'loop', { ...loopFields(loop), ...p });
+                if (!valid.ok) return valid;
+                const r = await mutateLoopSystem(root => {
+                    const target = root.loops.find(item => String(item.id) === String(card.id));
+                    if (!target) return { ok: false, error: '规划已不存在' };
+                    ['title', 'startItem', 'startDate', 'endDate', 'recordMode', 'reviewDate'].forEach(key => {
+                        if (p[key] !== undefined) target[key] = String(p[key]).trim();
+                    });
+                    if (p.timesPerWeek !== undefined) target.timesPerWeek = Number(p.timesPerWeek);
+                    target.updatedAt = Date.now();
+                    return { ok: true };
+                });
+                if (r.ok) { card.title = loop.title; RenderBus.emit('planning'); }
+                return r;
+            }
             if (card.type !== 'plan') return { ok: false, error: '该类型暂不支持修改' };
             for (const g of state.goalData.goals) {
                 const pl = g.plans.find(x => x.id === card.id);
@@ -2145,6 +2349,9 @@ const Core = (() => {
          *  @param {Object} [opts] 过滤/排序选项（第 3 阶段启用）
          *  @returns {*} 对应模块数据（与渲染同源引用） */
         query(module, opts) { const fn = QUERY_MAP[module]; return fn ? fn() : null; },
+
+        /** 规划面板只读取数；每个 Loop 独立保存自己的状态与版本。 */
+        queryLoops() { return getLoopSystem().loops; },
 
         /** 今日聚合视图：从现有模块数据实时聚合，不新增存储。
          *  @returns {{date:string, timeline:Array, todos:Array, goalActions:Array, startWith:Object|null, promises:Array, anomalies:Array, healthBrief:Object, newsBriefing:Object|null}} */
@@ -2455,7 +2662,7 @@ const Core = (() => {
          *  @returns {Promise<{ok:boolean, id?:string, error?:string}>} */
         async revoke(id) {
             const t0 = Date.now();
-            const card = state.cards[id];
+            const card = state.cards[id] || ensureLoopCard(id);
             if (!card) { debug('revoke', { id, ok: false, error: '卡片不存在', ms: Date.now() - t0 }); return { ok: false, error: '卡片不存在：' + id }; }
             if (card.status === 'revoked') return { ok: false, error: '卡片已撤销' };
             const r = await revokeByModule(card);
@@ -2472,6 +2679,8 @@ const Core = (() => {
         async update(id, patch) {
             const t0 = Date.now();
             let card = state.cards[id];
+            /* 刷新后从规划存储补登记草案卡片，继续走统一 update / revoke 链路 */
+            if (!card) card = ensureLoopCard(id);
             /* 今日目标可直接操作既有执行点：首次操作时补登记为 Core 卡片，仍走统一 update 链路 */
             if (!card) {
                 for (const g of state.goalData.goals) {
@@ -2498,6 +2707,31 @@ const Core = (() => {
             state.corrections.push({ t: Date.now(), id, module: card.module, type: card.type, patch: clean, from: before, to: JSON.parse(JSON.stringify(card.fields)) });
             debug('update', { id, module: card.module, type: card.type, ok: true, patch: clean, ms: Date.now() - t0 });
             return { ok: true, id };
+        },
+
+        /** 用户明确确认后才启用草案；已启用版本不允许通过 update 直接改写。 */
+        async activateLoop(id, opts) {
+            const t0 = Date.now();
+            if (!opts || opts.confirmed !== true) return { ok: false, error: '启用规划需要用户明确确认' };
+            const loop = findLoop(id);
+            if (!loop) return { ok: false, error: '规划不存在：' + id };
+            if (loop.status !== 'draft') return { ok: false, error: '只有草案可以启用' };
+            const valid = validateFields('goal', 'loop', loopFields(loop));
+            if (!valid.ok) return valid;
+            const r = await mutateLoopSystem(root => {
+                const target = root.loops.find(item => String(item.id) === String(id));
+                if (!target || target.status !== 'draft') return { ok: false, error: '草案状态已变化，请刷新后重试' };
+                const now = Date.now();
+                target.status = 'active';
+                target.activatedAt = now;
+                target.updatedAt = now;
+                target.versions = Array.isArray(target.versions) ? target.versions : [];
+                target.versions.push({ version: target.version, confirmedAt: now, plan: loopFields(target) });
+                return { ok: true, id: target.id };
+            });
+            debug('activateLoop', { id, ok: r.ok, error: r.error || null, ms: Date.now() - t0 });
+            if (r.ok) RenderBus.emit('planning');
+            return r;
         },
 
         /** 内置自测（控制台执行 Core.test()）：临时停用 API Key 保证确定性，测试数据提交后自动撤销，云端零残留。
@@ -3197,16 +3431,17 @@ function purgeAutoGoalBlueprints() {
     return changed;
 }
 function defaultGoalData() {
-    return { goals: [], ideas: [], gate: { date: '', picked: [] }, dailyReviews: [], autoGoalPurgeVersion: 0 };
+    return { goals: [], ideas: [], gate: { date: '', picked: [] }, dailyReviews: [], autoGoalPurgeVersion: 0, loopSystem: { schemaVersion: 1, loops: [] } };
 }
 Core.state.goalData = defaultGoalData();
 purgeAutoGoalBlueprints();
 let gdEditingGoalId = null, gdEditingKrId = null, gdEditingPlanId = null;
 
 async function saveGoalsCloud() {
-    if (!currentUser) return;
-    await syncRecord('goals', todayStr(), Core.state.goalData, Core.state.cloudConfigRefs.goals, { silent: true });
+    if (!currentUser) return true;
+    const saved = await syncRecord('goals', todayStr(), Core.state.goalData, Core.state.cloudConfigRefs.goals, { silent: true });
     saveCache();
+    return !!saved;
 }
 function goalById(id) { return Core.state.goalData.goals.find(g => g.id === id); }
 function krLocate(id) { for (const g of Core.state.goalData.goals) { const k = g.krs.find(x => x.id === id); if (k) return { goal: g, kr: k }; } return null; }
@@ -6819,6 +7054,138 @@ async function tdSaveReview() {
     renderToday();
 }
 
+/* ================= 规划面板（执行系统阶段 1：短期 Loop） ================= */
+let planningReturnFocus = null;
+function planningShowMessage(text, isError) {
+    const el = $('planning-message');
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.toggle('error', !!isError);
+}
+function planningResetForm(clearMessage = true) {
+    $('planning-edit-id').value = '';
+    $('planning-name').value = '';
+    $('planning-start-item').value = '';
+    $('planning-start-date').value = todayStr();
+    $('planning-end-date').value = addDays(todayStr(), 6);
+    $('planning-frequency').value = '3';
+    $('planning-record-mode').value = 'free_text';
+    $('planning-review-date').value = addDays(todayStr(), 6);
+    $('planning-form-title').textContent = '新建短期 Loop';
+    $('planning-save').textContent = '保存草案';
+    if (clearMessage) planningShowMessage('');
+}
+function planningFillForm(loop) {
+    $('planning-edit-id').value = loop.id;
+    $('planning-name').value = loop.title || '';
+    $('planning-start-item').value = loop.startItem || '';
+    $('planning-start-date').value = loop.startDate || todayStr();
+    $('planning-end-date').value = loop.endDate || addDays(todayStr(), 6);
+    $('planning-frequency').value = String(loop.timesPerWeek || 3);
+    $('planning-record-mode').value = loop.recordMode || 'free_text';
+    $('planning-review-date').value = loop.reviewDate || loop.endDate || addDays(todayStr(), 6);
+    $('planning-form-title').textContent = '编辑草案';
+    $('planning-save').textContent = '保存草案修改';
+    planningShowMessage('修改只作用于草案，确认启用后才会锁定版本。');
+}
+function planningReadForm() {
+    return {
+        title: $('planning-name').value.trim(),
+        startItem: $('planning-start-item').value.trim(),
+        startDate: $('planning-start-date').value,
+        endDate: $('planning-end-date').value,
+        timesPerWeek: Number($('planning-frequency').value),
+        recordMode: $('planning-record-mode').value,
+        reviewDate: $('planning-review-date').value
+    };
+}
+function openPlanningPanel(id) {
+    planningReturnFocus = document.activeElement;
+    if (id) {
+        const loop = Core.queryLoops().find(item => String(item.id) === String(id));
+        if (!loop || loop.status !== 'draft') { planningShowMessage('这份草案不存在或已启用', true); return; }
+        planningFillForm(loop);
+    } else if (!$('planning-start-date').value) planningResetForm();
+    Core.render('planning');
+    const modal = $('planning-modal');
+    if (modal) modal.classList.add('active');
+    const name = $('planning-name');
+    if (name) setTimeout(() => name.focus(), 0);
+}
+function closePlanningPanel() {
+    const modal = $('planning-modal');
+    if (modal) modal.classList.remove('active');
+    if (planningReturnFocus && typeof planningReturnFocus.focus === 'function') planningReturnFocus.focus();
+    planningReturnFocus = null;
+}
+function planningLoopHtml(loop) {
+    const isDraft = loop.status === 'draft';
+    const isActive = loop.status === 'active';
+    const statusText = isDraft ? '草案' : (isActive ? '已启用' : '状态未知');
+    const version = Number(loop.version) || 1;
+    let html = '<article class="planning-loop">';
+    html += '<div class="planning-loop-head"><h3 class="planning-loop-title">' + esc(loop.title) + '</h3><span class="planning-status' + (isActive ? ' active' : '') + '">' + statusText + '</span><span class="planning-version">短期 · v' + version + '</span></div>';
+    html += '<div class="planning-start"><span>启动项</span><strong>' + esc(loop.startItem) + '</strong></div>';
+    html += '<dl class="planning-facts"><div><dt>规划周期</dt><dd>' + esc(loop.startDate) + ' ～ ' + esc(loop.endDate) + '</dd></div><div><dt>启动频率</dt><dd>每周 ' + esc(loop.timesPerWeek) + ' 次</dd></div><div><dt>复盘日期</dt><dd>' + esc(loop.reviewDate) + '</dd></div><div><dt>记录方式</dt><dd>自由文字记录</dd></div></dl>';
+    if (isDraft) {
+        html += '<div class="planning-loop-actions"><button type="button" class="btn btn-secondary btn-sm" data-action="planning-edit" data-id="' + esc(loop.id) + '">编辑</button><button type="button" class="btn btn-primary btn-sm" data-action="planning-activate" data-id="' + esc(loop.id) + '">确认启用</button><button type="button" class="btn btn-danger btn-sm" data-action="planning-delete" data-id="' + esc(loop.id) + '">删除草案</button></div>';
+    } else if (isActive) html += '<div class="planning-locked">版本已锁定。后续调整须先复盘，再由你确认形成新版本；本阶段不会生成今日任务。</div>';
+    return html + '</article>';
+}
+function renderPlanning() {
+    const loops = Core.queryLoops().slice().sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
+    const activeCount = loops.filter(loop => loop.status === 'active').length;
+    const draftCount = loops.filter(loop => loop.status === 'draft').length;
+    const summary = $('td-planning-summary');
+    if (summary) summary.textContent = loops.length ? '已启用 ' + activeCount + ' 个短期 Loop · 草案 ' + draftCount + ' 份' : '还没有短期 Loop，点击“规划”开始';
+    const count = $('planning-list-count');
+    if (count) count.textContent = loops.length ? activeCount + ' 个已启用 · ' + draftCount + ' 份草案' : '';
+    const list = $('planning-list');
+    if (list) list.innerHTML = loops.length ? loops.map(planningLoopHtml).join('') : '<div class="empty-hint">还没有规划，先保存一份草案</div>';
+}
+async function savePlanningDraft() {
+    const button = $('planning-save');
+    const id = $('planning-edit-id').value;
+    const fields = planningReadForm();
+    button.disabled = true;
+    planningShowMessage('正在保存…');
+    try {
+        const r = id ? await Core.update(id, { fields }) : await Core.commit({
+            module: 'goal', type: 'loop', title: fields.title, fields,
+            time: fields.startDate, confidence: 1, sourceText: '规划面板手动填写', status: 'confirmed'
+        });
+        if (!r.ok) { planningShowMessage(r.error || '保存失败', true); return; }
+        if (!id) {
+            $('planning-edit-id').value = r.id;
+            $('planning-form-title').textContent = '编辑草案';
+            button.textContent = '保存草案修改';
+        }
+        planningShowMessage('草案已保存。检查无误后，在下方点击“确认启用”。');
+    } finally {
+        button.disabled = false;
+    }
+}
+async function activatePlanningLoop(id, button) {
+    const loop = Core.queryLoops().find(item => String(item.id) === String(id));
+    if (!loop || loop.status !== 'draft') { planningShowMessage('这份草案不存在或已启用', true); return; }
+    if (!confirm('确认启用「' + loop.title + '」第 ' + (Number(loop.version) || 1) + ' 版？\n启用后将锁定本版，不能直接修改。')) return;
+    button.disabled = true;
+    const r = await Core.activateLoop(id, { confirmed: true });
+    if (!r.ok) { planningShowMessage(r.error || '启用失败', true); button.disabled = false; return; }
+    planningResetForm();
+    planningShowMessage('已启用「' + loop.title + '」v' + (Number(loop.version) || 1) + '。本阶段仅保存规划，不生成今日任务。');
+}
+async function deletePlanningLoop(id, button) {
+    const loop = Core.queryLoops().find(item => String(item.id) === String(id));
+    if (!loop || loop.status !== 'draft') { planningShowMessage('只能删除尚未启用的草案', true); return; }
+    if (!confirm('删除草案「' + loop.title + '」？此操作只删除该草案。')) return;
+    button.disabled = true;
+    const r = await Core.revoke(id);
+    if (!r.ok) { planningShowMessage(r.error || '删除失败', true); button.disabled = false; return; }
+    if ($('planning-edit-id').value === String(id)) planningResetForm();
+    planningShowMessage('草案已删除。');
+}
+
 /* ================= 回顾页（周/月聚合 + 模块详情 DOM 搬移） ================= */
 let rvPeriod = 'week';
 let rvOpenModule = null;
@@ -7102,6 +7469,8 @@ RenderBus.on('execution', renderHome);
 RenderBus.on('goals', renderGoals);
 RenderBus.on('secretary', renderSecretary);
 RenderBus.on('today', renderToday);
+RenderBus.on('today', renderPlanning);
+RenderBus.on('planning', renderPlanning);
 RenderBus.on('review', renderReview);
 RenderBus.on('schedule', renderSchedule);
 RenderBus.on('accounts', renderAccounts);
@@ -7137,6 +7506,18 @@ function updateExpenseSubcatVisibility(v) {
 
 // 导航与设置
 bindEvent('.nav-btn', 'click', (e, el) => switchTab(el.dataset.tab));
+
+// 执行系统阶段 1：规划面板（所有读写经 Core，不直接操作 goalData）
+bindEvent('[data-action="planning-open"]', 'click', () => openPlanningPanel());
+bindEvent('[data-action="planning-open"]', 'keydown', (e, el) => { if (el.tagName !== 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openPlanningPanel(); } });
+bindEvent('#planning-close', 'click', closePlanningPanel);
+bindEvent('#planning-new', 'click', () => planningResetForm());
+bindEvent('#planning-save', 'click', savePlanningDraft);
+bindEvent('[data-action="planning-edit"]', 'click', (e, el) => { openPlanningPanel(el.dataset.id); const box = qs('#planning-modal .planning-box'); if (box) box.scrollTop = 0; });
+bindEvent('[data-action="planning-activate"]', 'click', (e, el) => activatePlanningLoop(el.dataset.id, el));
+bindEvent('[data-action="planning-delete"]', 'click', (e, el) => deletePlanningLoop(el.dataset.id, el));
+bindEvent('#planning-modal', 'click', (e, el) => { if (e.target === el) closePlanningPanel(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('planning-modal') && $('planning-modal').classList.contains('active')) closePlanningPanel(); });
 
 /* 设置：解析规则持久化 + 既有诊断数据展示 */
 const CORE_RULES_KEY = 'core_rules_v1';
