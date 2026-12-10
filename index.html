@@ -418,49 +418,84 @@ tr{scroll-margin-top:20px}
 .td-brief-title{font-size:13px;font-weight:600;margin-bottom:6px}
 .td-news-content{font-size:14px;line-height:1.75;color:var(--text)}
 .td-news-content strong{font-weight:600}
-/* ========== 规划面板（执行系统阶段 1） ========== */
+/* ========== 想法与方向（执行系统阶段 1A） ========== */
 .td-planning-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .td-planning-entry{flex:0 0 auto;min-height:44px}
 .td-planning-summary{font-size:12px;color:var(--accent);margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
-.planning-box{max-width:680px;max-height:92vh;overflow-y:auto;padding:0}
+.planning-box{max-width:720px;max-height:92vh;overflow-y:auto;padding:0}
 .planning-head{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 24px 16px;background:#fff;border-bottom:1px solid var(--border)}
 .planning-head .modal-title{margin-bottom:5px}
-.planning-intro{font-size:12px;color:var(--text2);line-height:1.7}
+.planning-intro{font-size:12px;line-height:1.7}
 .planning-close{min-width:44px;min-height:44px;padding:8px}
 .planning-body{padding:20px 24px 24px}
-.planning-form-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;font-size:15px;font-weight:700}
-.planning-form-note{font-size:12px;color:var(--text2);line-height:1.7;margin:-4px 0 16px;padding:10px 12px;background:var(--accentBg);border-radius:var(--rSm)}
-.planning-field-help{display:block;font-size:12px;color:var(--text3);font-weight:400;line-height:1.6;margin-top:5px}
-.planning-form-actions{display:flex;align-items:center;gap:10px;margin-top:16px}
-.planning-form-actions .btn-primary{flex:1;min-height:44px}
-.planning-message{min-height:20px;margin-top:10px;font-size:12px;line-height:1.6;color:var(--accent)}
+.planning-form-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:15px;font-weight:700}
+.planning-form-note{font-size:13px;line-height:1.7;margin:0 0 12px}
+.planning-capture{padding:16px;background:var(--accentBg);border-radius:var(--rSm)}
+.planning-capture .field{margin-bottom:10px}
+.planning-capture textarea{min-height:82px;resize:vertical;line-height:1.7;background:#fff}
+.planning-capture-actions{display:flex;align-items:center;gap:10px}
+.planning-capture-actions .btn-primary{flex:1;min-height:44px}
+.planning-message{min-height:20px;margin-top:8px;font-size:12px;line-height:1.6;color:var(--accent)}
 .planning-message.error{color:#c0392b}
-.planning-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 4px;padding-top:18px;border-top:1px solid var(--border);font-size:15px;font-weight:700}
-.planning-list-count{font-size:12px;color:var(--text2);font-weight:400}
-.planning-loop{padding:18px 0;border-bottom:1px solid var(--border)}
+.planning-editor{margin-top:20px;padding-top:20px;border-top:1px solid var(--border);scroll-margin-top:104px}
+.planning-editor[hidden],.planning-group[hidden],[data-planning-kind-fields][hidden]{display:none!important}
+.planning-editor-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.planning-editor-head .btn{min-height:44px}
+.planning-editor-kicker{font-size:12px;font-weight:600;color:var(--accent);margin-bottom:4px}
+.planning-editor-idea{font-size:16px;line-height:1.6;font-weight:700;word-break:break-word}
+.planning-field-help{display:block;font-size:12px;font-weight:400;line-height:1.6;margin-top:5px}
+.planning-kind{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 16px}
+.planning-kind label{display:flex;align-items:flex-start;gap:9px;min-height:64px;padding:12px;border:1px solid var(--border);border-radius:var(--rSm);cursor:pointer}
+.planning-kind label.selected{border-color:var(--accent);background:var(--accentBg)}
+.planning-kind input{flex:0 0 auto;width:18px;height:18px;margin:2px 0 0}
+.planning-kind strong{display:block;font-size:14px;margin-bottom:3px}
+.planning-kind small{display:block;font-size:12px;line-height:1.5}
+.planning-more{margin:14px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.planning-more summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-size:13px;font-weight:600}
+.planning-more[open] summary{color:var(--accent)}
+.planning-more-content{padding:4px 0 12px}
+.planning-editor-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.planning-editor-actions .btn{min-height:44px;flex:1}
+.planning-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 4px;padding-top:18px;border-top:1px solid var(--border);font-size:15px;font-weight:700}
+.planning-list-count{font-size:12px;font-weight:400;text-align:right}
+.planning-group{margin-top:16px}
+.planning-group-title{display:flex;align-items:center;gap:8px;padding-bottom:6px;border-bottom:1px solid var(--border);font-size:13px;font-weight:700}
+.planning-group-title span{font-weight:400}
+.planning-loop{padding:16px 0;border-bottom:1px solid var(--border)}
 .planning-loop:last-child{border-bottom:none}
 .planning-loop-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .planning-loop-title{font-size:16px;font-weight:700;line-height:1.5;word-break:break-word;flex:1;min-width:160px}
-.planning-status{display:inline-flex;align-items:center;min-height:24px;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;background:#fef3e0;color:#b87000}
+.planning-status{display:inline-flex;align-items:center;min-height:24px;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;background:#fef3e0;color:#8a5a00}
+.planning-status.idea{background:#f0f0f1;color:#616166}
 .planning-status.active{background:#e0f2e8;color:#1a7a4a}
-.planning-version{font-size:12px;color:var(--text3)}
-.planning-start{font-size:14px;line-height:1.7;padding:10px 12px;background:var(--accentBg);border-radius:var(--rSm)}
-.planning-start span{display:block;font-size:12px;color:var(--text2);margin-bottom:2px}
+.planning-version{font-size:12px}
+.planning-direction,.planning-start{font-size:14px;line-height:1.7;padding:10px 12px;background:var(--accentBg);border-radius:var(--rSm);margin-top:8px}
+.planning-direction span,.planning-start span{display:block;font-size:12px;margin-bottom:2px}
+.planning-stage{font-size:13px;line-height:1.7;margin-top:9px}
 .planning-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin:12px 0 0;font-size:12px;line-height:1.7}
 .planning-facts div{min-width:0}
-.planning-facts dt{color:var(--text3)}
 .planning-facts dd{margin:0;color:var(--text);word-break:break-word}
 .planning-loop-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .planning-loop-actions .btn{min-height:44px}
-.planning-locked{font-size:12px;color:var(--text2);line-height:1.7;margin-top:10px}
+.planning-locked{font-size:12px;line-height:1.7;margin-top:10px}
 .planning-form-title .btn,[data-action="planning-open"].chip{min-height:44px}
 [data-action="planning-open"].chip{display:inline-flex;align-items:center;cursor:pointer}
-#planning-modal button:focus-visible,[data-action="planning-open"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#planning-modal button:focus-visible,#planning-modal summary:focus-visible,#planning-modal input:focus-visible,#planning-modal textarea:focus-visible,#planning-modal select:focus-visible,[data-action="planning-open"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #planning-modal button:disabled{opacity:.55;cursor:not-allowed}
-.planning-intro,.planning-form-note,.planning-field-help,.planning-list-count,.planning-version,.planning-start span,.planning-facts dt,.planning-locked{color:#616166}
-.planning-status{color:#8a5a00}
-.planning-box .field label,.planning-box .empty-hint{color:#616166}
-@media(max-width:500px){#planning-modal.modal-overlay{padding:0}.planning-box{max-height:100vh;height:100%;border-radius:0}.planning-head{padding:18px 16px 14px}.planning-body{padding:16px}.planning-facts{grid-template-columns:1fr}.planning-loop-actions .btn{flex:1}.td-planning-head{align-items:center}}
+.planning-intro,.planning-form-note,.planning-field-help,.planning-list-count,.planning-version,.planning-direction span,.planning-start span,.planning-facts dt,.planning-locked,.planning-kind small,.planning-group-title span,.planning-box .field label,.planning-box .empty-hint{color:#616166}
+@media(max-width:500px){#planning-modal.modal-overlay{padding:0}.planning-box{max-height:100vh;height:100%;border-radius:0}.planning-head{padding:18px 16px 14px}.planning-body{padding:16px}.planning-facts{grid-template-columns:1fr}.planning-loop-actions .btn{flex:1}.td-planning-head{align-items:center}.planning-capture{padding:14px}.planning-editor-actions{flex-direction:column}.planning-kind{grid-template-columns:1fr}.planning-editor-head{align-items:stretch;flex-direction:column}}
+/* 新 Loop 执行卡与实际记录确认 */
+.td-loop-card{padding:16px 0;border-top:1px solid var(--border)}
+.td-loop-card:first-child{border-top:none;padding-top:0}
+.td-loop-status{flex-shrink:0;font-size:12px;color:var(--text2);background:#f5f5f7;border-radius:999px;padding:3px 9px}
+.td-loop-direction{font-size:12px;color:var(--text2);line-height:1.65;margin-top:5px}
+.td-loop-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.td-loop-actions .btn{flex:1;min-width:110px;min-height:44px}
+.td-loop-latest{margin-top:12px;padding:10px 12px;background:#f5f5f7;border-radius:var(--rSm);font-size:12px;line-height:1.65;color:var(--text2)}
+.td-exec-box{max-width:520px;max-height:90vh;overflow-y:auto}
+.td-exec-context{font-size:13px;line-height:1.7;color:var(--text2);background:#f5f5f7;border-radius:var(--rSm);padding:12px 14px;margin-bottom:14px;white-space:pre-wrap;word-break:break-word}
+.td-exec-confirm{font-size:13px;line-height:1.75;background:var(--accentBg);border-radius:var(--rSm);padding:14px;margin:12px 0;white-space:pre-wrap;word-break:break-word}
+.td-exec-modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
 /* ========== 回顾页（阶段 5） ========== */
 .rv-range{font-size:12px;color:var(--text2);margin-left:auto}
 .rv-card{display:block;width:100%;text-align:left;font:inherit;color:var(--text);background:transparent;border:1px solid var(--border);border-radius:var(--rSm);padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:all .15s}
@@ -530,12 +565,12 @@ body.full-mode .legacy-form.chip-row{display:flex !important}
                 <span class="chip" data-action="sec-quick" data-q="note">✏️ 记一笔</span>
                 <span class="chip" data-action="sec-quick" data-q="schedule">📅 加日程</span>
                 <span class="chip" data-action="sec-quick" data-q="ask">💬 问一句</span>
-                <span class="chip" data-action="planning-open" role="button" tabindex="0">做规划</span>
+                <span class="chip" data-action="planning-open" role="button" tabindex="0">记个想法</span>
             </div>
         </div>
     </div>
 
-    <!-- ========== 今天（只读：建议起点 / 待做事项 / 今日简报） ========== -->
+    <!-- ========== 今天（执行入口：建议起点 / Loop 执行 / 待做事项 / 今日简报） ========== -->
     <div id="tab-today" class="tab-content">
         <h1 class="page-title">今天</h1>
 
@@ -547,7 +582,7 @@ body.full-mode .legacy-form.chip-row{display:flex !important}
                 </div>
                 <button type="button" class="btn btn-secondary btn-sm td-planning-entry" data-action="planning-open">规划</button>
             </div>
-            <div class="td-planning-summary" id="td-planning-summary">查看短期 Loop 草案与已启用规划</div>
+            <div class="td-planning-summary" id="td-planning-summary">先记下想法，再决定是否值得开始</div>
         </div>
 
         <div class="card td-start-card">
@@ -557,7 +592,7 @@ body.full-mode .legacy-form.chip-row{display:flex !important}
 
         <div class="card">
             <h2 style="font-size:16px;font-weight:600;margin-bottom:10px;">今天要做哪些事</h2>
-            <div class="td-subtitle">今日目标</div>
+            <div class="td-subtitle">今天要推进的事</div>
             <div id="td-goals"></div>
             <div id="td-todos"></div>
         </div>
@@ -579,60 +614,145 @@ body.full-mode .legacy-form.chip-row{display:flex !important}
         </div>
     </div>
 
-    <!-- ========== 规划：短期 Loop 草案、查看与确认启用 ========== -->
+    <!-- 本次执行：补充行动 / 跳过 / 实际记录二次确认 -->
+    <div class="modal-overlay" id="td-exec-modal" role="dialog" aria-modal="true" aria-labelledby="td-exec-title">
+        <div class="modal-box td-exec-box">
+            <div class="modal-title" id="td-exec-title">记录实际执行</div>
+            <div class="td-exec-context" id="td-exec-context"></div>
+            <div id="td-exec-supplement-fields" hidden>
+                <div class="field"><label for="td-exec-action-content">开始后具体做什么？</label><textarea id="td-exec-action-content" maxlength="300" placeholder="只明确这一次的行动内容"></textarea></div>
+                <div class="field"><label for="td-exec-done-when">本次做到什么即可？</label><input type="text" id="td-exec-done-when" maxlength="180" placeholder="填写可控制的本次行动标准"></div>
+                <div class="field"><label for="td-exec-result-watch">想观察什么结果？（可选）</label><input type="text" id="td-exec-result-watch" maxlength="180"></div>
+            </div>
+            <div id="td-exec-record-fields" hidden>
+                <div class="field"><label for="td-exec-occurred-at">实际发生时间</label><input type="datetime-local" id="td-exec-occurred-at"></div>
+                <div class="field"><label for="td-exec-raw-text">这次实际发生了什么？</label><textarea id="td-exec-raw-text" maxlength="600" placeholder="例如：23:40 上床，07:00 起床，大约睡了 7 小时"></textarea></div>
+                <div class="field"><label for="td-exec-action-status">本次行动结果</label><select id="td-exec-action-status"><option value="">请选择</option><option value="completed">完成本次行动</option><option value="partial">部分完成</option><option value="not_done">本次未达成</option></select></div>
+                <div class="field"><label for="td-exec-result-text">实际结果（可选）</label><textarea id="td-exec-result-text" maxlength="300" placeholder="例如：实际睡眠约 7 小时，尚未达到期望的 8 小时"></textarea></div>
+                <div class="field"><label for="td-exec-obstacle">遇到的障碍（可选）</label><input type="text" id="td-exec-obstacle" maxlength="180" placeholder="例如：临时加班"></div>
+            </div>
+            <div id="td-exec-skip-fields" hidden>
+                <div class="field"><label for="td-exec-skip-reason">今天不执行的原因（可选）</label><textarea id="td-exec-skip-reason" maxlength="300" placeholder="只记录事实，不作评价"></textarea></div>
+            </div>
+            <div class="td-exec-confirm" id="td-exec-confirm" hidden></div>
+            <div class="planning-message" id="td-exec-message" role="status" aria-live="polite"></div>
+            <div class="td-exec-modal-actions">
+                <button type="button" class="btn btn-secondary" id="td-exec-cancel">取消</button>
+                <button type="button" class="btn btn-secondary" id="td-exec-back" hidden>返回修改</button>
+                <button type="button" class="btn btn-primary" id="td-exec-primary">生成待确认卡</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 想法与方向：轻量记录、按需确认、明确后开始 ========== -->
     <div class="modal-overlay" id="planning-modal" role="dialog" aria-modal="true" aria-labelledby="planning-title" aria-describedby="planning-intro">
         <div class="modal-box planning-box">
             <div class="planning-head">
                 <div>
-                    <div class="modal-title" id="planning-title">规划</div>
-                    <div class="planning-intro" id="planning-intro">只定义“如何开始”，不安排具体任务内容。先保存草案，再由你确认启用。</div>
+                    <div class="modal-title" id="planning-title">想法与方向</div>
+                    <div class="planning-intro" id="planning-intro">先记一句话；值得投入时，再确认方向、当前怎么开始和具体做什么。</div>
                 </div>
-                <button type="button" class="btn btn-secondary btn-sm planning-close" id="planning-close" aria-label="关闭规划面板">关闭</button>
+                <button type="button" class="btn btn-secondary btn-sm planning-close" id="planning-close" aria-label="关闭想法与方向面板">关闭</button>
             </div>
             <div class="planning-body">
-                <section aria-labelledby="planning-form-title">
+                <section class="planning-capture" aria-labelledby="planning-form-title">
                     <div class="planning-form-title">
-                        <span id="planning-form-title">新建短期 Loop</span>
-                        <button type="button" class="btn btn-secondary btn-sm" id="planning-new">新建</button>
+                        <span id="planning-form-title">最近想尝试或改变什么？</span>
+                        <button type="button" class="btn btn-secondary btn-sm" id="planning-new">清空</button>
                     </div>
-                    <div class="planning-form-note">本阶段只建立规划。启用后不会自动生成今日任务，也不会自动拆解未来内容。</div>
+                    <div class="planning-form-note">大小想法都可以先记下来。只保存想法不会进入今天页，也不会生成任何任务。</div>
                     <input type="hidden" id="planning-edit-id">
                     <div class="field">
-                        <label for="planning-name">规划名称</label>
-                        <input type="text" id="planning-name" maxlength="60" placeholder="例如：健身增肌" autocomplete="off">
+                        <label for="planning-idea-input">一句自然表达就够了</label>
+                        <textarea id="planning-idea-input" maxlength="180" placeholder="例如：我想练好字 / 我想雅思总分达到 7 分"></textarea>
                     </div>
-                    <div class="field">
-                        <label for="planning-start-item">启动项</label>
-                        <input type="text" id="planning-start-item" maxlength="100" placeholder="例如：来到健身房" autocomplete="off">
-                        <span class="planning-field-help">写到达、打开或开始的最小动作；不要写腿举重量、组数等具体执行内容。</span>
-                    </div>
-                    <div class="grid-2">
-                        <div class="field"><label for="planning-start-date">开始日期</label><input type="date" id="planning-start-date"></div>
-                        <div class="field"><label for="planning-end-date">结束日期</label><input type="date" id="planning-end-date"></div>
-                    </div>
-                    <div class="grid-2">
-                        <div class="field">
-                            <label for="planning-frequency">启动频率</label>
-                            <select id="planning-frequency"><option value="1">每周 1 次</option><option value="2">每周 2 次</option><option value="3" selected>每周 3 次</option><option value="4">每周 4 次</option><option value="5">每周 5 次</option><option value="6">每周 6 次</option><option value="7">每周 7 次</option></select>
-                        </div>
-                        <div class="field">
-                            <label for="planning-record-mode">记录方式</label>
-                            <select id="planning-record-mode"><option value="free_text">自由文字记录</option></select>
-                            <span class="planning-field-help">实际记录入口在执行阶段开放。</span>
-                        </div>
-                    </div>
-                    <div class="field"><label for="planning-review-date">复盘日期</label><input type="date" id="planning-review-date"></div>
-                    <div class="planning-form-actions">
-                        <button type="button" class="btn btn-primary" id="planning-save">保存草案</button>
+                    <div class="planning-capture-actions">
+                        <button type="button" class="btn btn-primary" id="planning-save-idea">先记下来</button>
                     </div>
                     <div class="planning-message" id="planning-message" role="status" aria-live="polite"></div>
                 </section>
+
+                <section class="planning-editor" id="planning-editor" aria-labelledby="planning-editor-idea" hidden>
+                    <div class="planning-editor-head">
+                        <div>
+                            <div class="planning-editor-kicker">确认是否值得投入</div>
+                            <div class="planning-editor-idea" id="planning-editor-idea"></div>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" id="planning-editor-cancel">保留想法</button>
+                    </div>
+                    <input type="hidden" id="planning-editor-id">
+                    <div class="field">
+                        <label>这是长期成长方向，还是有明确结果的目标？</label>
+                        <div class="planning-kind" role="radiogroup" aria-label="方向类型">
+                            <label id="planning-kind-explore-label"><input type="radio" name="planning-kind" value="explore"><span><strong>成长方向</strong><small>持续探索，不强行设置最终期限</small></span></label>
+                            <label id="planning-kind-goal-label"><input type="radio" name="planning-kind" value="goal"><span><strong>结果目标</strong><small>有明确结果，按阶段持续推进</small></span></label>
+                        </div>
+                        <span class="planning-field-help">系统只按原表达给出初始建议，你可以直接修改。</span>
+                    </div>
+                    <div class="field" data-planning-kind-fields="explore">
+                        <label for="planning-direction-text">你希望它带来什么变化？</label>
+                        <textarea id="planning-direction-text" maxlength="180" placeholder="例如：让日常书写更清晰、舒适"></textarea>
+                    </div>
+                    <div data-planning-kind-fields="goal" hidden>
+                        <div class="field">
+                            <label for="planning-outcome-target">想实现什么结果？</label>
+                            <input type="text" id="planning-outcome-target" maxlength="180" placeholder="例如：雅思总分达到 7 分">
+                        </div>
+                        <div class="field">
+                            <label for="planning-stage-intent">当前阶段主要推进什么？</label>
+                            <input type="text" id="planning-stage-intent" maxlength="180" placeholder="例如：弄清当前基础与目标之间的差距">
+                            <span class="planning-field-help">只明确当前阶段，不提前拆完未来任务。</span>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="planning-start-item">当前怎么开始？</label>
+                        <input type="text" id="planning-start-item" maxlength="120" placeholder="例如：22:30 开始洗漱、放下手机">
+                        <span class="planning-field-help">启动方式只负责降低开始门槛；下一项继续明确开始后具体做什么。</span>
+                    </div>
+                    <div class="field">
+                        <label for="planning-action-content">开始后具体做什么？</label>
+                        <textarea id="planning-action-content" maxlength="300" placeholder="例如：23:00 上床，手机放在卧室外，07:00 起床"></textarea>
+                        <span class="planning-field-help">只明确当前一次的行动，不提前拆完未来所有任务。</span>
+                    </div>
+                    <div class="field">
+                        <label for="planning-done-when">本次做到什么即可？</label>
+                        <input type="text" id="planning-done-when" maxlength="180" placeholder="例如：完成睡前流程，并按确认的时间上床">
+                        <span class="planning-field-help">填写可控制的本次行动标准，不要把长期结果当成本次打卡条件。</span>
+                    </div>
+                    <div class="field">
+                        <label for="planning-result-watch">想观察什么结果？（可选）</label>
+                        <input type="text" id="planning-result-watch" maxlength="180" placeholder="例如：实际睡眠时长和第二天的精力状态">
+                    </div>
+                    <details class="planning-more" id="planning-more">
+                        <summary>更多设置（可选）</summary>
+                        <div class="planning-more-content">
+                            <div class="grid-2">
+                                <div class="field"><label for="planning-target-date">目标／考试日期</label><input type="date" id="planning-target-date"></div>
+                                <div class="field"><label for="planning-frequency">启动频率</label><select id="planning-frequency"><option value="">暂不设定</option><option value="1">每周 1 次</option><option value="2">每周 2 次</option><option value="3">每周 3 次</option><option value="4">每周 4 次</option><option value="5">每周 5 次</option><option value="6">每周 6 次</option><option value="7">每周 7 次</option></select></div>
+                            </div>
+                            <div class="grid-2">
+                                <div class="field"><label for="planning-start-date">开始日期</label><input type="date" id="planning-start-date"><span class="planning-field-help">留空则使用确认开始的日期。</span></div>
+                                <div class="field"><label for="planning-end-date">结束日期</label><input type="date" id="planning-end-date"></div>
+                            </div>
+                            <div class="field"><label for="planning-review-date">复盘日期</label><input type="date" id="planning-review-date"></div>
+                        </div>
+                    </details>
+                    <div class="planning-editor-actions">
+                        <button type="button" class="btn btn-secondary" id="planning-save">保存待确认</button>
+                        <button type="button" class="btn btn-primary" id="planning-start">就这样开始</button>
+                    </div>
+                    <div class="planning-message" id="planning-editor-message" role="status" aria-live="polite"></div>
+                </section>
+
                 <section aria-labelledby="planning-list-title">
                     <div class="planning-list-head">
-                        <span id="planning-list-title">我的规划</span>
+                        <span id="planning-list-title">我的想法与方向</span>
                         <span class="planning-list-count" id="planning-list-count"></span>
                     </div>
-                    <div id="planning-list"><div class="empty-hint">还没有规划，先保存一份草案</div></div>
+                    <div id="planning-list-empty" class="empty-hint">还没有想法，先写下一句话</div>
+                    <section class="planning-group" id="planning-ideas-section" hidden><div class="planning-group-title">想法 <span id="planning-ideas-count"></span></div><div id="planning-ideas-list"></div></section>
+                    <section class="planning-group" id="planning-drafts-section" hidden><div class="planning-group-title">待确认 <span id="planning-drafts-count"></span></div><div id="planning-drafts-list"></div></section>
+                    <section class="planning-group" id="planning-active-section" hidden><div class="planning-group-title">进行中 <span id="planning-active-count"></span></div><div id="planning-active-list"></div></section>
                 </section>
             </div>
         </div>
@@ -1630,7 +1750,8 @@ const Core = (() => {
             plan: ['goalKeyword', 'work', 'due', 'period', 'reward', 'punish'],
             review: ['done', 'fail', 'adjust'],
             create: ['title', 'why', 'deadline', 'done', 'week'],
-            loop: ['title', 'startItem', 'startDate', 'endDate', 'timesPerWeek', 'recordMode', 'reviewDate']
+            idea: ['title'],
+            loop: ['title', 'kind', 'directionText', 'outcomeTarget', 'stageIntent', 'targetDate', 'startItem', 'actionContent', 'doneWhen', 'resultWatch', 'startDate', 'endDate', 'timesPerWeek', 'recordMode', 'reviewDate']
         },
         health: {
             sleep: ['start', 'end', 'feeling', 'note'],
@@ -1656,40 +1777,131 @@ const Core = (() => {
     }
     function clamp(n, lo, hi) { n = parseFloat(n); if (isNaN(n)) return lo; return Math.max(lo, Math.min(hi, n)); }
 
-    /* ---------- 执行系统：短期 Loop 规划（草案与启用版本分离） ---------- */
+    /* ---------- 执行系统：想法 → 方向 / 结果目标 → 当前 Loop ---------- */
+    const LOOP_STRING_FIELDS = ['title', 'kind', 'directionText', 'outcomeTarget', 'stageIntent', 'targetDate', 'startItem', 'actionContent', 'doneWhen', 'resultWatch', 'startDate', 'endDate', 'recordMode', 'reviewDate'];
+    function normalizeLoop(loop) {
+        if (!loop || typeof loop !== 'object' || !loop.id) return null;
+        const normalized = { ...loop };
+        normalized.scope = 'short';
+        normalized.status = ['idea', 'draft', 'active'].includes(loop.status) ? loop.status : 'draft';
+        normalized.kind = loop.kind === 'goal' ? 'goal' : 'explore';
+        LOOP_STRING_FIELDS.forEach(key => { normalized[key] = String(loop[key] === undefined || loop[key] === null ? (key === 'kind' ? normalized.kind : (key === 'recordMode' ? 'free_text' : '')) : loop[key]); });
+        normalized.kind = normalized.kind === 'goal' ? 'goal' : 'explore';
+        normalized.recordMode = 'free_text';
+        normalized.timesPerWeek = loop.timesPerWeek === '' || loop.timesPerWeek === null || loop.timesPerWeek === undefined ? null : Number(loop.timesPerWeek);
+        normalized.version = Number(loop.version) || 1;
+        normalized.versions = Array.isArray(loop.versions) ? loop.versions : [];
+        return normalized;
+    }
     function getLoopSystem() {
         if (!state.goalData) state.goalData = defaultGoalData();
-        if (!state.goalData.loopSystem || typeof state.goalData.loopSystem !== 'object' || Array.isArray(state.goalData.loopSystem)) state.goalData.loopSystem = { schemaVersion: 1, loops: [] };
+        if (!state.goalData.loopSystem || typeof state.goalData.loopSystem !== 'object' || Array.isArray(state.goalData.loopSystem)) state.goalData.loopSystem = { schemaVersion: 3, loops: [], dailyItems: [], executionRecords: [] };
         if (!Array.isArray(state.goalData.loopSystem.loops)) state.goalData.loopSystem.loops = [];
-        state.goalData.loopSystem.schemaVersion = 1;
+        if (!Array.isArray(state.goalData.loopSystem.dailyItems)) state.goalData.loopSystem.dailyItems = [];
+        if (!Array.isArray(state.goalData.loopSystem.executionRecords)) state.goalData.loopSystem.executionRecords = [];
+        state.goalData.loopSystem.loops = state.goalData.loopSystem.loops.map(normalizeLoop).filter(Boolean);
+        state.goalData.loopSystem.dailyItems = state.goalData.loopSystem.dailyItems.filter(item => item && item.id && item.loopId && item.date);
+        state.goalData.loopSystem.executionRecords = state.goalData.loopSystem.executionRecords.filter(item => item && item.id && item.loopId && item.status === 'confirmed');
+        state.goalData.loopSystem.schemaVersion = 3;
         return state.goalData.loopSystem;
     }
-    function loopFields(loop) {
+    function loopAvailableOnDate(loop, date) {
+        if (!loop || loop.status !== 'active') return false;
+        if (loop.startDate && date < loop.startDate) return false;
+        if (loop.endDate && date > loop.endDate) return false;
+        return true;
+    }
+    function makeDailyItem(loop, date, virtual) {
+        const now = Date.now();
         return {
-            title: String(loop.title || ''), startItem: String(loop.startItem || ''),
-            startDate: String(loop.startDate || ''), endDate: String(loop.endDate || ''),
-            timesPerWeek: Number(loop.timesPerWeek), recordMode: String(loop.recordMode || 'free_text'),
-            reviewDate: String(loop.reviewDate || '')
+            id: virtual ? 'virtual_' + loop.id + '_' + date : 'ld_' + now + '_' + Math.random().toString(36).slice(2, 7),
+            loopId: String(loop.id), version: Number(loop.version) || 1, date,
+            title: String(loop.title || ''), directionText: String(loop.directionText || ''), outcomeTarget: String(loop.outcomeTarget || ''),
+            startItem: String(loop.startItem || ''), actionContent: String(loop.actionContent || ''),
+            doneWhen: String(loop.doneWhen || ''), resultWatch: String(loop.resultWatch || ''),
+            status: 'pending', startedAt: null, recordedAt: null, skippedAt: null, skipReason: '',
+            createdAt: now, updatedAt: now
         };
+    }
+    function findDailyItem(root, loopId, date) {
+        return root.dailyItems.filter(item => String(item.loopId) === String(loopId) && item.date === date)
+            .sort((a, b) => (Number(b.version) || 0) - (Number(a.version) || 0) || (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0))[0] || null;
+    }
+    function ensureDailyItem(root, loop, date) {
+        const existing = findDailyItem(root, loop.id, date);
+        if (existing) return existing;
+        const item = makeDailyItem(loop, date, false);
+        root.dailyItems.push(item);
+        return item;
+    }
+    function dailyItemView(loop, date) {
+        const root = getLoopSystem();
+        const existing = findDailyItem(root, loop.id, date);
+        const item = existing || makeDailyItem(loop, date, true);
+        const records = root.executionRecords.filter(record => String(record.loopId) === String(loop.id) && record.date === date && record.status === 'confirmed')
+            .sort((a, b) => (Number(b.confirmedAt) || 0) - (Number(a.confirmedAt) || 0));
+        return {
+            ...item, virtual: !existing,
+            direction: loop.kind === 'goal' ? String(loop.outcomeTarget || '') : String(loop.directionText || ''),
+            needsAction: !String(item.actionContent || '').trim() || !String(item.doneWhen || '').trim(),
+            records, lastRecord: records[0] || null
+        };
+    }
+    function loopFields(loop) {
+        const f = {};
+        LOOP_STRING_FIELDS.forEach(key => { f[key] = String(loop[key] === undefined || loop[key] === null ? '' : loop[key]); });
+        f.kind = loop.kind === 'goal' ? 'goal' : 'explore';
+        f.recordMode = 'free_text';
+        f.timesPerWeek = loop.timesPerWeek === null || loop.timesPerWeek === undefined || loop.timesPerWeek === '' ? null : Number(loop.timesPerWeek);
+        return f;
+    }
+    function applyLoopFields(target, patch) {
+        LOOP_STRING_FIELDS.forEach(key => { if (patch[key] !== undefined) target[key] = String(patch[key]).trim(); });
+        if (patch.timesPerWeek !== undefined) target.timesPerWeek = patch.timesPerWeek === '' || patch.timesPerWeek === null ? null : Number(patch.timesPerWeek);
+        target.kind = target.kind === 'goal' ? 'goal' : 'explore';
+        target.recordMode = 'free_text';
+    }
+    function cleanLoopPatch(patch) {
+        const source = patch && typeof patch === 'object' ? (patch.fields && typeof patch.fields === 'object' ? patch.fields : patch) : {};
+        const clean = {};
+        FIELD_WHITELIST.goal.loop.forEach(key => { if (source[key] !== undefined) clean[key] = source[key]; });
+        return clean;
+    }
+    function validateLoopActivation(fields) {
+        const base = validateFields('goal', 'loop', fields);
+        if (!base.ok) return base;
+        if (fields.kind === 'goal') {
+            if (!String(fields.outcomeTarget || '').trim()) return { ok: false, error: '请确认想实现的结果目标' };
+            if (!String(fields.stageIntent || '').trim()) return { ok: false, error: '请确认当前阶段主要推进什么' };
+        } else if (!String(fields.directionText || '').trim()) return { ok: false, error: '请确认这个方向希望带来的变化' };
+        if (!String(fields.startItem || '').trim()) return { ok: false, error: '请确认当前启动方式' };
+        if (!String(fields.actionContent || '').trim()) return { ok: false, error: '请明确开始后具体做什么' };
+        if (!String(fields.doneWhen || '').trim()) return { ok: false, error: '请确认本次做到什么即可' };
+        return { ok: true };
     }
     function findLoop(id) { return getLoopSystem().loops.find(loop => String(loop.id) === String(id)) || null; }
     function ensureLoopCard(id) {
         if (state.cards[id]) return state.cards[id];
         const loop = findLoop(id);
         if (!loop) return null;
-        const card = { id: loop.id, module: 'goal', type: 'loop', title: loop.title, fields: loopFields(loop), time: loop.startDate, confidence: 1, sourceText: '规划面板', status: 'committed', committedAt: loop.createdAt || Date.now(), _recordType: 'loop' };
+        const type = loop.status === 'idea' ? 'idea' : 'loop';
+        const card = { id: loop.id, module: 'goal', type, title: loop.title, fields: type === 'idea' ? { title: loop.title } : loopFields(loop), time: loop.startDate, confidence: 1, sourceText: '想法与方向面板', status: 'committed', committedAt: loop.createdAt || Date.now(), _recordType: 'loop' };
         state.cards[id] = card;
         return card;
     }
     async function mutateLoopSystem(mutator) {
         const before = JSON.stringify(getLoopSystem());
         const result = mutator(getLoopSystem());
-        if (!result || !result.ok) return result || { ok: false, error: '规划操作失败' };
+        if (!result || !result.ok) {
+            state.goalData.loopSystem = JSON.parse(before);
+            saveCache();
+            return result || { ok: false, error: '规划操作失败' };
+        }
         const saved = await saveGoalsCloud();
-        if (saved) return result;
+        if (saved) { saveCache(); return result; }
         state.goalData.loopSystem = JSON.parse(before);
         saveCache();
-        return { ok: false, error: '规划保存失败，请检查网络后重试' };
+        return { ok: false, error: '保存失败，已恢复操作前内容，请检查网络后重试' };
     }
 
     /* ---------- 本地规则解析（无 API Key 兜底；分类/账户/时间默认全部读 Core.state.rules） ---------- */
@@ -1940,15 +2152,21 @@ const Core = (() => {
             if (type === 'plan') { if (!str(f.work)) return { ok: false, error: '请说明执行点内容' }; if (f.due && !isValidDay(f.due)) return { ok: false, error: '日期格式无效' }; return { ok: true }; }
             if (type === 'review') { if (!str(f.done) && !str(f.fail) && !str(f.adjust)) return { ok: false, error: '复盘内容为空' }; return { ok: true }; }
             if (type === 'create') { if (!str(f.title)) return { ok: false, error: '缺少目标标题' }; if (!str(f.done)) return { ok: false, error: '缺少完成标准' }; return { ok: true }; }
+            if (type === 'idea') { if (!str(f.title)) return { ok: false, error: '先写下一句想法' }; return { ok: true }; }
             if (type === 'loop') {
-                if (!str(f.title)) return { ok: false, error: '请填写规划名称' };
-                if (!str(f.startItem)) return { ok: false, error: '请填写启动项' };
-                if (!isValidDay(f.startDate) || !isValidDay(f.endDate) || !isValidDay(f.reviewDate)) return { ok: false, error: '请完整填写有效日期' };
-                if (f.endDate < f.startDate) return { ok: false, error: '结束日期不能早于开始日期' };
-                if (f.reviewDate < f.startDate) return { ok: false, error: '复盘日期不能早于开始日期' };
-                const times = Number(f.timesPerWeek);
-                if (!Number.isInteger(times) || times < 1 || times > 7) return { ok: false, error: '启动频率须为每周 1～7 次' };
-                if (f.recordMode !== 'free_text') return { ok: false, error: '记录方式无效' };
+                if (!str(f.title)) return { ok: false, error: '想法内容不能为空' };
+                if (f.kind && !['explore', 'goal'].includes(f.kind)) return { ok: false, error: '方向类型无效' };
+                if (f.startDate && !isValidDay(f.startDate)) return { ok: false, error: '开始日期无效' };
+                if (f.endDate && !isValidDay(f.endDate)) return { ok: false, error: '结束日期无效' };
+                if (f.reviewDate && !isValidDay(f.reviewDate)) return { ok: false, error: '复盘日期无效' };
+                if (f.targetDate && !isValidDay(f.targetDate)) return { ok: false, error: '目标日期无效' };
+                if (f.startDate && f.endDate && f.endDate < f.startDate) return { ok: false, error: '结束日期不能早于开始日期' };
+                if (f.startDate && f.reviewDate && f.reviewDate < f.startDate) return { ok: false, error: '复盘日期不能早于开始日期' };
+                if (f.timesPerWeek !== null && f.timesPerWeek !== '' && f.timesPerWeek !== undefined) {
+                    const times = Number(f.timesPerWeek);
+                    if (!Number.isInteger(times) || times < 1 || times > 7) return { ok: false, error: '启动频率须为每周 1～7 次，或暂不设定' };
+                }
+                if (f.recordMode && f.recordMode !== 'free_text') return { ok: false, error: '记录方式无效' };
                 return { ok: true };
             }
         }
@@ -1991,16 +2209,15 @@ const Core = (() => {
     }
 
     async function commitGoal(type, f) {
-        if (type === 'loop') {
+        if (type === 'idea' || type === 'loop') {
             const now = Date.now();
-            const loop = {
+            const loop = normalizeLoop({
                 id: 'loop_' + now + '_' + Math.random().toString(36).slice(2, 7),
-                scope: 'short', status: 'draft', version: 1,
-                title: String(f.title).trim(), startItem: String(f.startItem).trim(),
-                startDate: f.startDate, endDate: f.endDate, timesPerWeek: Number(f.timesPerWeek),
-                recordMode: f.recordMode, reviewDate: f.reviewDate,
-                createdAt: now, updatedAt: now, activatedAt: null, versions: []
-            };
+                scope: 'short', status: type === 'idea' ? 'idea' : 'draft', version: 1,
+                title: String(f.title || '').trim(), kind: f.kind || 'explore',
+                createdAt: now, updatedAt: now, activatedAt: null, directionConfirmedAt: null, versions: []
+            });
+            applyLoopFields(loop, f);
             const r = await mutateLoopSystem(root => { root.loops.push(loop); return { ok: true, id: loop.id, _recordType: 'loop' }; });
             if (r.ok) RenderBus.emit('planning');
             return r;
@@ -2127,13 +2344,13 @@ const Core = (() => {
             return { ok: true };
         }
         if (card.module === 'goal') {
-            if (card.type === 'loop') {
+            if (card.type === 'loop' || card.type === 'idea') {
                 const loop = findLoop(card.id);
-                if (!loop) return { ok: false, error: '规划已不存在' };
-                if (loop.status !== 'draft') return { ok: false, error: '已启用规划不能删除，请在后续优化阶段处理' };
+                if (!loop) return { ok: false, error: '这条想法或规划已不存在' };
+                if (loop.status === 'active') return { ok: false, error: '进行中的规划不能删除，请在后续优化阶段处理' };
                 const r = await mutateLoopSystem(root => {
                     const idx = root.loops.findIndex(item => String(item.id) === String(card.id));
-                    if (idx === -1) return { ok: false, error: '规划已不存在' };
+                    if (idx === -1) return { ok: false, error: '这条想法或规划已不存在' };
                     root.loops.splice(idx, 1);
                     return { ok: true };
                 });
@@ -2262,19 +2479,31 @@ const Core = (() => {
             return { ok: true };
         }
         if (card.module === 'goal') {
+            if (card.type === 'idea') {
+                const loop = findLoop(card.id);
+                if (!loop) return { ok: false, error: '想法已不存在' };
+                if (loop.status !== 'idea') return { ok: false, error: '这条想法已进入方向确认，请从方向卡片继续修改' };
+                if (!String(p.title || '').trim()) return { ok: false, error: '想法内容不能为空' };
+                const r = await mutateLoopSystem(root => {
+                    const target = root.loops.find(item => String(item.id) === String(card.id));
+                    if (!target || target.status !== 'idea') return { ok: false, error: '想法状态已变化，请刷新后重试' };
+                    target.title = String(p.title || '').trim();
+                    target.updatedAt = Date.now();
+                    return { ok: true };
+                });
+                if (r.ok) { card.title = loop.title; RenderBus.emit('planning'); }
+                return r;
+            }
             if (card.type === 'loop') {
                 const loop = findLoop(card.id);
                 if (!loop) return { ok: false, error: '规划已不存在' };
-                if (loop.status !== 'draft') return { ok: false, error: '已启用规划不能直接修改，请经复盘与优化形成新版本' };
+                if (loop.status !== 'draft') return { ok: false, error: '进行中的规划不能直接修改，请经复盘与优化形成新版本' };
                 const valid = validateFields('goal', 'loop', { ...loopFields(loop), ...p });
                 if (!valid.ok) return valid;
                 const r = await mutateLoopSystem(root => {
                     const target = root.loops.find(item => String(item.id) === String(card.id));
-                    if (!target) return { ok: false, error: '规划已不存在' };
-                    ['title', 'startItem', 'startDate', 'endDate', 'recordMode', 'reviewDate'].forEach(key => {
-                        if (p[key] !== undefined) target[key] = String(p[key]).trim();
-                    });
-                    if (p.timesPerWeek !== undefined) target.timesPerWeek = Number(p.timesPerWeek);
+                    if (!target || target.status !== 'draft') return { ok: false, error: '规划状态已变化，请刷新后重试' };
+                    applyLoopFields(target, p);
                     target.updatedAt = Date.now();
                     return { ok: true };
                 });
@@ -2354,11 +2583,11 @@ const Core = (() => {
         queryLoops() { return getLoopSystem().loops; },
 
         /** 今日聚合视图：从现有模块数据实时聚合，不新增存储。
-         *  @returns {{date:string, timeline:Array, todos:Array, goalActions:Array, startWith:Object|null, promises:Array, anomalies:Array, healthBrief:Object, newsBriefing:Object|null}} */
+         *  @returns {{date:string, timeline:Array, todos:Array, goalActions:Array, loopActions:Array, startWith:Object|null, promises:Array, anomalies:Array, healthBrief:Object, newsBriefing:Object|null}} */
         queryToday() {
             const today = todayStr();
             const yesterday = addDays(today, -1);
-            const r = { date: today, timeline: [], todos: [], goalActions: [], startWith: null, promises: [], anomalies: [], healthBrief: { sleep: null, energy: null, exercise: { count: 0, totalMinutes: 0, items: [] } }, newsBriefing: null };
+            const r = { date: today, timeline: [], todos: [], goalActions: [], loopActions: [], startWith: null, promises: [], anomalies: [], healthBrief: { sleep: null, energy: null, exercise: { count: 0, totalMinutes: 0, items: [] } }, newsBriefing: null };
             const sleepHours = (s) => {
                 if (!s || !s.start_time || !s.end_time) return null;
                 const p = (v) => v.split(':').map(Number);
@@ -2373,10 +2602,13 @@ const Core = (() => {
                 .filter(t => t.date === today)
                 .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'))
                 .map(t => ({ id: t.id, time: t.time || '', title: t.title, status: t.status, priority: t.priority || 'mid', module: 'schedule' }));
-            /* ② 待办：日程 todo + 目标执行点 + 未打卡习惯，按优先级 high>mid>low */
+            /* 新 Loop 每日执行事项：今天页只读聚合；后续日期先投影，用户操作时再持久化。 */
+            r.loopActions = getLoopSystem().loops.filter(loop => loopAvailableOnDate(loop, today)).map(loop => dailyItemView(loop, today));
+            /* ② 待办：日程 todo + 新 Loop 执行事项 + 旧目标执行点 + 未打卡习惯，按优先级 high>mid>low */
             const todos = [];
             const prio = { high: 0, mid: 1, low: 2 };
             r.timeline.filter(t => t.status === 'todo').forEach(t => todos.push({ id: t.id, title: t.title, time: t.time || '', priority: t.priority || 'mid', module: 'schedule' }));
+            r.loopActions.filter(a => !['completed', 'partial', 'not_done', 'skipped'].includes(a.status)).forEach(a => todos.push({ id: a.id, title: a.title, priority: 'mid', module: 'loop', loopId: a.loopId }));
             state.goalData.goals.forEach(g => {
                 if (g.status !== 'active') return;
                 g.plans.forEach(p => {
@@ -2397,7 +2629,8 @@ const Core = (() => {
             r.todos = todos.sort((a, b) => prio[a.priority] - prio[b.priority]);
             const first = r.todos[0] || null;
             const firstAction = first ? r.goalActions.find(a => a.id === first.id) : null;
-            r.startWith = firstAction ? Object.assign({}, first, { goalTitle: firstAction.goalTitle, firstStep: firstAction.steps[0] || '', minimum: firstAction.minimum }) : first;
+            const firstLoop = first ? r.loopActions.find(a => a.id === first.id) : null;
+            r.startWith = firstLoop ? Object.assign({}, first, { goalTitle: '当前规划', firstStep: firstLoop.startItem, actionContent: firstLoop.actionContent, doneWhen: firstLoop.doneWhen, loopId: firstLoop.loopId }) : (firstAction ? Object.assign({}, first, { goalTitle: firstAction.goalTitle, firstStep: firstAction.steps[0] || '', minimum: firstAction.minimum }) : first);
             /* ③ 承诺：活跃目标里带外部验证方式（feedback 非空）且未过期的 KR */
             state.goalData.goals.forEach(g => {
                 if (g.status !== 'active') return;
@@ -2709,29 +2942,187 @@ const Core = (() => {
             return { ok: true, id };
         },
 
-        /** 用户明确确认后才启用草案；已启用版本不允许通过 update 直接改写。 */
-        async activateLoop(id, opts) {
+        /** 保存一份待确认建议；想法可以稍后补全，开始前才校验方向与启动方式。 */
+        async prepareLoop(id, patch) {
             const t0 = Date.now();
-            if (!opts || opts.confirmed !== true) return { ok: false, error: '启用规划需要用户明确确认' };
             const loop = findLoop(id);
-            if (!loop) return { ok: false, error: '规划不存在：' + id };
-            if (loop.status !== 'draft') return { ok: false, error: '只有草案可以启用' };
-            const valid = validateFields('goal', 'loop', loopFields(loop));
+            if (!loop) return { ok: false, error: '想法或规划不存在：' + id };
+            if (!['idea', 'draft'].includes(loop.status)) return { ok: false, error: '进行中的规划不能直接修改' };
+            const clean = cleanLoopPatch(patch);
+            if (!Object.keys(clean).length) return { ok: false, error: '没有可保存的方向内容' };
+            const valid = validateFields('goal', 'loop', { ...loopFields(loop), ...clean });
             if (!valid.ok) return valid;
             const r = await mutateLoopSystem(root => {
                 const target = root.loops.find(item => String(item.id) === String(id));
-                if (!target || target.status !== 'draft') return { ok: false, error: '草案状态已变化，请刷新后重试' };
-                const now = Date.now();
-                target.status = 'active';
-                target.activatedAt = now;
-                target.updatedAt = now;
-                target.versions = Array.isArray(target.versions) ? target.versions : [];
-                target.versions.push({ version: target.version, confirmedAt: now, plan: loopFields(target) });
+                if (!target || !['idea', 'draft'].includes(target.status)) return { ok: false, error: '状态已变化，请刷新后重试' };
+                applyLoopFields(target, clean);
+                target.status = 'draft';
+                target.updatedAt = Date.now();
                 return { ok: true, id: target.id };
             });
-            debug('activateLoop', { id, ok: r.ok, error: r.error || null, ms: Date.now() - t0 });
-            if (r.ok) RenderBus.emit('planning');
+            if (r.ok) {
+                const saved = findLoop(id);
+                const card = state.cards[id];
+                if (card) { card.type = 'loop'; card.title = saved.title; card.fields = loopFields(saved); }
+                else ensureLoopCard(id);
+                RenderBus.emit('planning');
+            }
+            debug('prepareLoop', { id, ok: r.ok, error: r.error || null, ms: Date.now() - t0 });
             return r;
+        },
+
+        /** 点击“就这样开始”即明确确认；方向与当前 Loop 在同一版本中分别留痕。 */
+        async activateLoop(id, opts) {
+            const t0 = Date.now();
+            if (!opts || opts.confirmed !== true) return { ok: false, error: '开始规划需要用户明确确认' };
+            const loop = findLoop(id);
+            if (!loop) return { ok: false, error: '想法或规划不存在：' + id };
+            if (!['idea', 'draft'].includes(loop.status)) return { ok: false, error: '只有想法或待确认规划可以开始' };
+            const clean = cleanLoopPatch(opts);
+            const candidate = { ...loopFields(loop), ...clean };
+            candidate.startDate = candidate.startDate || todayStr();
+            candidate.kind = candidate.kind === 'goal' ? 'goal' : 'explore';
+            const valid = validateLoopActivation(candidate);
+            if (!valid.ok) return valid;
+            const r = await mutateLoopSystem(root => {
+                const target = root.loops.find(item => String(item.id) === String(id));
+                if (!target || !['idea', 'draft'].includes(target.status)) return { ok: false, error: '状态已变化，请刷新后重试' };
+                applyLoopFields(target, clean);
+                const now = Date.now();
+                target.startDate = target.startDate || todayStr();
+                target.status = 'active';
+                target.activatedAt = now;
+                target.directionConfirmedAt = now;
+                target.updatedAt = now;
+                target.versions = Array.isArray(target.versions) ? target.versions : [];
+                target.versions.push({
+                    version: target.version,
+                    confirmedAt: now,
+                    direction: { kind: target.kind, text: target.directionText, outcomeTarget: target.outcomeTarget, targetDate: target.targetDate },
+                    plan: { stageIntent: target.stageIntent, startItem: target.startItem, actionContent: target.actionContent, doneWhen: target.doneWhen, resultWatch: target.resultWatch, startDate: target.startDate, endDate: target.endDate, timesPerWeek: target.timesPerWeek, recordMode: 'free_text', reviewDate: target.reviewDate }
+                });
+                const dailyItem = ensureDailyItem(root, target, target.startDate || todayStr());
+                return { ok: true, id: target.id, dailyItemId: dailyItem.id };
+            });
+            if (r.ok) {
+                const saved = findLoop(id);
+                const card = state.cards[id];
+                if (card) { card.type = 'loop'; card.title = saved.title; card.fields = loopFields(saved); }
+                else ensureLoopCard(id);
+                RenderBus.emitAll(['planning', 'today', 'secretary']);
+            }
+            debug('activateLoop', { id, ok: r.ok, error: r.error || null, ms: Date.now() - t0 });
+            return r;
+        },
+
+        /** 补充某一天的执行内容；只修改当日事项，不改写已锁定的 Loop。 */
+        async upsertDailyItem(loopId, date, patch) {
+            const loop = findLoop(loopId);
+            const d = date || todayStr();
+            if (!loop || loop.status !== 'active') return { ok: false, error: '进行中的规划不存在' };
+            if (!isValidDay(d) || !loopAvailableOnDate(loop, d)) return { ok: false, error: '执行日期不在当前规划有效期内' };
+            const view = dailyItemView(loop, d);
+            if (!['pending', 'skipped'].includes(view.status)) return { ok: false, error: '本次执行已经开始，不能再修改执行卡' };
+            const source = patch && typeof patch === 'object' ? patch : {};
+            const actionContent = source.actionContent !== undefined ? String(source.actionContent).trim() : view.actionContent;
+            const doneWhen = source.doneWhen !== undefined ? String(source.doneWhen).trim() : view.doneWhen;
+            const resultWatch = source.resultWatch !== undefined ? String(source.resultWatch).trim() : view.resultWatch;
+            if (!actionContent) return { ok: false, error: '请明确开始后具体做什么' };
+            if (!doneWhen) return { ok: false, error: '请确认本次做到什么即可' };
+            const r = await mutateLoopSystem(root => {
+                const target = root.loops.find(item => String(item.id) === String(loopId));
+                if (!target || target.status !== 'active') return { ok: false, error: '规划状态已变化，请刷新后重试' };
+                const item = ensureDailyItem(root, target, d);
+                item.actionContent = actionContent;
+                item.doneWhen = doneWhen;
+                item.resultWatch = resultWatch;
+                item.updatedAt = Date.now();
+                return { ok: true, id: item.id };
+            });
+            if (r.ok) RenderBus.emitAll(['today', 'planning', 'secretary']);
+            return r;
+        },
+
+        /** 启动只记录启动事实，不等于本次行动完成，更不改变长期目标进度。 */
+        async startDailyItem(loopId, date) {
+            const loop = findLoop(loopId);
+            const d = date || todayStr();
+            if (!loop || loop.status !== 'active') return { ok: false, error: '进行中的规划不存在' };
+            if (!isValidDay(d) || !loopAvailableOnDate(loop, d)) return { ok: false, error: '执行日期不在当前规划有效期内' };
+            if (dailyItemView(loop, d).needsAction) return { ok: false, error: '请先补充本次执行内容', code: 'ACTION_REQUIRED' };
+            const r = await mutateLoopSystem(root => {
+                const target = root.loops.find(item => String(item.id) === String(loopId));
+                if (!target || target.status !== 'active') return { ok: false, error: '规划状态已变化，请刷新后重试' };
+                const item = ensureDailyItem(root, target, d);
+                if (['completed', 'partial', 'not_done'].includes(item.status)) return { ok: false, error: '本次已有执行结果，可以直接追加实际记录' };
+                item.status = 'in_progress';
+                item.startedAt = item.startedAt || Date.now();
+                item.skipReason = '';
+                item.skippedAt = null;
+                item.updatedAt = Date.now();
+                return { ok: true, id: item.id };
+            });
+            if (r.ok) RenderBus.emitAll(['today', 'planning', 'secretary']);
+            return r;
+        },
+
+        async skipDailyItem(loopId, date, reason) {
+            const loop = findLoop(loopId);
+            const d = date || todayStr();
+            if (!loop || loop.status !== 'active') return { ok: false, error: '进行中的规划不存在' };
+            if (!isValidDay(d) || !loopAvailableOnDate(loop, d)) return { ok: false, error: '执行日期不在当前规划有效期内' };
+            const r = await mutateLoopSystem(root => {
+                const target = root.loops.find(item => String(item.id) === String(loopId));
+                if (!target || target.status !== 'active') return { ok: false, error: '规划状态已变化，请刷新后重试' };
+                const item = ensureDailyItem(root, target, d);
+                if (['completed', 'partial', 'not_done'].includes(item.status)) return { ok: false, error: '本次已有执行结果，不能再标记为不执行' };
+                item.status = 'skipped';
+                item.skipReason = String(reason || '').trim();
+                item.skippedAt = Date.now();
+                item.updatedAt = Date.now();
+                return { ok: true, id: item.id };
+            });
+            if (r.ok) RenderBus.emitAll(['today', 'planning', 'secretary']);
+            return r;
+        },
+
+        /** 确认执行记录：原文与结果分别保存；只有确认后的记录进入历史。 */
+        async confirmExecutionRecord(input) {
+            const source = input && typeof input === 'object' ? input : {};
+            const loop = findLoop(source.loopId);
+            const d = source.date || todayStr();
+            const rawText = String(source.rawText || '').trim();
+            const actionStatus = String(source.actionStatus || '');
+            if (!loop || loop.status !== 'active') return { ok: false, error: '进行中的规划不存在' };
+            if (!isValidDay(d) || !loopAvailableOnDate(loop, d)) return { ok: false, error: '执行日期不在当前规划有效期内' };
+            if (!rawText) return { ok: false, error: '请记录这次实际发生了什么' };
+            if (!['completed', 'partial', 'not_done'].includes(actionStatus)) return { ok: false, error: '请选择本次行动结果' };
+            if (dailyItemView(loop, d).needsAction) return { ok: false, error: '请先补充本次执行内容', code: 'ACTION_REQUIRED' };
+            const r = await mutateLoopSystem(root => {
+                const target = root.loops.find(item => String(item.id) === String(source.loopId));
+                if (!target || target.status !== 'active') return { ok: false, error: '规划状态已变化，请刷新后重试' };
+                const item = ensureDailyItem(root, target, d);
+                const now = Date.now();
+                const record = {
+                    id: 'er_' + now + '_' + Math.random().toString(36).slice(2, 7),
+                    itemId: item.id, loopId: String(target.id), version: item.version, date: d,
+                    occurredAt: String(source.occurredAt || d), rawText,
+                    resultText: String(source.resultText || '').trim(), obstacle: String(source.obstacle || '').trim(),
+                    actionStatus, status: 'confirmed', createdAt: now, confirmedAt: now
+                };
+                root.executionRecords.push(record);
+                item.status = actionStatus;
+                item.recordedAt = now;
+                item.updatedAt = now;
+                return { ok: true, id: record.id, itemId: item.id };
+            });
+            if (r.ok) RenderBus.emitAll(['today', 'planning', 'secretary']);
+            return r;
+        },
+
+        queryLoopHistory(loopId) {
+            return getLoopSystem().executionRecords.filter(record => String(record.loopId) === String(loopId) && record.status === 'confirmed')
+                .slice().sort((a, b) => (Number(b.confirmedAt) || 0) - (Number(a.confirmedAt) || 0));
         },
 
         /** 内置自测（控制台执行 Core.test()）：临时停用 API Key 保证确定性，测试数据提交后自动撤销，云端零残留。
@@ -3431,7 +3822,7 @@ function purgeAutoGoalBlueprints() {
     return changed;
 }
 function defaultGoalData() {
-    return { goals: [], ideas: [], gate: { date: '', picked: [] }, dailyReviews: [], autoGoalPurgeVersion: 0, loopSystem: { schemaVersion: 1, loops: [] } };
+    return { goals: [], ideas: [], gate: { date: '', picked: [] }, dailyReviews: [], autoGoalPurgeVersion: 0, loopSystem: { schemaVersion: 3, loops: [], dailyItems: [], executionRecords: [] } };
 }
 Core.state.goalData = defaultGoalData();
 purgeAutoGoalBlueprints();
@@ -6967,10 +7358,39 @@ function tdSummaryText(q) {
     if (q.anomalies.length) parts.push(q.anomalies.length + ' 条提醒');
     return parts.join(' · ');
 }
+function tdLoopActionHtml(a) {
+    const statusText = { pending: '待开始', in_progress: '执行中', completed: '本次已完成', partial: '部分完成', not_done: '本次未达成', skipped: '今天不执行' }[a.status] || '待开始';
+    const terminal = ['completed', 'partial', 'not_done'].includes(a.status);
+    let html = '<div class="td-goal-card td-loop-card' + (a.status === 'completed' ? ' done' : '') + '">';
+    html += '<div class="td-goal-head"><div class="td-goal-name">' + esc(a.title) + '</div><span class="td-loop-status">' + esc(statusText) + '</span></div>';
+    if (a.direction) html += '<div class="td-loop-direction">方向：' + esc(a.direction) + '</div>';
+    html += '<div class="td-goal-title">' + esc(a.actionContent || '尚未明确本次行动') + '</div>';
+    if (a.startItem) html += '<div class="td-start-guide"><b>启动方式：</b>' + esc(a.startItem) + '</div>';
+    if (a.doneWhen) html += '<div class="td-goal-note"><b>本次完成：</b>' + esc(a.doneWhen) + '</div>';
+    if (a.resultWatch) html += '<div class="td-goal-note"><b>结果观察：</b>' + esc(a.resultWatch) + '</div>';
+    if (a.status === 'skipped' && a.skipReason) html += '<div class="td-goal-note"><b>不执行原因：</b>' + esc(a.skipReason) + '</div>';
+    if (a.needsAction) {
+        html += '<div class="td-goal-note">这条旧规划只有启动方式，系统不会自动编造行动内容。请先补充本次执行卡。</div>';
+        html += '<div class="td-loop-actions"><button type="button" class="btn btn-primary" data-action="td-loop-supplement" data-loop-id="' + esc(a.loopId) + '" data-date="' + esc(a.date) + '">补充本次执行</button></div>';
+    } else {
+        html += '<div class="td-loop-actions">';
+        if (['pending', 'skipped'].includes(a.status)) html += '<button type="button" class="btn btn-primary" data-action="td-loop-start" data-loop-id="' + esc(a.loopId) + '" data-date="' + esc(a.date) + '">' + (a.status === 'skipped' ? '重新加入并启动' : '开始执行') + '</button>';
+        if (a.status !== 'skipped') html += '<button type="button" class="btn ' + (a.status === 'in_progress' ? 'btn-primary' : 'btn-secondary') + '" data-action="td-loop-record" data-loop-id="' + esc(a.loopId) + '" data-date="' + esc(a.date) + '">' + (terminal ? '追加实际记录' : '记录实际') + '</button>';
+        if (['pending', 'in_progress'].includes(a.status)) html += '<button type="button" class="btn btn-secondary" data-action="td-loop-skip" data-loop-id="' + esc(a.loopId) + '" data-date="' + esc(a.date) + '">今天不执行</button>';
+        html += '</div>';
+    }
+    if (a.lastRecord) {
+        html += '<div class="td-loop-latest"><b>最近实际记录：</b>' + esc(a.lastRecord.rawText);
+        if (a.lastRecord.resultText) html += '<br><b>结果：</b>' + esc(a.lastRecord.resultText);
+        if (a.lastRecord.obstacle) html += '<br><b>障碍：</b>' + esc(a.lastRecord.obstacle);
+        html += '</div>';
+    }
+    return html + '</div>';
+}
 function renderToday() {
     const q = Core.queryToday();
     const labels = { high: '高', mid: '中', low: '低' };
-    const mods = { schedule: '日程', goal: '目标', habit: '习惯' };
+    const mods = { schedule: '日程', goal: '目标', loop: '规划', habit: '习惯' };
     const head = $('td-head');
     if (head) head.textContent = fullDayLabel(q.date) + ' · ' + weekdayLabel(q.date);
     const sum = $('td-summary');
@@ -6985,7 +7405,9 @@ function renderToday() {
             if (t.time) meta.push(t.time);
             meta.push((labels[t.priority] || '中') + '优先级', mods[t.module] || t.module);
             let html = '<div class="td-start-title">' + esc(t.title) + '</div><div class="td-start-meta">建议先做 · ' + esc(meta.join(' · ')) + (t.goalTitle ? ' · ' + esc(t.goalTitle) : '') + '</div>';
-            if (t.firstStep) html += '<div class="td-start-guide"><b>第一步：</b>' + esc(t.firstStep) + '</div>';
+            if (t.firstStep) html += '<div class="td-start-guide"><b>启动方式：</b>' + esc(t.firstStep) + '</div>';
+            if (t.actionContent) html += '<div class="td-start-guide"><b>本次行动：</b>' + esc(t.actionContent) + '</div>';
+            if (t.doneWhen) html += '<div class="td-start-guide"><b>本次完成：</b>' + esc(t.doneWhen) + '</div>';
             if (t.minimum) html += '<div class="td-start-guide"><b>低状态：</b>' + esc(t.minimum) + '</div>';
             start.innerHTML = html;
         }
@@ -6993,8 +7415,10 @@ function renderToday() {
 
     const goals = $('td-goals');
     if (goals) {
+        const loopList = q.loopActions || [];
         const list = q.goalActions || [];
-        goals.innerHTML = list.length ? list.map(a => {
+        let content = loopList.map(tdLoopActionHtml).join('');
+        content += list.map(a => {
             const done = a.status === 'done';
             let html = '<div class="td-goal-card' + (done ? ' done' : '') + '"><div class="td-goal-head"><div class="td-goal-name">' + esc(a.goalTitle) + '</div>' + (a.minutes ? '<div class="td-goal-time">约 ' + a.minutes + ' 分钟</div>' : '') + '</div><div class="td-goal-title">' + esc(a.title) + '</div>';
             if (a.steps.length) html += '<div class="td-goal-label">怎么做</div><ol class="td-goal-steps">' + a.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>';
@@ -7003,13 +7427,14 @@ function renderToday() {
             if (a.reviewPrompt) html += '<div class="td-goal-review">晚间复盘：' + esc(a.reviewPrompt) + '</div>';
             html += '<button type="button" class="btn ' + (done ? 'btn-secondary' : 'btn-primary') + ' td-goal-done-btn" data-action="td-goal-toggle" data-id="' + esc(a.id) + '" data-done="' + (done ? 'true' : 'false') + '" aria-pressed="' + (done ? 'true' : 'false') + '">' + (done ? '已完成 ✓（点击撤销）' : '标记完成') + '</button></div>';
             return html;
-        }).join('') + '<button type="button" class="btn btn-secondary td-goal-done-btn" data-action="td-review-open">按今日目标做晚间复盘</button>' : '<div class="empty-hint">今天没有安排目标执行点</div>';
+        }).join('');
+        goals.innerHTML = content ? content + '<button type="button" class="btn btn-secondary td-goal-done-btn" data-action="td-review-open">做晚间复盘</button>' : '<div class="empty-hint">今天没有安排执行事项</div>';
     }
 
     const todos = $('td-todos');
     if (todos) {
-        const other = q.todos.filter(t => t.module !== 'goal');
-        if (!other.length) todos.innerHTML = (q.goalActions || []).length ? '' : '<div class="empty-hint">今天没有待办事项</div>';
+        const other = q.todos.filter(t => !['goal', 'loop'].includes(t.module));
+        if (!other.length) todos.innerHTML = ((q.goalActions || []).length || (q.loopActions || []).length) ? '' : '<div class="empty-hint">今天没有待办事项</div>';
         else todos.innerHTML = '<div class="td-subtitle td-other-title">其他待办</div>' + other.map((t, i) => '<div class="td-row"><div class="main"><b>' + (i + 1) + '.</b> <span class="td-pri ' + t.priority + '"></span>' + (t.time ? esc(t.time) + ' · ' : '') + esc(t.title) + '</div><div class="side">' + (labels[t.priority] || '中') + ' · ' + (mods[t.module] || t.module) + '</div></div>').join('');
     }
 
@@ -7025,6 +7450,133 @@ function renderToday() {
         html += '<div class="td-brief-section"><div class="td-brief-title">世事简报</div>' + (q.newsBriefing && q.newsBriefing.content ? '<div class="td-news-content">' + md2html(q.newsBriefing.content) + '</div>' : '<div class="empty-hint">今日简报尚未生成</div>') + '</div>';
         brief.innerHTML = html;
     }
+}
+let tdExecState = { mode: '', step: 'edit', loopId: '', date: '', action: null };
+function tdExecMessage(text, isError) {
+    const el = $('td-exec-message');
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.toggle('error', !!isError);
+}
+function tdExecNowLocal() {
+    const now = new Date();
+    const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 16);
+}
+function tdExecClose() {
+    const modal = $('td-exec-modal');
+    if (modal) modal.classList.remove('active');
+    tdExecState = { mode: '', step: 'edit', loopId: '', date: '', action: null };
+}
+function tdExecOpen(loopId, date, mode) {
+    const action = (Core.queryToday().loopActions || []).find(item => String(item.loopId) === String(loopId) && item.date === date);
+    if (!action) return;
+    if (mode === 'record' && action.needsAction) mode = 'supplement';
+    tdExecState = { mode, step: 'edit', loopId: String(loopId), date, action };
+    ['td-exec-supplement-fields', 'td-exec-record-fields', 'td-exec-skip-fields', 'td-exec-confirm'].forEach(id => { $(id).hidden = true; });
+    $('td-exec-back').hidden = true;
+    $('td-exec-primary').disabled = false;
+    $('td-exec-action-content').value = action.actionContent || '';
+    $('td-exec-done-when').value = action.doneWhen || '';
+    $('td-exec-result-watch').value = action.resultWatch || '';
+    $('td-exec-occurred-at').value = tdExecNowLocal();
+    $('td-exec-raw-text').value = '';
+    $('td-exec-action-status').value = '';
+    $('td-exec-result-text').value = '';
+    $('td-exec-obstacle').value = '';
+    $('td-exec-skip-reason').value = '';
+    const context = ['规划：' + action.title, action.direction ? '方向：' + action.direction : '', action.startItem ? '启动方式：' + action.startItem : '', action.actionContent ? '本次行动：' + action.actionContent : ''].filter(Boolean).join('\n');
+    $('td-exec-context').textContent = context;
+    if (mode === 'supplement') {
+        $('td-exec-title').textContent = '补充本次执行';
+        $('td-exec-supplement-fields').hidden = false;
+        $('td-exec-primary').textContent = '保存本次执行';
+    } else if (mode === 'skip') {
+        $('td-exec-title').textContent = '今天不执行';
+        $('td-exec-skip-fields').hidden = false;
+        $('td-exec-primary').textContent = '确认今天不执行';
+    } else {
+        $('td-exec-title').textContent = '记录实际执行';
+        $('td-exec-record-fields').hidden = false;
+        $('td-exec-primary').textContent = '生成待确认卡';
+    }
+    tdExecMessage('');
+    $('td-exec-modal').classList.add('active');
+    setTimeout(() => {
+        const target = mode === 'supplement' ? $('td-exec-action-content') : (mode === 'skip' ? $('td-exec-skip-reason') : $('td-exec-raw-text'));
+        if (target) target.focus();
+    }, 0);
+}
+function tdExecShowRecordEdit() {
+    if (tdExecState.mode !== 'record') return;
+    tdExecState.step = 'edit';
+    $('td-exec-record-fields').hidden = false;
+    $('td-exec-confirm').hidden = true;
+    $('td-exec-back').hidden = true;
+    $('td-exec-primary').textContent = '生成待确认卡';
+    tdExecMessage('');
+}
+function tdExecShowRecordConfirm() {
+    const rawText = $('td-exec-raw-text').value.trim();
+    const actionStatus = $('td-exec-action-status').value;
+    if (!rawText) { tdExecMessage('请记录这次实际发生了什么', true); return; }
+    if (!['completed', 'partial', 'not_done'].includes(actionStatus)) { tdExecMessage('请选择本次行动结果', true); return; }
+    const statusText = { completed: '完成本次行动', partial: '部分完成', not_done: '本次未达成' }[actionStatus];
+    const lines = [
+        '实际时间：' + ($('td-exec-occurred-at').value || tdExecState.date),
+        '实际行动：' + rawText,
+        '本次结果：' + statusText,
+        '实际结果：' + ($('td-exec-result-text').value.trim() || '未填写'),
+        '遇到障碍：' + ($('td-exec-obstacle').value.trim() || '未填写')
+    ];
+    $('td-exec-confirm').textContent = '请确认本次执行记录\n' + lines.join('\n') + '\n\n确认前不会进入执行历史；保存不会自动增加长期目标进度。';
+    tdExecState.step = 'confirm';
+    $('td-exec-record-fields').hidden = true;
+    $('td-exec-confirm').hidden = false;
+    $('td-exec-back').hidden = false;
+    $('td-exec-primary').textContent = '确认保存';
+    tdExecMessage('');
+}
+async function tdExecPrimary() {
+    const button = $('td-exec-primary');
+    if (button.disabled) return;
+    if (tdExecState.mode === 'record' && tdExecState.step === 'edit') { tdExecShowRecordConfirm(); return; }
+    button.disabled = true;
+    tdExecMessage('正在保存…');
+    try {
+        let r;
+        if (tdExecState.mode === 'supplement') {
+            r = await Core.upsertDailyItem(tdExecState.loopId, tdExecState.date, {
+                actionContent: $('td-exec-action-content').value,
+                doneWhen: $('td-exec-done-when').value,
+                resultWatch: $('td-exec-result-watch').value
+            });
+        } else if (tdExecState.mode === 'skip') {
+            r = await Core.skipDailyItem(tdExecState.loopId, tdExecState.date, $('td-exec-skip-reason').value);
+        } else {
+            r = await Core.confirmExecutionRecord({
+                loopId: tdExecState.loopId, date: tdExecState.date,
+                occurredAt: $('td-exec-occurred-at').value,
+                rawText: $('td-exec-raw-text').value,
+                actionStatus: $('td-exec-action-status').value,
+                resultText: $('td-exec-result-text').value,
+                obstacle: $('td-exec-obstacle').value
+            });
+        }
+        if (!r || !r.ok) { tdExecMessage((r && r.error) || '保存失败', true); return; }
+        tdExecClose();
+        renderToday();
+    } finally { button.disabled = false; }
+}
+async function tdStartLoop(loopId, date, button) {
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+        const r = await Core.startDailyItem(loopId, date);
+        if (!r.ok && r.code === 'ACTION_REQUIRED') { tdExecOpen(loopId, date, 'supplement'); return; }
+        if (!r.ok) { alert(r.error || '启动保存失败'); return; }
+        renderToday();
+    } finally { button.disabled = false; }
 }
 function tdOpenReview() {
     const ta = $('td-review-text');
@@ -7054,63 +7606,134 @@ async function tdSaveReview() {
     renderToday();
 }
 
-/* ================= 规划面板（执行系统阶段 1：短期 Loop） ================= */
+/* ================= 想法与方向（执行系统阶段 1A） ================= */
 let planningReturnFocus = null;
+let planningInitialized = false;
 function planningShowMessage(text, isError) {
-    const el = $('planning-message');
-    if (!el) return;
-    el.textContent = text || '';
-    el.classList.toggle('error', !!isError);
+    ['planning-message', 'planning-editor-message'].forEach(id => {
+        const el = $(id);
+        if (!el) return;
+        el.textContent = text || '';
+        el.classList.toggle('error', !!isError);
+    });
+    if (text && isError) {
+        const target = $('planning-editor').hidden ? $('planning-message') : $('planning-editor-message');
+        if (target) target.scrollIntoView({ block: 'nearest' });
+    }
+}
+function planningClearEditor() {
+    $('planning-editor').hidden = true;
+    $('planning-editor-id').value = '';
+    ['planning-direction-text', 'planning-outcome-target', 'planning-stage-intent', 'planning-start-item', 'planning-action-content', 'planning-done-when', 'planning-result-watch', 'planning-target-date', 'planning-start-date', 'planning-end-date', 'planning-review-date'].forEach(id => { $(id).value = ''; });
+    $('planning-frequency').value = '';
+    $('planning-more').open = false;
 }
 function planningResetForm(clearMessage = true) {
     $('planning-edit-id').value = '';
-    $('planning-name').value = '';
-    $('planning-start-item').value = '';
-    $('planning-start-date').value = todayStr();
-    $('planning-end-date').value = addDays(todayStr(), 6);
-    $('planning-frequency').value = '3';
-    $('planning-record-mode').value = 'free_text';
-    $('planning-review-date').value = addDays(todayStr(), 6);
-    $('planning-form-title').textContent = '新建短期 Loop';
-    $('planning-save').textContent = '保存草案';
+    $('planning-idea-input').value = '';
+    $('planning-save-idea').textContent = '先记下来';
+    $('planning-form-title').textContent = '最近想尝试或改变什么？';
+    planningClearEditor();
     if (clearMessage) planningShowMessage('');
 }
+function planningCleanIdea(text) {
+    const raw = String(text || '').trim().replace(/[。！!？?]+$/, '');
+    return raw.replace(/^我(?:想要|想|希望|打算)\s*/, '').trim() || raw;
+}
+function planningInferKind(title) {
+    const text = String(title || '');
+    return /(?:雅思|托福)[^\n]{0,24}\d+(?:\.\d+)?\s*分|\d+(?:\.\d+)?\s*分|考研上岸|成功上岸|达到\s*\d/.test(text) ? 'goal' : 'explore';
+}
+function planningSuggestion(title, kind) {
+    const clean = planningCleanIdea(title);
+    const text = String(title || '');
+    const suggestion = { kind, directionText: '', outcomeTarget: '', stageIntent: '', startItem: '准备好需要的东西，到一个方便开始的位置' };
+    if (/练字|练好字|书法/.test(text)) suggestion.startItem = '准备好纸笔，坐到写字的地方';
+    else if (/雅思|托福|英语|考研/.test(text)) suggestion.startItem = '打开相关资料，坐到方便开始学习的位置';
+    else if (/健身|运动|增肌/.test(text)) suggestion.startItem = '来到适合开始运动的地方';
+    if (kind === 'goal') {
+        suggestion.outcomeTarget = clean;
+        suggestion.stageIntent = /考研/.test(text) ? '明确报考方向、考试要求与现实条件' : '弄清当前基础、现实条件与目标差距';
+        return suggestion;
+    }
+    if (/练字|练好字|书法/.test(text)) suggestion.directionText = '让日常书写更清晰、舒适';
+    else if (/考研/.test(text)) suggestion.directionText = '判断考研是否符合自己的现实情况和长期意愿';
+    else if (/雅思|托福|英语/.test(text)) suggestion.directionText = '提升英语实际交流与应用能力';
+    else suggestion.directionText = clean;
+    return suggestion;
+}
+function planningKindChanged(fillBlanks) {
+    const checked = qs('input[name="planning-kind"]:checked');
+    const kind = checked && checked.value === 'goal' ? 'goal' : 'explore';
+    document.querySelectorAll('[data-planning-kind-fields]').forEach(el => { el.hidden = el.dataset.planningKindFields !== kind; });
+    $('planning-kind-explore-label').classList.toggle('selected', kind === 'explore');
+    $('planning-kind-goal-label').classList.toggle('selected', kind === 'goal');
+    if (!fillBlanks) return;
+    const suggestion = planningSuggestion($('planning-editor-idea').textContent, kind);
+    if (kind === 'explore' && !$('planning-direction-text').value.trim()) $('planning-direction-text').value = suggestion.directionText;
+    if (kind === 'goal') {
+        if (!$('planning-outcome-target').value.trim()) $('planning-outcome-target').value = suggestion.outcomeTarget;
+        if (!$('planning-stage-intent').value.trim()) $('planning-stage-intent').value = suggestion.stageIntent;
+    }
+    if (!$('planning-start-item').value.trim()) $('planning-start-item').value = suggestion.startItem;
+}
 function planningFillForm(loop) {
-    $('planning-edit-id').value = loop.id;
-    $('planning-name').value = loop.title || '';
-    $('planning-start-item').value = loop.startItem || '';
-    $('planning-start-date').value = loop.startDate || todayStr();
-    $('planning-end-date').value = loop.endDate || addDays(todayStr(), 6);
-    $('planning-frequency').value = String(loop.timesPerWeek || 3);
-    $('planning-record-mode').value = loop.recordMode || 'free_text';
-    $('planning-review-date').value = loop.reviewDate || loop.endDate || addDays(todayStr(), 6);
-    $('planning-form-title').textContent = '编辑草案';
-    $('planning-save').textContent = '保存草案修改';
-    planningShowMessage('修改只作用于草案，确认启用后才会锁定版本。');
+    if (!loop || loop.status === 'active') { planningShowMessage('进行中的规划不能直接修改', true); return; }
+    const isIdea = loop.status === 'idea';
+    const kind = isIdea ? planningInferKind(loop.title) : (loop.kind === 'goal' ? 'goal' : 'explore');
+    const suggestion = planningSuggestion(loop.title, kind);
+    $('planning-editor-id').value = loop.id;
+    $('planning-editor-idea').textContent = loop.title;
+    $('planning-editor-cancel').textContent = isIdea ? '保留想法' : '关闭编辑';
+    qs('input[name="planning-kind"][value="' + kind + '"]').checked = true;
+    $('planning-direction-text').value = isIdea ? suggestion.directionText : (loop.directionText || suggestion.directionText);
+    $('planning-outcome-target').value = isIdea ? suggestion.outcomeTarget : (loop.outcomeTarget || suggestion.outcomeTarget);
+    $('planning-stage-intent').value = isIdea ? suggestion.stageIntent : (loop.stageIntent || suggestion.stageIntent);
+    $('planning-start-item').value = loop.startItem || suggestion.startItem;
+    $('planning-action-content').value = loop.actionContent || '';
+    $('planning-done-when').value = loop.doneWhen || '';
+    $('planning-result-watch').value = loop.resultWatch || '';
+    $('planning-target-date').value = loop.targetDate || '';
+    $('planning-start-date').value = loop.startDate || '';
+    $('planning-end-date').value = loop.endDate || '';
+    $('planning-frequency').value = loop.timesPerWeek ? String(loop.timesPerWeek) : '';
+    $('planning-review-date').value = loop.reviewDate || '';
+    $('planning-more').open = !!(loop.targetDate || loop.startDate || loop.endDate || loop.reviewDate || loop.timesPerWeek);
+    $('planning-editor').hidden = false;
+    planningKindChanged(false);
+    planningShowMessage(isIdea ? '已给出可修改的初始建议；保存待确认不会开始执行。' : '修改只作用于待确认版本，点击“就这样开始”后才会锁定。');
 }
 function planningReadForm() {
+    const checked = qs('input[name="planning-kind"]:checked');
     return {
-        title: $('planning-name').value.trim(),
+        title: $('planning-editor-idea').textContent.trim(),
+        kind: checked && checked.value === 'goal' ? 'goal' : 'explore',
+        directionText: $('planning-direction-text').value.trim(),
+        outcomeTarget: $('planning-outcome-target').value.trim(),
+        stageIntent: $('planning-stage-intent').value.trim(),
+        targetDate: $('planning-target-date').value,
         startItem: $('planning-start-item').value.trim(),
+        actionContent: $('planning-action-content').value.trim(),
+        doneWhen: $('planning-done-when').value.trim(),
+        resultWatch: $('planning-result-watch').value.trim(),
         startDate: $('planning-start-date').value,
         endDate: $('planning-end-date').value,
-        timesPerWeek: Number($('planning-frequency').value),
-        recordMode: $('planning-record-mode').value,
+        timesPerWeek: $('planning-frequency').value ? Number($('planning-frequency').value) : null,
+        recordMode: 'free_text',
         reviewDate: $('planning-review-date').value
     };
 }
 function openPlanningPanel(id) {
-    planningReturnFocus = document.activeElement;
+    const modal = $('planning-modal');
+    if (!modal.classList.contains('active')) planningReturnFocus = document.activeElement;
+    if (!planningInitialized) { planningResetForm(); planningInitialized = true; }
     if (id) {
         const loop = Core.queryLoops().find(item => String(item.id) === String(id));
-        if (!loop || loop.status !== 'draft') { planningShowMessage('这份草案不存在或已启用', true); return; }
-        planningFillForm(loop);
-    } else if (!$('planning-start-date').value) planningResetForm();
+        if (loop) planningFillForm(loop);
+    }
     Core.render('planning');
-    const modal = $('planning-modal');
-    if (modal) modal.classList.add('active');
-    const name = $('planning-name');
-    if (name) setTimeout(() => name.focus(), 0);
+    modal.classList.add('active');
+    setTimeout(() => { if (!$('planning-editor').hidden) $('planning-start-item').focus(); else $('planning-idea-input').focus(); }, 0);
 }
 function closePlanningPanel() {
     const modal = $('planning-modal');
@@ -7118,72 +7741,126 @@ function closePlanningPanel() {
     if (planningReturnFocus && typeof planningReturnFocus.focus === 'function') planningReturnFocus.focus();
     planningReturnFocus = null;
 }
+function planningOpenDirection(id) {
+    const loop = Core.queryLoops().find(item => String(item.id) === String(id));
+    if (!loop || loop.status === 'active') { planningShowMessage('这条想法或规划当前不能修改', true); return; }
+    planningFillForm(loop);
+    const editor = $('planning-editor');
+    if (editor) editor.scrollIntoView({ block: 'start' });
+}
+function planningEditIdea(id) {
+    const loop = Core.queryLoops().find(item => String(item.id) === String(id));
+    if (!loop || loop.status !== 'idea') { planningShowMessage('只有尚未确认方向的想法可以在这里修改', true); return; }
+    planningClearEditor();
+    $('planning-edit-id').value = loop.id;
+    $('planning-idea-input').value = loop.title;
+    $('planning-save-idea').textContent = '保存想法修改';
+    $('planning-form-title').textContent = '修改想法';
+    planningShowMessage('只修改原始想法，不会自动开始执行。');
+    $('planning-idea-input').focus();
+}
 function planningLoopHtml(loop) {
+    const isIdea = loop.status === 'idea';
     const isDraft = loop.status === 'draft';
     const isActive = loop.status === 'active';
-    const statusText = isDraft ? '草案' : (isActive ? '已启用' : '状态未知');
+    const statusText = isIdea ? '想法' : (isDraft ? '待确认' : '进行中');
+    const kindText = isIdea ? '' : (loop.kind === 'goal' ? '结果目标' : '成长方向');
     const version = Number(loop.version) || 1;
-    let html = '<article class="planning-loop">';
-    html += '<div class="planning-loop-head"><h3 class="planning-loop-title">' + esc(loop.title) + '</h3><span class="planning-status' + (isActive ? ' active' : '') + '">' + statusText + '</span><span class="planning-version">短期 · v' + version + '</span></div>';
-    html += '<div class="planning-start"><span>启动项</span><strong>' + esc(loop.startItem) + '</strong></div>';
-    html += '<dl class="planning-facts"><div><dt>规划周期</dt><dd>' + esc(loop.startDate) + ' ～ ' + esc(loop.endDate) + '</dd></div><div><dt>启动频率</dt><dd>每周 ' + esc(loop.timesPerWeek) + ' 次</dd></div><div><dt>复盘日期</dt><dd>' + esc(loop.reviewDate) + '</dd></div><div><dt>记录方式</dt><dd>自由文字记录</dd></div></dl>';
-    if (isDraft) {
-        html += '<div class="planning-loop-actions"><button type="button" class="btn btn-secondary btn-sm" data-action="planning-edit" data-id="' + esc(loop.id) + '">编辑</button><button type="button" class="btn btn-primary btn-sm" data-action="planning-activate" data-id="' + esc(loop.id) + '">确认启用</button><button type="button" class="btn btn-danger btn-sm" data-action="planning-delete" data-id="' + esc(loop.id) + '">删除草案</button></div>';
-    } else if (isActive) html += '<div class="planning-locked">版本已锁定。后续调整须先复盘，再由你确认形成新版本；本阶段不会生成今日任务。</div>';
+    const direction = loop.kind === 'goal' ? loop.outcomeTarget : loop.directionText;
+    let html = '<article class="planning-loop" data-planning-id="' + esc(loop.id) + '">';
+    html += '<div class="planning-loop-head"><h3 class="planning-loop-title">' + esc(loop.title) + '</h3><span class="planning-status ' + (isIdea ? 'idea' : (isActive ? 'active' : 'draft')) + '">' + statusText + '</span>';
+    if (kindText) html += '<span class="planning-version">' + kindText + (isActive ? ' · v' + version : '') + '</span>';
+    html += '</div>';
+    if (!isIdea) html += '<div class="planning-direction"><span>' + (loop.kind === 'goal' ? '长期目标' : '成长方向') + '</span><strong>' + esc(direction || '未记录方向') + '</strong></div>';
+    if (loop.stageIntent) html += '<div class="planning-stage"><strong>当前阶段：</strong>' + esc(loop.stageIntent) + '</div>';
+    if (loop.startItem) html += '<div class="planning-start"><span>当前启动方式</span><strong>' + esc(loop.startItem) + '</strong></div>';
+    if (loop.actionContent) html += '<div class="planning-start"><span>本次具体行动</span><strong>' + esc(loop.actionContent) + '</strong></div>';
+    if (loop.doneWhen) html += '<div class="planning-stage"><strong>本次完成：</strong>' + esc(loop.doneWhen) + '</div>';
+    if (loop.resultWatch) html += '<div class="planning-stage"><strong>结果观察：</strong>' + esc(loop.resultWatch) + '</div>';
+    const facts = [];
+    if (loop.targetDate) facts.push(['目标／考试日期', loop.targetDate]);
+    if (loop.startDate) facts.push(['开始日期', loop.startDate]);
+    if (loop.endDate) facts.push(['结束日期', loop.endDate]);
+    if (loop.timesPerWeek) facts.push(['启动频率', '每周 ' + loop.timesPerWeek + ' 次']);
+    if (loop.reviewDate) facts.push(['复盘日期', loop.reviewDate]);
+    if (facts.length) html += '<dl class="planning-facts">' + facts.map(pair => '<div><dt>' + esc(pair[0]) + '</dt><dd>' + esc(pair[1]) + '</dd></div>').join('') + '</dl>';
+    if (isIdea) {
+        html += '<div class="planning-loop-actions"><button type="button" class="btn btn-primary btn-sm" data-action="planning-prepare" data-id="' + esc(loop.id) + '">确定方向</button><button type="button" class="btn btn-secondary btn-sm" data-action="planning-edit-idea" data-id="' + esc(loop.id) + '">修改</button><button type="button" class="btn btn-danger btn-sm" data-action="planning-delete" data-id="' + esc(loop.id) + '">删除</button></div>';
+    } else if (isDraft) {
+        html += '<div class="planning-loop-actions"><button type="button" class="btn btn-secondary btn-sm" data-action="planning-prepare" data-id="' + esc(loop.id) + '">继续确认</button><button type="button" class="btn btn-primary btn-sm" data-action="planning-activate" data-id="' + esc(loop.id) + '">就这样开始</button><button type="button" class="btn btn-danger btn-sm" data-action="planning-delete" data-id="' + esc(loop.id) + '">删除</button></div>';
+    } else if (isActive) {
+        html += '<div class="planning-locked">' + (direction ? '方向、启动方式与本次行动已锁定，并同步到今天页。后续调整须经复盘与优化，由你确认形成新版本。' : '这条旧规划未记录方向，系统没有自动补写；后续调整须经复盘与优化。') + '</div>';
+    }
     return html + '</article>';
 }
 function renderPlanning() {
     const loops = Core.queryLoops().slice().sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
-    const activeCount = loops.filter(loop => loop.status === 'active').length;
-    const draftCount = loops.filter(loop => loop.status === 'draft').length;
+    const groups = { idea: loops.filter(loop => loop.status === 'idea'), draft: loops.filter(loop => loop.status === 'draft'), active: loops.filter(loop => loop.status === 'active') };
+    const summaryText = loops.length ? '想法 ' + groups.idea.length + ' 个 · 待确认 ' + groups.draft.length + ' 份 · 进行中 ' + groups.active.length + ' 个' : '先记下想法，再决定是否值得开始';
     const summary = $('td-planning-summary');
-    if (summary) summary.textContent = loops.length ? '已启用 ' + activeCount + ' 个短期 Loop · 草案 ' + draftCount + ' 份' : '还没有短期 Loop，点击“规划”开始';
-    const count = $('planning-list-count');
-    if (count) count.textContent = loops.length ? activeCount + ' 个已启用 · ' + draftCount + ' 份草案' : '';
-    const list = $('planning-list');
-    if (list) list.innerHTML = loops.length ? loops.map(planningLoopHtml).join('') : '<div class="empty-hint">还没有规划，先保存一份草案</div>';
+    if (summary) summary.textContent = summaryText;
+    $('planning-list-count').textContent = loops.length ? summaryText : '';
+    $('planning-list-empty').hidden = loops.length > 0;
+    [['idea', 'ideas'], ['draft', 'drafts'], ['active', 'active']].forEach(([key, id]) => {
+        $('planning-' + id + '-section').hidden = !groups[key].length;
+        $('planning-' + id + '-count').textContent = groups[key].length ? groups[key].length + ' 项' : '';
+        $('planning-' + id + '-list').innerHTML = groups[key].map(planningLoopHtml).join('');
+    });
 }
-async function savePlanningDraft() {
-    const button = $('planning-save');
+async function savePlanningIdea() {
+    const button = $('planning-save-idea');
     const id = $('planning-edit-id').value;
-    const fields = planningReadForm();
+    const title = $('planning-idea-input').value.trim();
+    if (!title) { planningShowMessage('先写下一句想法', true); return; }
     button.disabled = true;
     planningShowMessage('正在保存…');
     try {
-        const r = id ? await Core.update(id, { fields }) : await Core.commit({
-            module: 'goal', type: 'loop', title: fields.title, fields,
-            time: fields.startDate, confidence: 1, sourceText: '规划面板手动填写', status: 'confirmed'
-        });
+        const r = id ? await Core.update(id, { fields: { title } }) : await Core.commit({ module: 'goal', type: 'idea', title, fields: { title }, time: todayStr(), confidence: 1, sourceText: '想法面板手动填写', status: 'confirmed' });
         if (!r.ok) { planningShowMessage(r.error || '保存失败', true); return; }
-        if (!id) {
-            $('planning-edit-id').value = r.id;
-            $('planning-form-title').textContent = '编辑草案';
-            button.textContent = '保存草案修改';
-        }
-        planningShowMessage('草案已保存。检查无误后，在下方点击“确认启用”。');
-    } finally {
-        button.disabled = false;
-    }
+        planningResetForm();
+        planningShowMessage(id ? '想法已修改，仍未进入执行。' : '想法已保存。想认真投入时，再点击“确定方向”。');
+    } finally { button.disabled = false; }
 }
-async function activatePlanningLoop(id, button) {
-    const loop = Core.queryLoops().find(item => String(item.id) === String(id));
-    if (!loop || loop.status !== 'draft') { planningShowMessage('这份草案不存在或已启用', true); return; }
-    if (!confirm('确认启用「' + loop.title + '」第 ' + (Number(loop.version) || 1) + ' 版？\n启用后将锁定本版，不能直接修改。')) return;
+async function savePlanningDraft() {
+    const button = $('planning-save');
+    const id = $('planning-editor-id').value;
+    const fields = planningReadForm();
+    if (!id) { planningShowMessage('先选择一条想法', true); return; }
     button.disabled = true;
-    const r = await Core.activateLoop(id, { confirmed: true });
-    if (!r.ok) { planningShowMessage(r.error || '启用失败', true); button.disabled = false; return; }
-    planningResetForm();
-    planningShowMessage('已启用「' + loop.title + '」v' + (Number(loop.version) || 1) + '。本阶段仅保存规划，不生成今日任务。');
+    planningShowMessage('正在保存…');
+    try {
+        const r = await Core.prepareLoop(id, { fields });
+        if (!r.ok) { planningShowMessage(r.error || '保存失败', true); return; }
+        $('planning-editor-cancel').textContent = '关闭编辑';
+        planningShowMessage('待确认内容已保存，尚未开始，也不会进入今天页。');
+    } finally { button.disabled = false; }
+}
+async function activatePlanningLoop(id, button, fields) {
+    const loop = Core.queryLoops().find(item => String(item.id) === String(id));
+    if (!loop || !['idea', 'draft'].includes(loop.status)) { planningShowMessage('这条想法或规划不能开始', true); return; }
+    button.disabled = true;
+    planningShowMessage('正在确认…');
+    try {
+        const opts = { confirmed: true };
+        if (fields) opts.fields = fields;
+        const r = await Core.activateLoop(id, opts);
+        if (!r.ok) { planningShowMessage(r.error || '开始失败', true); return; }
+        planningResetForm();
+        planningShowMessage('已开始「' + loop.title + '」。当前版本已锁定，启动方式和本次行动已加入今天页。');
+    } finally { button.disabled = false; }
 }
 async function deletePlanningLoop(id, button) {
     const loop = Core.queryLoops().find(item => String(item.id) === String(id));
-    if (!loop || loop.status !== 'draft') { planningShowMessage('只能删除尚未启用的草案', true); return; }
-    if (!confirm('删除草案「' + loop.title + '」？此操作只删除该草案。')) return;
+    if (!loop || loop.status === 'active') { planningShowMessage('进行中的规划不能删除', true); return; }
+    const label = loop.status === 'idea' ? '想法' : '待确认规划';
+    if (!confirm('删除这条' + label + '「' + loop.title + '」？此操作不会影响其他内容。')) return;
     button.disabled = true;
-    const r = await Core.revoke(id);
-    if (!r.ok) { planningShowMessage(r.error || '删除失败', true); button.disabled = false; return; }
-    if ($('planning-edit-id').value === String(id)) planningResetForm();
-    planningShowMessage('草案已删除。');
+    try {
+        const r = await Core.revoke(id);
+        if (!r.ok) { planningShowMessage(r.error || '删除失败', true); return; }
+        if ($('planning-edit-id').value === String(id) || $('planning-editor-id').value === String(id)) planningResetForm();
+        planningShowMessage(label + '已删除。');
+    } finally { button.disabled = false; }
 }
 
 /* ================= 回顾页（周/月聚合 + 模块详情 DOM 搬移） ================= */
@@ -7507,15 +8184,20 @@ function updateExpenseSubcatVisibility(v) {
 // 导航与设置
 bindEvent('.nav-btn', 'click', (e, el) => switchTab(el.dataset.tab));
 
-// 执行系统阶段 1：规划面板（所有读写经 Core，不直接操作 goalData）
+// 执行系统阶段 1A：想法与方向（所有读写经 Core，不直接操作 goalData）
 bindEvent('[data-action="planning-open"]', 'click', () => openPlanningPanel());
 bindEvent('[data-action="planning-open"]', 'keydown', (e, el) => { if (el.tagName !== 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openPlanningPanel(); } });
 bindEvent('#planning-close', 'click', closePlanningPanel);
-bindEvent('#planning-new', 'click', () => planningResetForm());
+bindEvent('#planning-new', 'click', () => { planningResetForm(); $('planning-idea-input').focus(); });
+bindEvent('#planning-save-idea', 'click', savePlanningIdea);
 bindEvent('#planning-save', 'click', savePlanningDraft);
-bindEvent('[data-action="planning-edit"]', 'click', (e, el) => { openPlanningPanel(el.dataset.id); const box = qs('#planning-modal .planning-box'); if (box) box.scrollTop = 0; });
+bindEvent('#planning-start', 'click', (e, el) => activatePlanningLoop($('planning-editor-id').value, el, planningReadForm()));
+bindEvent('#planning-editor-cancel', 'click', () => { planningClearEditor(); planningShowMessage('已关闭方向编辑，已保存的想法和待确认内容未改变。'); });
+bindEvent('[data-action="planning-prepare"]', 'click', (e, el) => planningOpenDirection(el.dataset.id));
+bindEvent('[data-action="planning-edit-idea"]', 'click', (e, el) => planningEditIdea(el.dataset.id));
 bindEvent('[data-action="planning-activate"]', 'click', (e, el) => activatePlanningLoop(el.dataset.id, el));
 bindEvent('[data-action="planning-delete"]', 'click', (e, el) => deletePlanningLoop(el.dataset.id, el));
+bindEvent('input[name="planning-kind"]', 'change', () => planningKindChanged(true));
 bindEvent('#planning-modal', 'click', (e, el) => { if (e.target === el) closePlanningPanel(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('planning-modal') && $('planning-modal').classList.contains('active')) closePlanningPanel(); });
 
@@ -7741,6 +8423,15 @@ bindEvent('[data-action="td-goal-toggle"]', 'click', async (e, el) => {
         if (!r.ok) alert(r.error || '目标状态保存失败');
     } finally { el.disabled = false; }
 });
+bindEvent('[data-action="td-loop-start"]', 'click', (e, el) => tdStartLoop(el.dataset.loopId, el.dataset.date, el));
+bindEvent('[data-action="td-loop-supplement"]', 'click', (e, el) => tdExecOpen(el.dataset.loopId, el.dataset.date, 'supplement'));
+bindEvent('[data-action="td-loop-record"]', 'click', (e, el) => tdExecOpen(el.dataset.loopId, el.dataset.date, 'record'));
+bindEvent('[data-action="td-loop-skip"]', 'click', (e, el) => tdExecOpen(el.dataset.loopId, el.dataset.date, 'skip'));
+bindEvent('#td-exec-cancel', 'click', tdExecClose);
+bindEvent('#td-exec-back', 'click', tdExecShowRecordEdit);
+bindEvent('#td-exec-primary', 'click', tdExecPrimary);
+bindEvent('#td-exec-modal', 'click', (e, el) => { if (e.target === el) tdExecClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('td-exec-modal') && $('td-exec-modal').classList.contains('active')) tdExecClose(); });
 
 // 回顾页
 bindEvent('[data-action="rv-period"]', 'click', (e, el) => { rvPeriod = ['day', 'week', 'month'].includes(el.dataset.period) ? el.dataset.period : 'week'; reviewCloseDetail(); renderReview(); });
