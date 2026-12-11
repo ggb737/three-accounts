@@ -484,18 +484,42 @@ tr{scroll-margin-top:20px}
 #planning-modal button:disabled{opacity:.55;cursor:not-allowed}
 .planning-intro,.planning-form-note,.planning-field-help,.planning-list-count,.planning-version,.planning-direction span,.planning-start span,.planning-facts dt,.planning-locked,.planning-kind small,.planning-group-title span,.planning-box .field label,.planning-box .empty-hint{color:#616166}
 @media(max-width:500px){#planning-modal.modal-overlay{padding:0}.planning-box{max-height:100vh;height:100%;border-radius:0}.planning-head{padding:18px 16px 14px}.planning-body{padding:16px}.planning-facts{grid-template-columns:1fr}.planning-loop-actions .btn{flex:1}.td-planning-head{align-items:center}.planning-capture{padding:14px}.planning-editor-actions{flex-direction:column}.planning-kind{grid-template-columns:1fr}.planning-editor-head{align-items:stretch;flex-direction:column}}
-/* 新 Loop 执行卡与实际记录确认 */
-.td-loop-card{padding:16px 0;border-top:1px solid var(--border)}
-.td-loop-card:first-child{border-top:none;padding-top:0}
-.td-loop-status{flex-shrink:0;font-size:12px;color:var(--text2);background:#f5f5f7;border-radius:999px;padding:3px 9px}
-.td-loop-direction{font-size:12px;color:var(--text2);line-height:1.65;margin-top:5px}
-.td-loop-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.td-loop-actions .btn{flex:1;min-width:110px;min-height:44px}
-.td-loop-latest{margin-top:12px;padding:10px 12px;background:#f5f5f7;border-radius:var(--rSm);font-size:12px;line-height:1.65;color:var(--text2)}
-.td-exec-box{max-width:520px;max-height:90vh;overflow-y:auto}
+/* 今天页：单焦点、紧凑列表与低摩擦记录 */
+.td-today-top{padding:16px 20px}
+.td-list-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.td-list-header h2{font-size:16px;font-weight:600}
+.td-list-header h2 span{font-size:13px;color:var(--text2);font-weight:500}
+.td-list-tools{display:flex;gap:8px;flex-wrap:wrap}
+.today-focus-card{background:var(--card);border-radius:var(--r);padding:18px 20px;margin-bottom:12px;box-shadow:var(--shadow);border-left:3px solid var(--accent)}
+.today-focus-label{font-size:12px;color:var(--text2);margin-bottom:6px}
+.today-focus-title{font-size:18px;font-weight:600;line-height:1.5;word-break:break-word}
+.today-focus-meta{font-size:12px;color:var(--text2);line-height:1.65;margin-top:6px}
+.today-focus-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.today-focus-actions .btn{min-height:42px}
+.today-item-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+.today-item-row:last-child{border-bottom:none}
+.today-item-main{border:none;background:transparent;padding:0;text-align:left;color:var(--text);cursor:pointer;font-family:inherit;min-width:0}
+.today-item-title{font-size:15px;font-weight:500;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.today-item-meta{font-size:12px;color:var(--text2);line-height:1.55;margin-top:3px}
+.today-item-action{min-width:70px;min-height:40px;padding:8px 12px}
+.today-item-row.processed{opacity:.72}
+.td-source-filters{gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.td-source-filters:not([hidden]){display:flex}
+.td-exec-box{max-width:560px;max-height:90vh;overflow-y:auto}
 .td-exec-context{font-size:13px;line-height:1.7;color:var(--text2);background:#f5f5f7;border-radius:var(--rSm);padding:12px 14px;margin-bottom:14px;white-space:pre-wrap;word-break:break-word}
 .td-exec-confirm{font-size:13px;line-height:1.75;background:var(--accentBg);border-radius:var(--rSm);padding:14px;margin:12px 0;white-space:pre-wrap;word-break:break-word}
 .td-exec-modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.td-exec-details{font-size:13px;line-height:1.7}
+.td-detail-section{padding:10px 0;border-bottom:1px solid var(--border)}
+.td-detail-section:last-child{border-bottom:none}
+.td-detail-section b{display:block;font-size:12px;color:var(--text2);margin-bottom:3px}
+.td-detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.td-batch-row,.td-backfill-row{padding:12px 0;border-bottom:1px solid var(--border)}
+.td-batch-row:last-child,.td-backfill-row:last-child{border-bottom:none}
+.td-batch-text{font-size:13px;line-height:1.65;margin-bottom:8px;white-space:pre-wrap;word-break:break-word}
+.td-batch-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.td-batch-controls select{min-width:0;font-size:12px;padding:9px 10px}
+@media(max-width:500px){.td-list-header{align-items:flex-start}.today-focus-actions .btn{flex:1}.today-item-row{gap:8px}.td-batch-controls{grid-template-columns:1fr}.td-list-tools .btn{padding:8px 10px}}
 /* ========== 回顾页（阶段 5） ========== */
 .rv-range{font-size:12px;color:var(--text2);margin-left:auto}
 .rv-card{display:block;width:100%;text-align:left;font:inherit;color:var(--text);background:transparent;border:1px solid var(--border);border-radius:var(--rSm);padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:all .15s}
@@ -558,49 +582,48 @@ body.full-mode .legacy-form.chip-row{display:flex !important}
             <div id="secretary-chat" class="ip-chat-container" style="max-height:52vh;"></div>
             <!-- 底部：输入框 + 发送 + 3 个快捷指令 -->
             <div style="display:flex;gap:8px;margin-top:12px;">
-                <input type="text" id="secretary-input" placeholder="说人话：午饭 15 块 / 明天下午 3 点交材料…">
+                <input type="text" id="secretary-input" placeholder="说人话：午饭 15 块 / 昨晚睡了 7 小时，阅读了 10 分钟…">
                 <button class="btn btn-primary" id="secretary-send" style="flex:0 0 auto;">发送</button>
             </div>
             <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;" id="secretary-quick">
                 <span class="chip" data-action="sec-quick" data-q="note">✏️ 记一笔</span>
                 <span class="chip" data-action="sec-quick" data-q="schedule">📅 加日程</span>
                 <span class="chip" data-action="sec-quick" data-q="ask">💬 问一句</span>
+                <span class="chip" data-action="sec-quick" data-q="record">记实际</span>
                 <span class="chip" data-action="planning-open" role="button" tabindex="0">记个想法</span>
             </div>
         </div>
     </div>
 
-    <!-- ========== 今天（执行入口：建议起点 / Loop 执行 / 待做事项 / 今日简报） ========== -->
+    <!-- ========== 今天：单焦点 + 紧凑列表 + 按需详情 ========== -->
     <div id="tab-today" class="tab-content">
         <h1 class="page-title">今天</h1>
-
-        <div class="card">
+        <div class="card td-today-top">
             <div class="td-planning-head">
-                <div>
-                    <div class="td-head" id="td-head"></div>
-                    <div class="td-summary" id="td-summary"></div>
-                </div>
+                <div><div class="td-head" id="td-head"></div><div class="td-summary" id="td-summary"></div></div>
                 <button type="button" class="btn btn-secondary btn-sm td-planning-entry" data-action="planning-open">规划</button>
             </div>
-            <div class="td-planning-summary" id="td-planning-summary">先记下想法，再决定是否值得开始</div>
         </div>
-
-        <div class="card td-start-card">
-            <h2 style="font-size:16px;font-weight:600;margin-bottom:10px;">从哪件事做起</h2>
-            <div id="td-start"></div>
+        <div id="td-start"></div>
+        <div class="card td-action-center">
+            <div class="td-list-header">
+                <h2>待执行 <span id="td-pending-count"></span></h2>
+                <div class="td-list-tools">
+                    <button type="button" class="btn btn-secondary btn-sm" data-action="td-batch-open">记一笔</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-action="td-backfill-open" id="td-backfill-button">待补记</button>
+                </div>
+            </div>
+            <div class="td-source-filters" id="td-source-filters" hidden></div>
+            <div id="td-pending"></div>
         </div>
-
-        <div class="card">
-            <h2 style="font-size:16px;font-weight:600;margin-bottom:10px;">今天要做哪些事</h2>
-            <div class="td-subtitle">今天要推进的事</div>
-            <div id="td-goals"></div>
-            <div id="td-todos"></div>
-        </div>
-
-        <div class="card">
-            <h2 style="font-size:16px;font-weight:600;margin-bottom:10px;">今日简报</h2>
-            <div id="td-briefing"></div>
-        </div>
+        <details class="fold" id="td-processed-fold">
+            <summary id="td-processed-summary">已处理 0 项</summary>
+            <div class="fold-body" id="td-processed"></div>
+        </details>
+        <details class="fold" id="td-brief-fold">
+            <summary id="td-brief-summary">今日状态与简报</summary>
+            <div class="fold-body"><div id="td-briefing"></div></div>
+        </details>
     </div>
 
     <div class="modal-overlay" id="td-review-modal">
@@ -619,6 +642,7 @@ body.full-mode .legacy-form.chip-row{display:flex !important}
         <div class="modal-box td-exec-box">
             <div class="modal-title" id="td-exec-title">记录实际执行</div>
             <div class="td-exec-context" id="td-exec-context"></div>
+            <div class="td-exec-details" id="td-exec-details" hidden></div>
             <div id="td-exec-supplement-fields" hidden>
                 <div class="field"><label for="td-exec-action-content">开始后具体做什么？</label><textarea id="td-exec-action-content" maxlength="300" placeholder="只明确这一次的行动内容"></textarea></div>
                 <div class="field"><label for="td-exec-done-when">本次做到什么即可？</label><input type="text" id="td-exec-done-when" maxlength="180" placeholder="填写可控制的本次行动标准"></div>
@@ -640,6 +664,36 @@ body.full-mode .legacy-form.chip-row{display:flex !important}
                 <button type="button" class="btn btn-secondary" id="td-exec-cancel">取消</button>
                 <button type="button" class="btn btn-secondary" id="td-exec-back" hidden>返回修改</button>
                 <button type="button" class="btn btn-primary" id="td-exec-primary">生成待确认卡</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="td-batch-modal" role="dialog" aria-modal="true" aria-labelledby="td-batch-title">
+        <div class="modal-box td-exec-box">
+            <div class="modal-title" id="td-batch-title">批量记一笔</div>
+            <div id="td-batch-edit">
+                <div class="field"><label for="td-batch-date">实际发生日期</label><input type="date" id="td-batch-date"></div>
+                <div class="field"><label for="td-batch-text">一次说完，不必逐项打开</label><textarea id="td-batch-text" maxlength="1200" placeholder="例如：昨晚睡了 7 小时，阅读了 10 分钟，英语没学，临时加班太累了"></textarea><span class="planning-field-help">系统只提出关联建议；你可以在确认前修改每项归属和结果。</span></div>
+            </div>
+            <div id="td-batch-review" class="td-batch-review" hidden></div>
+            <div class="planning-message" id="td-batch-message" role="status" aria-live="polite"></div>
+            <div class="td-exec-modal-actions">
+                <button type="button" class="btn btn-secondary" id="td-batch-cancel">取消</button>
+                <button type="button" class="btn btn-secondary" id="td-batch-back" hidden>返回修改</button>
+                <button type="button" class="btn btn-primary" id="td-batch-primary">生成待确认卡</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="td-backfill-modal" role="dialog" aria-modal="true" aria-labelledby="td-backfill-title">
+        <div class="modal-box td-exec-box">
+            <div class="modal-title" id="td-backfill-title">待补记</div>
+            <div class="td-exec-context">没有记录不等于没有执行。只填写你确定的内容，也可以选择“不记得”。</div>
+            <div id="td-backfill-list" class="td-backfill-list"></div>
+            <div class="planning-message" id="td-backfill-message" role="status" aria-live="polite"></div>
+            <div class="td-exec-modal-actions">
+                <button type="button" class="btn btn-secondary" id="td-backfill-cancel">稍后处理</button>
+                <button type="button" class="btn btn-primary" id="td-backfill-save">保存已填写</button>
             </div>
         </div>
     </div>
@@ -1795,14 +1849,16 @@ const Core = (() => {
     }
     function getLoopSystem() {
         if (!state.goalData) state.goalData = defaultGoalData();
-        if (!state.goalData.loopSystem || typeof state.goalData.loopSystem !== 'object' || Array.isArray(state.goalData.loopSystem)) state.goalData.loopSystem = { schemaVersion: 3, loops: [], dailyItems: [], executionRecords: [] };
+        if (!state.goalData.loopSystem || typeof state.goalData.loopSystem !== 'object' || Array.isArray(state.goalData.loopSystem)) state.goalData.loopSystem = { schemaVersion: 4, loops: [], dailyItems: [], executionRecords: [], unassignedRecords: [] };
         if (!Array.isArray(state.goalData.loopSystem.loops)) state.goalData.loopSystem.loops = [];
         if (!Array.isArray(state.goalData.loopSystem.dailyItems)) state.goalData.loopSystem.dailyItems = [];
         if (!Array.isArray(state.goalData.loopSystem.executionRecords)) state.goalData.loopSystem.executionRecords = [];
+        if (!Array.isArray(state.goalData.loopSystem.unassignedRecords)) state.goalData.loopSystem.unassignedRecords = [];
         state.goalData.loopSystem.loops = state.goalData.loopSystem.loops.map(normalizeLoop).filter(Boolean);
         state.goalData.loopSystem.dailyItems = state.goalData.loopSystem.dailyItems.filter(item => item && item.id && item.loopId && item.date);
         state.goalData.loopSystem.executionRecords = state.goalData.loopSystem.executionRecords.filter(item => item && item.id && item.loopId && item.status === 'confirmed');
-        state.goalData.loopSystem.schemaVersion = 3;
+        state.goalData.loopSystem.unassignedRecords = state.goalData.loopSystem.unassignedRecords.filter(item => item && item.id && item.rawText);
+        state.goalData.loopSystem.schemaVersion = 4;
         return state.goalData.loopSystem;
     }
     function loopAvailableOnDate(loop, date) {
@@ -1834,6 +1890,32 @@ const Core = (() => {
         root.dailyItems.push(item);
         return item;
     }
+    function loopDomain(loop) {
+        const text = [loop.title, loop.directionText, loop.outcomeTarget, loop.actionContent, loop.resultWatch].join(' ');
+        if (/睡眠|睡觉|入睡|上床|起床/.test(text)) return 'sleep';
+        if (/运动|健身|锻炼|跑步|训练|骑行|游泳/.test(text)) return 'exercise';
+        return '';
+    }
+    function domainFactsFor(loop, date) {
+        const domain = loopDomain(loop);
+        if (domain === 'sleep') {
+            const targetDate = addDays(date, 1);
+            return state.healthData.sleep.filter(record => record.date === targetDate).map((record, index) => {
+                let hours = null;
+                if (record.start_time && record.end_time) {
+                    const start = record.start_time.split(':').map(Number), end = record.end_time.split(':').map(Number);
+                    let minutes = (end[0] * 60 + end[1]) - (start[0] * 60 + start[1]);
+                    if (minutes < 0) minutes += 24 * 60;
+                    hours = Math.round(minutes / 60 * 10) / 10;
+                }
+                return { id: 'sleep_' + (record.id || record._cloudId || index), type: 'sleep', date: record.date, hours, text: '健康睡眠' + (hours === null ? '' : ' ' + hours + ' 小时'), feeling: record.feeling || '', note: record.note || '' };
+            });
+        }
+        if (domain === 'exercise') {
+            return state.healthData.exercise.filter(record => record.date === date).map((record, index) => ({ id: 'exercise_' + (record.id || record._cloudId || index), type: 'exercise', date: record.date, text: '运动 ' + (record.type || '其他') + ' ' + (record.duration || 0) + ' 分钟', note: record.note || '' }));
+        }
+        return [];
+    }
     function dailyItemView(loop, date) {
         const root = getLoopSystem();
         const existing = findDailyItem(root, loop.id, date);
@@ -1844,8 +1926,72 @@ const Core = (() => {
             ...item, virtual: !existing,
             direction: loop.kind === 'goal' ? String(loop.outcomeTarget || '') : String(loop.directionText || ''),
             needsAction: !String(item.actionContent || '').trim() || !String(item.doneWhen || '').trim(),
-            records, lastRecord: records[0] || null
+            records, lastRecord: records[0] || null, domainFacts: domainFactsFor(loop, date)
         };
+    }
+    function unrecordedItemsFor(referenceDate, days) {
+        const count = Math.max(1, Math.min(7, Number(days) || 1));
+        const out = [];
+        for (let i = count; i >= 1; i--) {
+            const date = addDays(referenceDate, -i);
+            getLoopSystem().loops.filter(loop => loopAvailableOnDate(loop, date)).forEach(loop => {
+                const item = dailyItemView(loop, date);
+                if (!item.records.length && !['completed', 'partial', 'not_done', 'unknown', 'skipped'].includes(item.status)) out.push(item);
+            });
+        }
+        return out;
+    }
+    const BATCH_TOPIC_RULES = [
+        { topic: 'sleep', re: /睡眠|睡觉|入睡|上床|起床|睡/, keywords: ['睡眠', '睡觉', '入睡', '上床', '起床', '睡了', '睡到'] },
+        { topic: 'exercise', re: /运动|健身|锻炼|跑步|训练|骑行|游泳|力量|腿举|深蹲|拉伸/, keywords: ['运动', '健身', '锻炼', '跑步', '训练', '骑行', '游泳', '力量', '腿举', '深蹲'] },
+        { topic: 'reading', re: /阅读|读书|看书|读/, keywords: ['阅读', '读书', '看书', '读了'] },
+        { topic: 'english', re: /英语|雅思|托福|单词|口语|听力|背词/, keywords: ['英语', '雅思', '托福', '单词', '口语', '听力'] },
+        { topic: 'writing', re: /练字|写字|书法|练好字/, keywords: ['练字', '写字', '书法'] },
+        { topic: 'study', re: /学习|课程|上课|做题|复习|备考/, keywords: ['学习', '课程', '上课', '做题', '复习', '备考'] }
+    ];
+    function loopTopic(loop) {
+        const text = [loop.title, loop.directionText, loop.outcomeTarget, loop.actionContent, loop.resultWatch, loop.stageIntent].join(' ');
+        for (const rule of BATCH_TOPIC_RULES) if (rule.re.test(text)) return rule.topic;
+        return '';
+    }
+    function topicOfText(text) {
+        for (const rule of BATCH_TOPIC_RULES) if (rule.re.test(text)) return rule.topic;
+        return '';
+    }
+    function inferActionStatus(seg) {
+        if (/没睡够|没睡到|没睡足|睡得少|睡少了/.test(seg)) return 'partial';
+        if (/没做|没学|没练|没读|没看|没去|没完成|未完成|没睡|忘了|忘记|没来得及|取消|放弃/.test(seg)) return 'not_done';
+        if (/完成了|做完了|读完了|看完了|学完了|练完了|写完了|跑了|写了|读了|看了|学了|练了|做了|睡了|打卡/.test(seg)) return 'completed';
+        return '';
+    }
+    function batchSegments(text) {
+        return String(text || '').split(/[，,。；;、\n]|然后|另外|还有|同时/).map(seg => seg.trim()).filter(Boolean).slice(0, 12);
+    }
+    function batchSuggestSegments(text) {
+        const loops = getLoopSystem().loops.filter(loop => loop.status === 'active');
+        const baseDate = todayStr();
+        return batchSegments(text).map(seg => {
+            let date = baseDate;
+            if (/昨晚|昨天/.test(seg)) date = addDays(baseDate, -1);
+            else if (/前天/.test(seg)) date = addDays(baseDate, -2);
+            const segTopic = topicOfText(seg);
+            let best = null, bestScore = 0;
+            loops.forEach(loop => {
+                const topic = loopTopic(loop);
+                let score = 0;
+                if (segTopic && topic === segTopic) score += 6;
+                const loopText = [loop.title, loop.directionText, loop.outcomeTarget, loop.actionContent, loop.resultWatch, loop.stageIntent].join(' ');
+                if (loop.title && seg.indexOf(loop.title) >= 0) score += 10;
+                if (topic) {
+                    const rule = BATCH_TOPIC_RULES.find(item => item.topic === topic);
+                    if (rule) rule.keywords.forEach(keyword => { if (seg.indexOf(keyword) >= 0) score += 3; });
+                }
+                const tokens = loopText.split(/[^\u4e00-\u9fa5A-Za-z0-9]+/).filter(token => token.length >= 2 && !/^(或者|以及|每天|现在|当前)$/.test(token));
+                tokens.slice(0, 12).forEach(token => { if (seg.indexOf(token) >= 0) score += 2; });
+                if (score > bestScore) { bestScore = score; best = loop; }
+            });
+            return { text: seg, date, topic: segTopic, loopId: bestScore >= 3 ? String(best.id) : null, actionStatus: inferActionStatus(seg), resultText: inferActionStatus(seg) === 'completed' ? '' : seg };
+        });
     }
     function loopFields(loop) {
         const f = {};
@@ -2703,6 +2849,42 @@ const Core = (() => {
             /* ⑥ 今日简报：复用今天最新的一份世事简报，不触发生成或网络请求 */
             const newsBrief = state.newsData.briefings.filter(x => x.date === today).sort((a, b) => (b.ts || 0) - (a.ts || 0))[0];
             if (newsBrief) r.newsBriefing = { id: newsBrief.id, content: newsBrief.content || '', ts: newsBrief.ts || 0 };
+            /* 统一 TodayItem：存储保持独立，展示层去重、排序并分组。 */
+            const items = [];
+            r.loopActions.forEach(a => items.push({
+                key: 'loop:' + a.loopId, source: 'loop', sourceId: a.loopId, sourceLabel: '规划', date: today,
+                title: a.title, actionTitle: a.actionContent || a.title, startItem: a.startItem, actionContent: a.actionContent,
+                doneWhen: a.doneWhen, resultWatch: a.resultWatch, direction: a.direction, needsAction: a.needsAction,
+                status: a.status, time: '', priority: 'mid', startedAt: a.startedAt, recordedAt: a.recordedAt,
+                virtual: a.virtual, records: a.records, lastRecord: a.lastRecord, domainFacts: a.domainFacts || [], raw: a
+            }));
+            r.goalActions.forEach(a => items.push({
+                key: 'goal:' + a.id, source: 'goal', sourceId: a.id, sourceLabel: '目标', date: today,
+                title: a.goalTitle, actionTitle: a.title, status: a.status === 'done' ? 'completed' : (a.status === 'doing' ? 'in_progress' : 'pending'),
+                time: '', priority: 'mid', doneWhen: a.doneWhen, minimum: a.minimum, steps: a.steps, raw: a
+            }));
+            state.scheduleData.tasks.filter(t => t.date === today).forEach(t => items.push({
+                key: 'schedule:' + t.id, source: 'schedule', sourceId: t.id, sourceLabel: '日程', date: today,
+                title: t.title, actionTitle: t.title, status: t.status === 'done' ? 'completed' : 'pending',
+                time: t.time || '', priority: t.priority || 'mid', note: t.note || '', raw: t
+            }));
+            state.habits.forEach(h => {
+                const checked = (h.dates || []).includes(today);
+                items.push({ key: 'habit:' + h.id, source: 'habit', sourceId: h.id, sourceLabel: '习惯', date: today, title: h.name, actionTitle: h.name, status: checked ? 'completed' : 'pending', time: '', priority: 'low', raw: h });
+            });
+            const priorityRank = { high: 0, mid: 1, low: 2 };
+            const byPendingOrder = (a, b) => (a.time || '99:99').localeCompare(b.time || '99:99') || (priorityRank[a.priority] || 1) - (priorityRank[b.priority] || 1) || a.actionTitle.localeCompare(b.actionTitle, 'zh-CN');
+            const running = items.filter(item => item.status === 'in_progress').sort((a, b) => (Number(b.startedAt) || 0) - (Number(a.startedAt) || 0));
+            const pending = items.filter(item => item.status === 'pending').sort(byPendingOrder);
+            r.focus = running[0] || pending[0] || null;
+            r.pendingItems = items.filter(item => ['pending', 'in_progress'].includes(item.status) && (!r.focus || item.key !== r.focus.key)).sort((a, b) => {
+                if (a.status !== b.status) return a.status === 'in_progress' ? -1 : 1;
+                return byPendingOrder(a, b);
+            });
+            r.processedItems = items.filter(item => !['pending', 'in_progress'].includes(item.status));
+            r.items = items;
+            r.backfillItems = unrecordedItemsFor(today, 1);
+            r.summary = { pending: pending.length, inProgress: running.length, processed: r.processedItems.length, backfill: r.backfillItems.length };
             return r;
         },
 
@@ -3054,7 +3236,7 @@ const Core = (() => {
                 const target = root.loops.find(item => String(item.id) === String(loopId));
                 if (!target || target.status !== 'active') return { ok: false, error: '规划状态已变化，请刷新后重试' };
                 const item = ensureDailyItem(root, target, d);
-                if (['completed', 'partial', 'not_done'].includes(item.status)) return { ok: false, error: '本次已有执行结果，可以直接追加实际记录' };
+                if (['completed', 'partial', 'not_done', 'unknown'].includes(item.status)) return { ok: false, error: '本次已有执行结果，可以直接追加实际记录' };
                 item.status = 'in_progress';
                 item.startedAt = item.startedAt || Date.now();
                 item.skipReason = '';
@@ -3075,7 +3257,7 @@ const Core = (() => {
                 const target = root.loops.find(item => String(item.id) === String(loopId));
                 if (!target || target.status !== 'active') return { ok: false, error: '规划状态已变化，请刷新后重试' };
                 const item = ensureDailyItem(root, target, d);
-                if (['completed', 'partial', 'not_done'].includes(item.status)) return { ok: false, error: '本次已有执行结果，不能再标记为不执行' };
+                if (['completed', 'partial', 'not_done', 'unknown'].includes(item.status)) return { ok: false, error: '本次已有执行结果，不能再标记为不执行' };
                 item.status = 'skipped';
                 item.skipReason = String(reason || '').trim();
                 item.skippedAt = Date.now();
@@ -3086,38 +3268,81 @@ const Core = (() => {
             return r;
         },
 
-        /** 确认执行记录：原文与结果分别保存；只有确认后的记录进入历史。 */
+        /** 用户明确点击“完成”即确认；不弹窗，也不伪造启动时间或实际原文。 */
+        async quickCompleteDailyItem(loopId, date) {
+            const r = await Core.confirmExecutionBatch([{ loopId, date: date || todayStr(), actionStatus: 'completed', entryMode: 'quick' }]);
+            return r.ok ? { ok: true, id: r.ids[0], itemId: r.itemIds[0] } : r;
+        },
+
         async confirmExecutionRecord(input) {
-            const source = input && typeof input === 'object' ? input : {};
-            const loop = findLoop(source.loopId);
-            const d = source.date || todayStr();
-            const rawText = String(source.rawText || '').trim();
-            const actionStatus = String(source.actionStatus || '');
-            if (!loop || loop.status !== 'active') return { ok: false, error: '进行中的规划不存在' };
-            if (!isValidDay(d) || !loopAvailableOnDate(loop, d)) return { ok: false, error: '执行日期不在当前规划有效期内' };
-            if (!rawText) return { ok: false, error: '请记录这次实际发生了什么' };
-            if (!['completed', 'partial', 'not_done'].includes(actionStatus)) return { ok: false, error: '请选择本次行动结果' };
-            if (dailyItemView(loop, d).needsAction) return { ok: false, error: '请先补充本次执行内容', code: 'ACTION_REQUIRED' };
+            const source = { ...(input && typeof input === 'object' ? input : {}), entryMode: 'detail' };
+            const r = await Core.confirmExecutionBatch([source]);
+            return r.ok ? { ok: true, id: r.ids[0], itemId: r.itemIds[0] } : r;
+        },
+
+        /** 一次确认多项实际记录；关联与未关联内容在同一事务中保存。 */
+        async confirmExecutionBatch(inputs) {
+            const list = Array.isArray(inputs) ? inputs.slice(0, 50) : [];
+            if (!list.length) return { ok: false, error: '没有可保存的实际记录' };
+            const batchId = 'batch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
             const r = await mutateLoopSystem(root => {
-                const target = root.loops.find(item => String(item.id) === String(source.loopId));
-                if (!target || target.status !== 'active') return { ok: false, error: '规划状态已变化，请刷新后重试' };
-                const item = ensureDailyItem(root, target, d);
-                const now = Date.now();
-                const record = {
-                    id: 'er_' + now + '_' + Math.random().toString(36).slice(2, 7),
-                    itemId: item.id, loopId: String(target.id), version: item.version, date: d,
-                    occurredAt: String(source.occurredAt || d), rawText,
-                    resultText: String(source.resultText || '').trim(), obstacle: String(source.obstacle || '').trim(),
-                    actionStatus, status: 'confirmed', createdAt: now, confirmedAt: now
-                };
-                root.executionRecords.push(record);
-                item.status = actionStatus;
-                item.recordedAt = now;
-                item.updatedAt = now;
-                return { ok: true, id: record.id, itemId: item.id };
+                const ids = [], itemIds = [];
+                for (const entry of list) {
+                    const source = entry && typeof entry === 'object' ? entry : {};
+                    const d = source.date || todayStr();
+                    const rawText = String(source.rawText || '').trim();
+                    if (!isValidDay(d)) return { ok: false, error: '实际记录日期无效' };
+                    if (source.unassigned === true) {
+                        if (!rawText) return { ok: false, error: '未关联记录原文不能为空' };
+                        const now = Date.now();
+                        const note = { id: 'ur_' + now + '_' + Math.random().toString(36).slice(2, 7), date: d, rawText, status: 'confirmed', batchId, createdAt: now, confirmedAt: now };
+                        root.unassignedRecords.push(note);
+                        ids.push(note.id); itemIds.push(null);
+                        continue;
+                    }
+                    const target = root.loops.find(item => String(item.id) === String(source.loopId));
+                    if (!target || target.status !== 'active') return { ok: false, error: '进行中的规划不存在或状态已变化' };
+                    if (!loopAvailableOnDate(target, d)) return { ok: false, error: '执行日期不在当前规划有效期内' };
+                    const actionStatus = String(source.actionStatus || '');
+                    const entryMode = ['detail', 'quick', 'batch', 'backfill'].includes(source.entryMode) ? source.entryMode : 'batch';
+                    if (!['completed', 'partial', 'not_done', 'unknown'].includes(actionStatus)) return { ok: false, error: '请选择本次行动结果' };
+                    if (entryMode === 'detail' && !rawText) return { ok: false, error: '请记录这次实际发生了什么' };
+                    const item = ensureDailyItem(root, target, d);
+                    const needsAction = !String(item.actionContent || '').trim() || !String(item.doneWhen || '').trim();
+                    if (['quick', 'detail'].includes(entryMode) && needsAction) return { ok: false, error: '请先补充本次执行内容', code: 'ACTION_REQUIRED' };
+                    const now = Date.now();
+                    const record = {
+                        id: 'er_' + now + '_' + Math.random().toString(36).slice(2, 7),
+                        itemId: item.id, loopId: String(target.id), version: item.version, date: d,
+                        occurredAt: String(source.occurredAt || d), recordedAt: now, rawText,
+                        resultText: String(source.resultText || '').trim(), obstacle: String(source.obstacle || '').trim(),
+                        actionStatus, entryMode, batchId, confirmation: entryMode === 'quick' ? 'explicit_button' : 'user_confirmed',
+                        sourceText: String(source.sourceText || rawText), status: 'confirmed', createdAt: now, confirmedAt: now
+                    };
+                    root.executionRecords.push(record);
+                    item.status = actionStatus;
+                    item.recordedAt = now;
+                    item.updatedAt = now;
+                    ids.push(record.id); itemIds.push(item.id);
+                }
+                return { ok: true, ids, itemIds, batchId };
             });
             if (r.ok) RenderBus.emitAll(['today', 'planning', 'secretary']);
             return r;
+        },
+
+        queryUnrecorded(days) { return unrecordedItemsFor(todayStr(), days || 1); },
+        queryUnassignedRecords() { return getLoopSystem().unassignedRecords.slice().sort((a, b) => (Number(b.confirmedAt) || 0) - (Number(a.confirmedAt) || 0)); },
+        detectExecutionReport(text) {
+            const t = String(text || '').trim();
+            if (t.length < 4) return false;
+            if (!getLoopSystem().loops.some(loop => loop.status === 'active')) return false;
+            return BATCH_TOPIC_RULES.some(rule => rule.re.test(t)) && /小时|分钟|页|组|次|公里|完成|没|睡了|读了|看了|学了|练了/.test(t);
+        },
+        suggestExecutionBatch(text) {
+            const loops = getLoopSystem().loops.filter(loop => loop.status === 'active');
+            if (!loops.length) return { baseDate: todayStr(), loops: [], segments: [] };
+            return { baseDate: todayStr(), loops: loops.map(loop => ({ id: String(loop.id), title: loop.title })), segments: batchSuggestSegments(text) };
         },
 
         queryLoopHistory(loopId) {
@@ -3822,7 +4047,7 @@ function purgeAutoGoalBlueprints() {
     return changed;
 }
 function defaultGoalData() {
-    return { goals: [], ideas: [], gate: { date: '', picked: [] }, dailyReviews: [], autoGoalPurgeVersion: 0, loopSystem: { schemaVersion: 3, loops: [], dailyItems: [], executionRecords: [] } };
+    return { goals: [], ideas: [], gate: { date: '', picked: [] }, dailyReviews: [], autoGoalPurgeVersion: 0, loopSystem: { schemaVersion: 4, loops: [], dailyItems: [], executionRecords: [], unassignedRecords: [] } };
 }
 Core.state.goalData = defaultGoalData();
 purgeAutoGoalBlueprints();
@@ -7105,6 +7330,61 @@ function renderCard(card, mi, ci) {
         '</div>';
 }
 
+/* —— 批量实际记录卡（自然语言归因，确认后写入） —— */
+function renderSecBatchCard(m, mi) {
+    if (m.batchSaved) return '';
+    const b = m.batch;
+    const rows = b.segments.map((seg, i) => {
+        const key = mi + '-' + i;
+        const loopSel = '<select data-sec-batch-target="' + key + '"><option value="-1">不关联</option>' + b.loops.map((loop, j) => '<option value="' + j + '"' + (seg.loopId === loop.id ? ' selected' : '') + '>' + esc(loop.title) + '</option>').join('') + '</select>';
+        const statusOpts = [['completed', '完成'], ['partial', '部分完成'], ['not_done', '没做'], ['unknown', '不记得']];
+        const statusSel = '<select data-sec-batch-status="' + key + '"><option value="">请选择结果</option>' + statusOpts.map(pair => '<option value="' + pair[0] + '"' + (seg.actionStatus === pair[0] ? ' selected' : '') + '>' + pair[1] + '</option>').join('') + '</select>';
+        return '<div class="td-batch-row"><div class="td-batch-text">' + esc(seg.text) + (seg.date !== b.baseDate ? ' <span class="sec-src">(' + esc(seg.date) + ')</span>' : '') + '</div><div class="td-batch-controls">' + loopSel + statusSel + '</div></div>';
+    }).join('');
+    const err = m.batchError ? '<div class="sec-card-err">' + esc(m.batchError) + '</div>' : '';
+    return '<div class="sec-batch" data-mi="' + mi + '">' + rows + err +
+        '<div class="td-detail-actions"><button class="btn btn-primary" data-action="sec-batch-confirm" data-mi="' + mi + '"' + (m.batchSaving ? ' disabled' : '') + '>' + (m.batchSaving ? '保存中…' : '确认保存') + '</button></div></div>';
+}
+async function secBatchConfirm(mi) {
+    const m = secretaryChat[mi];
+    if (!m || !m.batch || m.batchSaving) return;
+    const root = document.querySelector('.sec-batch[data-mi="' + mi + '"]');
+    if (!root) return;
+    const inputs = [];
+    let missing = 0;
+    m.batch.segments.forEach((seg, i) => {
+        const key = mi + '-' + i;
+        const targetSel = root.querySelector('[data-sec-batch-target="' + key + '"]');
+        const statusSel = root.querySelector('[data-sec-batch-status="' + key + '"]');
+        const pointer = targetSel ? parseInt(targetSel.value, 10) : -1;
+        if (pointer === -1) {
+            if (seg.text.trim()) inputs.push({ unassigned: true, date: seg.date, rawText: seg.text, actionStatus: 'unknown', sourceText: m.batchFull || '' });
+            return;
+        }
+        if (!statusSel || !statusSel.value) { missing++; return; }
+        const loop = m.batch.loops[pointer];
+        if (loop) inputs.push({ loopId: loop.id, date: seg.date, rawText: seg.text, actionStatus: statusSel.value, resultText: seg.resultText || '', entryMode: 'batch', sourceText: m.batchFull || '' });
+    });
+    if (missing) { m.batchError = '还有 ' + missing + ' 项未选择结果。'; renderSecretary(); return; }
+    if (!inputs.length) { m.batchError = '没有可保存的内容。'; renderSecretary(); return; }
+    m.batchError = '';
+    m.batchSaving = true;
+    renderSecretary();
+    const r = await Core.confirmExecutionBatch(inputs);
+    if (!r || !r.ok) {
+        m.batchSaving = false;
+        m.batchError = (r && r.error) || '保存失败，请重试';
+        renderSecretary();
+        return;
+    }
+    m.batch = null;
+    m.batchSaving = false;
+    m.batchSaved = true;
+    m.text = '已保存 ' + r.ids.length + ' 条实际记录。未经确认的内容没有写入历史。';
+    renderSecretary();
+    renderToday();
+}
+
 /* —— 对话流渲染 —— */
 function renderSecretary() {
     const el = $('secretary-chat');
@@ -7113,7 +7393,8 @@ function renderSecretary() {
     el.innerHTML = secretaryChat.map((m, mi) => {
         if (m.role === 'user') return '<div class="ip-msg user"><div class="ip-bubble">' + esc(m.text) + '</div></div>';
         let inner = '<div class="ip-bubble">' + esc(m.text || '').replace(/\n/g, '<br>') + '</div>';
-        if (m.cards && m.cards.length) inner = '<div class="ip-bubble sec-bubble">' + esc(m.text || '').replace(/\n/g, '<br>') + m.cards.map((c, ci) => renderCard(c, mi, ci)).join('') + '</div>';
+        if (m.batch) inner = '<div class="ip-bubble sec-bubble">' + esc(m.text || '').replace(/\n/g, '<br>') + renderSecBatchCard(m, mi) + '</div>';
+        else if (m.cards && m.cards.length) inner = '<div class="ip-bubble sec-bubble">' + esc(m.text || '').replace(/\n/g, '<br>') + m.cards.map((c, ci) => renderCard(c, mi, ci)).join('') + '</div>';
         return '<div class="ip-msg sys">' + inner + '</div>';
     }).join('');
     el.scrollTop = el.scrollHeight;
@@ -7317,6 +7598,14 @@ async function secretaryAsk(text) {
             secGoalFinishInterview();
             return;
         }
+        if (Core.detectExecutionReport(t)) {
+            const batch = Core.suggestExecutionBatch(t);
+            if (batch.segments.length) {
+                secretaryChat.push({ role: 'sys', text: '我理解成实际执行记录。请确认每一项的归属、日期和结果，确认后才写入历史：', batch, batchFull: t, batchSaved: false, batchSaving: false, batchError: '' });
+                renderSecretary();
+                return;
+            }
+        }
         let r;
         try { r = await Core.parse(t); }
         catch (err) {
@@ -7353,90 +7642,87 @@ function tdJumpSecretary(text) {
     if (inp) { inp.value = text; inp.focus(); }
 }
 function tdSummaryText(q) {
-    const parts = ['今天有 ' + q.todos.length + ' 件待办'];
-    parts.push(q.timeline.length ? q.timeline.length + ' 项日程' : '暂无日程');
-    if (q.anomalies.length) parts.push(q.anomalies.length + ' 条提醒');
+    const s = q.summary || { pending: 0, inProgress: 0, processed: 0, backfill: 0 };
+    const parts = [s.pending + ' 项待执行'];
+    if (s.inProgress) parts.push(s.inProgress + ' 项执行中');
+    if (s.backfill) parts.push(s.backfill + ' 项待补记');
+    parts.push(s.processed + ' 项已处理');
     return parts.join(' · ');
 }
-function tdLoopActionHtml(a) {
-    const statusText = { pending: '待开始', in_progress: '执行中', completed: '本次已完成', partial: '部分完成', not_done: '本次未达成', skipped: '今天不执行' }[a.status] || '待开始';
-    const terminal = ['completed', 'partial', 'not_done'].includes(a.status);
-    let html = '<div class="td-goal-card td-loop-card' + (a.status === 'completed' ? ' done' : '') + '">';
-    html += '<div class="td-goal-head"><div class="td-goal-name">' + esc(a.title) + '</div><span class="td-loop-status">' + esc(statusText) + '</span></div>';
-    if (a.direction) html += '<div class="td-loop-direction">方向：' + esc(a.direction) + '</div>';
-    html += '<div class="td-goal-title">' + esc(a.actionContent || '尚未明确本次行动') + '</div>';
-    if (a.startItem) html += '<div class="td-start-guide"><b>启动方式：</b>' + esc(a.startItem) + '</div>';
-    if (a.doneWhen) html += '<div class="td-goal-note"><b>本次完成：</b>' + esc(a.doneWhen) + '</div>';
-    if (a.resultWatch) html += '<div class="td-goal-note"><b>结果观察：</b>' + esc(a.resultWatch) + '</div>';
-    if (a.status === 'skipped' && a.skipReason) html += '<div class="td-goal-note"><b>不执行原因：</b>' + esc(a.skipReason) + '</div>';
-    if (a.needsAction) {
-        html += '<div class="td-goal-note">这条旧规划只有启动方式，系统不会自动编造行动内容。请先补充本次执行卡。</div>';
-        html += '<div class="td-loop-actions"><button type="button" class="btn btn-primary" data-action="td-loop-supplement" data-loop-id="' + esc(a.loopId) + '" data-date="' + esc(a.date) + '">补充本次执行</button></div>';
-    } else {
-        html += '<div class="td-loop-actions">';
-        if (['pending', 'skipped'].includes(a.status)) html += '<button type="button" class="btn btn-primary" data-action="td-loop-start" data-loop-id="' + esc(a.loopId) + '" data-date="' + esc(a.date) + '">' + (a.status === 'skipped' ? '重新加入并启动' : '开始执行') + '</button>';
-        if (a.status !== 'skipped') html += '<button type="button" class="btn ' + (a.status === 'in_progress' ? 'btn-primary' : 'btn-secondary') + '" data-action="td-loop-record" data-loop-id="' + esc(a.loopId) + '" data-date="' + esc(a.date) + '">' + (terminal ? '追加实际记录' : '记录实际') + '</button>';
-        if (['pending', 'in_progress'].includes(a.status)) html += '<button type="button" class="btn btn-secondary" data-action="td-loop-skip" data-loop-id="' + esc(a.loopId) + '" data-date="' + esc(a.date) + '">今天不执行</button>';
-        html += '</div>';
+let todaySourceFilter = 'all';
+let todayLastQuery = null;
+function tdTodayStatusText(status) {
+    return { pending: '待执行', in_progress: '执行中', completed: '已完成', partial: '部分完成', not_done: '本次未达成', unknown: '不记得', skipped: '今天不执行' }[status] || '待执行';
+}
+function tdItemMeta(item) {
+    const parts = [item.sourceLabel];
+    if (['loop', 'goal'].includes(item.source) && item.title && item.title !== item.actionTitle) parts.push(item.title);
+    if (item.time) parts.unshift(item.time);
+    if (item.status === 'in_progress') parts.push('执行中');
+    if (item.source === 'loop' && item.startItem && item.status === 'pending') parts.push('启动：' + item.startItem);
+    if (item.source === 'loop' && item.lastRecord) parts.push(tdTodayStatusText(item.status));
+    return parts.join(' · ');
+}
+function tdItemPrimaryHtml(item, processed) {
+    if (item.source === 'loop') {
+        if (item.needsAction && !processed) return '<button type="button" class="btn btn-primary btn-sm today-item-action" data-action="td-loop-supplement" data-loop-id="' + esc(item.sourceId) + '" data-date="' + esc(item.date) + '">补充</button>';
+        if (processed) return '<button type="button" class="btn btn-secondary btn-sm today-item-action" data-action="td-loop-details" data-loop-id="' + esc(item.sourceId) + '" data-date="' + esc(item.date) + '">详情</button>';
+        if (item.status === 'in_progress') return '<button type="button" class="btn btn-primary btn-sm today-item-action" data-action="td-loop-quick" data-loop-id="' + esc(item.sourceId) + '" data-date="' + esc(item.date) + '">完成</button>';
+        return '<button type="button" class="btn btn-primary btn-sm today-item-action" data-action="td-loop-start" data-loop-id="' + esc(item.sourceId) + '" data-date="' + esc(item.date) + '">开始</button>';
     }
-    if (a.lastRecord) {
-        html += '<div class="td-loop-latest"><b>最近实际记录：</b>' + esc(a.lastRecord.rawText);
-        if (a.lastRecord.resultText) html += '<br><b>结果：</b>' + esc(a.lastRecord.resultText);
-        if (a.lastRecord.obstacle) html += '<br><b>障碍：</b>' + esc(a.lastRecord.obstacle);
-        html += '</div>';
-    }
-    return html + '</div>';
+    if (item.source === 'goal') return '<button type="button" class="btn ' + (processed ? 'btn-secondary' : 'btn-primary') + ' btn-sm today-item-action" data-action="td-goal-toggle" data-id="' + esc(item.sourceId) + '" data-done="' + (processed ? 'true' : 'false') + '">' + (processed ? '撤销' : '完成') + '</button>';
+    if (item.source === 'schedule') return '<button type="button" class="btn ' + (processed ? 'btn-secondary' : 'btn-primary') + ' btn-sm today-item-action" data-action="td-schedule-toggle" data-id="' + esc(item.sourceId) + '">' + (processed ? '撤销' : '完成') + '</button>';
+    return '<button type="button" class="btn ' + (processed ? 'btn-secondary' : 'btn-primary') + ' btn-sm today-item-action" data-action="td-habit-toggle" data-id="' + esc(item.sourceId) + '">' + (processed ? '撤销' : '完成') + '</button>';
+}
+function tdTodayItemHtml(item, processed) {
+    const detailAttrs = item.source === 'loop' ? 'data-loop-id="' + esc(item.sourceId) + '" data-date="' + esc(item.date) + '"' : 'data-source="' + esc(item.source) + '" data-id="' + esc(item.sourceId) + '"';
+    return '<div class="today-item-row' + (processed ? ' processed' : '') + '"><button type="button" class="today-item-main" data-action="td-item-details" ' + detailAttrs + '><span class="today-item-title">' + esc(item.actionTitle) + '</span><span class="today-item-meta">' + esc(tdItemMeta(item)) + '</span></button><div>' + tdItemPrimaryHtml(item, processed) + '</div></div>';
+}
+function tdFocusHtml(item) {
+    const isRunning = item.status === 'in_progress';
+    let actions = '';
+    if (item.source === 'loop') {
+        if (item.needsAction) actions = '<button type="button" class="btn btn-primary" data-action="td-loop-supplement" data-loop-id="' + esc(item.sourceId) + '" data-date="' + esc(item.date) + '">补充本次执行</button>';
+        else {
+            if (!isRunning) actions += '<button type="button" class="btn btn-primary" data-action="td-loop-start" data-loop-id="' + esc(item.sourceId) + '" data-date="' + esc(item.date) + '">开始执行</button>';
+            actions += '<button type="button" class="btn ' + (isRunning ? 'btn-primary' : 'btn-secondary') + '" data-action="td-loop-quick" data-loop-id="' + esc(item.sourceId) + '" data-date="' + esc(item.date) + '">完成</button>';
+            actions += '<button type="button" class="btn btn-secondary" data-action="td-loop-details" data-loop-id="' + esc(item.sourceId) + '" data-date="' + esc(item.date) + '">' + (isRunning ? '记详情' : '执行卡') + '</button>';
+        }
+    } else actions = tdItemPrimaryHtml(item, false) + '<button type="button" class="btn btn-secondary" data-action="td-item-details" data-source="' + esc(item.source) + '" data-id="' + esc(item.sourceId) + '">详情</button>';
+    return '<section class="today-focus-card"><div class="today-focus-label">' + (isRunning ? '当前执行' : '建议下一件') + ' · ' + esc(item.sourceLabel) + '</div><div class="today-focus-title">' + esc(item.actionTitle) + '</div><div class="today-focus-meta">' + esc(tdItemMeta(item)) + '</div><div class="today-focus-actions">' + actions + '</div></section>';
 }
 function renderToday() {
     const q = Core.queryToday();
-    const labels = { high: '高', mid: '中', low: '低' };
-    const mods = { schedule: '日程', goal: '目标', loop: '规划', habit: '习惯' };
+    todayLastQuery = q;
     const head = $('td-head');
     if (head) head.textContent = fullDayLabel(q.date) + ' · ' + weekdayLabel(q.date);
     const sum = $('td-summary');
     if (sum) sum.textContent = tdSummaryText(q);
-
     const start = $('td-start');
-    if (start) {
-        if (!q.startWith) start.innerHTML = '<div class="empty-hint">今天暂无待办，可以休息一下或规划下一件事</div>';
-        else {
-            const t = q.startWith;
-            const meta = [];
-            if (t.time) meta.push(t.time);
-            meta.push((labels[t.priority] || '中') + '优先级', mods[t.module] || t.module);
-            let html = '<div class="td-start-title">' + esc(t.title) + '</div><div class="td-start-meta">建议先做 · ' + esc(meta.join(' · ')) + (t.goalTitle ? ' · ' + esc(t.goalTitle) : '') + '</div>';
-            if (t.firstStep) html += '<div class="td-start-guide"><b>启动方式：</b>' + esc(t.firstStep) + '</div>';
-            if (t.actionContent) html += '<div class="td-start-guide"><b>本次行动：</b>' + esc(t.actionContent) + '</div>';
-            if (t.doneWhen) html += '<div class="td-start-guide"><b>本次完成：</b>' + esc(t.doneWhen) + '</div>';
-            if (t.minimum) html += '<div class="td-start-guide"><b>低状态：</b>' + esc(t.minimum) + '</div>';
-            start.innerHTML = html;
-        }
-    }
+    if (start) start.innerHTML = q.focus ? tdFocusHtml(q.focus) : '<div class="empty-hint">今天暂无待执行事项，可以休息一下或记录一个新想法</div>';
 
-    const goals = $('td-goals');
-    if (goals) {
-        const loopList = q.loopActions || [];
-        const list = q.goalActions || [];
-        let content = loopList.map(tdLoopActionHtml).join('');
-        content += list.map(a => {
-            const done = a.status === 'done';
-            let html = '<div class="td-goal-card' + (done ? ' done' : '') + '"><div class="td-goal-head"><div class="td-goal-name">' + esc(a.goalTitle) + '</div>' + (a.minutes ? '<div class="td-goal-time">约 ' + a.minutes + ' 分钟</div>' : '') + '</div><div class="td-goal-title">' + esc(a.title) + '</div>';
-            if (a.steps.length) html += '<div class="td-goal-label">怎么做</div><ol class="td-goal-steps">' + a.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>';
-            if (a.doneWhen) html += '<div class="td-goal-note"><b>完成标准：</b>' + esc(a.doneWhen) + '</div>';
-            if (a.minimum) html += '<div class="td-goal-minimum"><b>没时间／低状态：</b>' + esc(a.minimum) + '</div>';
-            if (a.reviewPrompt) html += '<div class="td-goal-review">晚间复盘：' + esc(a.reviewPrompt) + '</div>';
-            html += '<button type="button" class="btn ' + (done ? 'btn-secondary' : 'btn-primary') + ' td-goal-done-btn" data-action="td-goal-toggle" data-id="' + esc(a.id) + '" data-done="' + (done ? 'true' : 'false') + '" aria-pressed="' + (done ? 'true' : 'false') + '">' + (done ? '已完成 ✓（点击撤销）' : '标记完成') + '</button></div>';
-            return html;
-        }).join('');
-        goals.innerHTML = content ? content + '<button type="button" class="btn btn-secondary td-goal-done-btn" data-action="td-review-open">做晚间复盘</button>' : '<div class="empty-hint">今天没有安排执行事项</div>';
+    const pending = q.pendingItems || [];
+    const activeCount = pending.length + (q.focus ? 1 : 0);
+    const sources = ['loop', 'goal', 'schedule', 'habit'].filter(source => (q.items || []).some(item => item.source === source && ['pending', 'in_progress'].includes(item.status)));
+    const filters = $('td-source-filters');
+    if (filters) {
+        filters.hidden = activeCount <= 6 || sources.length <= 1;
+        if (filters.hidden) todaySourceFilter = 'all';
+        const labels = { all: '全部', loop: '规划', goal: '目标', schedule: '日程', habit: '习惯' };
+        filters.innerHTML = ['all', ...sources].map(source => '<button type="button" class="chip' + (todaySourceFilter === source ? ' active' : '') + '" data-action="td-source-filter" data-source="' + source + '">' + labels[source] + '</button>').join('');
     }
-
-    const todos = $('td-todos');
-    if (todos) {
-        const other = q.todos.filter(t => !['goal', 'loop'].includes(t.module));
-        if (!other.length) todos.innerHTML = ((q.goalActions || []).length || (q.loopActions || []).length) ? '' : '<div class="empty-hint">今天没有待办事项</div>';
-        else todos.innerHTML = '<div class="td-subtitle td-other-title">其他待办</div>' + other.map((t, i) => '<div class="td-row"><div class="main"><b>' + (i + 1) + '.</b> <span class="td-pri ' + t.priority + '"></span>' + (t.time ? esc(t.time) + ' · ' : '') + esc(t.title) + '</div><div class="side">' + (labels[t.priority] || '中') + ' · ' + (mods[t.module] || t.module) + '</div></div>').join('');
+    const visible = todaySourceFilter === 'all' ? pending : pending.filter(item => item.source === todaySourceFilter);
+    $('td-pending-count').textContent = visible.length ? visible.length + ' 项' : '';
+    $('td-pending').innerHTML = visible.length ? visible.map(item => tdTodayItemHtml(item, false)).join('') : '<div class="empty-hint">' + (q.focus ? '焦点事项已单列，其余待执行事项已清空' : '没有待执行事项') + '</div>';
+    const backfillButton = $('td-backfill-button');
+    if (backfillButton) {
+        backfillButton.textContent = q.summary.backfill ? '待补记 ' + q.summary.backfill : '待补记';
+        backfillButton.disabled = !q.summary.backfill;
     }
+    const processed = q.processedItems || [];
+    $('td-processed-summary').textContent = '已处理 ' + processed.length + ' 项';
+    $('td-processed').innerHTML = processed.length ? processed.map(item => tdTodayItemHtml(item, true)).join('') : '<div class="empty-hint">还没有已处理事项</div>';
+    $('td-brief-summary').textContent = '今日状态与简报' + (q.anomalies.length ? ' · ' + q.anomalies.length + ' 条需留意' : '');
 
     const brief = $('td-briefing');
     if (brief) {
@@ -7463,17 +7749,15 @@ function tdExecNowLocal() {
     const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
     return local.toISOString().slice(0, 16);
 }
-function tdExecClose() {
-    const modal = $('td-exec-modal');
-    if (modal) modal.classList.remove('active');
-    tdExecState = { mode: '', step: 'edit', loopId: '', date: '', action: null };
-}
 function tdExecOpen(loopId, date, mode) {
     const action = (Core.queryToday().loopActions || []).find(item => String(item.loopId) === String(loopId) && item.date === date);
     if (!action) return;
     if (mode === 'record' && action.needsAction) mode = 'supplement';
     tdExecState = { mode, step: 'edit', loopId: String(loopId), date, action };
     ['td-exec-supplement-fields', 'td-exec-record-fields', 'td-exec-skip-fields', 'td-exec-confirm'].forEach(id => { $(id).hidden = true; });
+    $('td-exec-details').hidden = true;
+    $('td-exec-primary').hidden = false;
+    $('td-exec-cancel').textContent = '取消';
     $('td-exec-back').hidden = true;
     $('td-exec-primary').disabled = false;
     $('td-exec-action-content').value = action.actionContent || '';
@@ -7520,7 +7804,7 @@ function tdExecShowRecordConfirm() {
     const rawText = $('td-exec-raw-text').value.trim();
     const actionStatus = $('td-exec-action-status').value;
     if (!rawText) { tdExecMessage('请记录这次实际发生了什么', true); return; }
-    if (!['completed', 'partial', 'not_done'].includes(actionStatus)) { tdExecMessage('请选择本次行动结果', true); return; }
+    if (!['completed', 'partial', 'not_done', 'unknown'].includes(actionStatus)) { tdExecMessage('请选择本次行动结果', true); return; }
     const statusText = { completed: '完成本次行动', partial: '部分完成', not_done: '本次未达成' }[actionStatus];
     const lines = [
         '实际时间：' + ($('td-exec-occurred-at').value || tdExecState.date),
@@ -7578,6 +7862,181 @@ async function tdStartLoop(loopId, date, button) {
         renderToday();
     } finally { button.disabled = false; }
 }
+async function tdQuickComplete(loopId, date, button) {
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+        const r = await Core.quickCompleteDailyItem(loopId, date);
+        if (!r.ok && r.code === 'ACTION_REQUIRED') { tdLoopDetails(loopId, date); return; }
+        if (!r.ok) { alert(r.error || '完成保存失败'); return; }
+        renderToday();
+    } finally { button.disabled = false; }
+}
+function tdLoopDetails(loopId, date) {
+    tdExecState = { mode: 'details', step: 'edit', loopId: String(loopId), date, action: null };
+    const action = (Core.queryToday().loopActions || []).find(item => String(item.loopId) === String(loopId) && item.date === date);
+    if (!action) return;
+    tdExecState.action = action;
+    ['td-exec-supplement-fields', 'td-exec-record-fields', 'td-exec-skip-fields', 'td-exec-confirm'].forEach(id => { $(id).hidden = true; });
+    $('td-exec-back').hidden = true;
+    $('td-exec-primary').hidden = true;
+    $('td-exec-cancel').textContent = '关闭';
+    $('td-exec-title').textContent = action.title;
+    $('td-exec-context').textContent = action.actionContent || action.startItem || '';
+    const parts = [];
+    if (action.direction) parts.push(['方向', action.direction]);
+    if (action.startItem) parts.push(['启动方式', action.startItem]);
+    if (action.actionContent) parts.push(['本次行动', action.actionContent]);
+    if (action.doneWhen) parts.push(['本次完成', action.doneWhen]);
+    if (action.resultWatch) parts.push(['结果观察', action.resultWatch]);
+    if (action.domainFacts && action.domainFacts.length) action.domainFacts.forEach(fact => parts.push(['已关联·' + fact.type, fact.text + (fact.feeling ? ' · ' + fact.feeling : '')]));
+    if (!action.records || !action.records.length) parts.push(['执行历史', '还没有实际记录']);
+    else action.records.forEach(record => parts.push([tdTodayStatusText(record.actionStatus), record.rawText || (record.actionStatus === 'completed' ? '已确认完成' : '')]));
+    const details = $('td-exec-details');
+    if (details) {
+        details.innerHTML = parts.map(pair => '<div class="td-detail-section"><b>' + esc(pair[0]) + '</b>' + esc(pair[1]) + '</div>').join('');
+        details.hidden = false;
+    }
+    $('td-exec-modal').classList.add('active');
+}
+function tdItemDetails(source, id, loopId, date) {
+    if (source === 'loop') { tdLoopDetails(loopId, date); return; }
+    if (source === 'goal') { switchTab('goals'); $('tab-goals').scrollIntoView({ block: 'start' }); return; }
+    if (source === 'schedule') { switchTab('schedule'); return; }
+    if (source === 'habit') { switchTab('habits'); return; }
+}
+function tdExecClose() {
+    const modal = $('td-exec-modal');
+    if (modal) modal.classList.remove('active');
+    $('td-exec-primary').hidden = false;
+    $('td-exec-cancel').textContent = '取消';
+    const details = $('td-exec-details');
+    if (details) details.hidden = true;
+    tdExecState = { mode: '', step: 'edit', loopId: '', date: '', action: null };
+}
+
+/* ================= 批量记录 ================= */
+let tdBatchState = { step: 'edit', suggestions: [] };
+function tdBatchMessage(text, isError) {
+    const el = $('td-batch-message');
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.toggle('error', !!isError);
+}
+function tdBatchOpen() {
+    tdBatchState = { step: 'edit', suggestions: [] };
+    $('td-batch-date').value = todayStr();
+    $('td-batch-text').value = '';
+    $('td-batch-edit').hidden = false;
+    $('td-batch-review').hidden = true;
+    $('td-batch-back').hidden = true;
+    $('td-batch-primary').disabled = false;
+    $('td-batch-primary').textContent = '生成待确认卡';
+    tdBatchMessage('');
+    $('td-batch-modal').classList.add('active');
+    setTimeout(() => $('td-batch-text').focus(), 0);
+}
+function tdBatchClose() {
+    $('td-batch-modal').classList.remove('active');
+    tdBatchState = { step: 'edit', suggestions: [] };
+}
+function tdBatchReviewHtml() {
+    const items = tdBatchState.suggestions;
+    if (!items.length) return '<div class="empty-hint">未识别出可关联的事项，将按未关联记录保存</div>';
+    return items.map((item, index) => '<div class="td-batch-row"><div class="td-batch-text">' + esc(item.text) + '</div><div class="td-batch-controls"><select data-batch-target="' + index + '"><option value="unassigned">不关联</option>' + items.map((s, j) => '<option value="' + j + '" ' + (j === index ? 'selected' : '') + '>' + esc(s.label) + '</option>').join('') + '</select><select data-batch-status="' + index + '"><option value="completed">完成</option><option value="partial" selected>部分完成</option><option value="not_done">未达成</option><option value="unknown">不记得</option></select></div></div>').join('');
+}
+function tdBatchBuildSuggestions() {
+    const date = $('td-batch-date').value || todayStr();
+    const text = $('td-batch-text').value.trim();
+    if (!text) { tdBatchMessage('先写一句实际发生的事', true); return false; }
+    const loops = Core.queryLoops().filter(loop => loop.status === 'active');
+    const suggestions = loops.map(loop => {
+        const action = (Core.queryToday().loopActions || []).find(item => String(item.loopId) === String(loop.id) && item.date === date) || { actionContent: loop.actionContent, title: loop.title };
+        return { loopId: loop.id, date, label: loop.title, text: (action.actionContent || loop.title), matched: false };
+    });
+    tdBatchState = { step: 'review', suggestions };
+    $('td-batch-edit').hidden = true;
+    $('td-batch-back').hidden = false;
+    $('td-batch-primary').textContent = '确认保存';
+    const review = $('td-batch-review');
+    review.innerHTML = '<div class="td-batch-text" style="margin-bottom:8px;">' + esc(text) + '</div><div class="today-focus-meta" style="margin-bottom:8px;">下面按顺序对应你输入的每一项，可修改归属和结果。识别不准的项请改为“不关联”。</div>' + tdBatchReviewHtml();
+    review.hidden = false;
+    tdBatchMessage('');
+    return true;
+}
+function tdBatchShowEdit() {
+    tdBatchState.step = 'edit';
+    $('td-batch-edit').hidden = false;
+    $('td-batch-review').hidden = true;
+    $('td-batch-back').hidden = true;
+    $('td-batch-primary').textContent = '生成待确认卡';
+    tdBatchMessage('');
+}
+async function tdBatchPrimary() {
+    if (tdBatchState.step === 'edit') { if (tdBatchBuildSuggestions()) return; return; }
+    const button = $('td-batch-primary');
+    const date = $('td-batch-date').value || todayStr();
+    const rawText = $('td-batch-text').value.trim();
+    button.disabled = true;
+    tdBatchMessage('正在保存…');
+    try {
+        const inputs = [];
+        const targetSelects = document.querySelectorAll('[data-batch-target]');
+        const statusSelects = document.querySelectorAll('[data-batch-status]');
+        targetSelects.forEach((select, index) => {
+            const statusSelect = statusSelects[index];
+            const pointer = select.value === 'unassigned' ? -1 : parseInt(select.value, 10);
+            const source = tdBatchState.suggestions[index];
+            if (pointer === -1) inputs.push({ unassigned: true, date, rawText: source.text, actionStatus: 'unknown', sourceText: rawText });
+            else {
+                const target = tdBatchState.suggestions[pointer];
+                inputs.push({ loopId: target.loopId, date, rawText: source.text, actionStatus: statusSelect ? statusSelect.value : 'partial', entryMode: 'batch', sourceText: rawText });
+            }
+        });
+        if (!inputs.length) { tdBatchMessage('没有可保存的记录', true); return; }
+        const r = await Core.confirmExecutionBatch(inputs);
+        if (!r || !r.ok) { tdBatchMessage((r && r.error) || '保存失败', true); return; }
+        tdBatchClose();
+        renderToday();
+    } finally { button.disabled = false; }
+}
+
+/* ================= 待补记 ================= */
+let tdBackfillState = [];
+function tdBackfillOpen() {
+    tdBackfillState = Core.queryUnrecorded(1).filter(item => !item.needsAction);
+    const list = $('td-backfill-list');
+    const save = $('td-backfill-save');
+    if (!tdBackfillState.length) {
+        list.innerHTML = '<div class="empty-hint">没有需要补记的确定事项</div>';
+        save.disabled = true;
+    } else {
+        list.innerHTML = tdBackfillState.map(item => '<div class="td-backfill-row"><div class="td-batch-text"><b>' + esc(item.date) + ' · ' + esc(item.title) + '</b><br>' + esc(item.actionContent || item.startItem || '') + '</div><div class="td-batch-controls"><select data-backfill-loop="' + esc(item.loopId) + '" data-backfill-status><option value="">请选择</option><option value="completed">完成</option><option value="partial">部分完成</option><option value="not_done">没做</option><option value="unknown">不记得</option></select></div></div>').join('');
+        save.disabled = false;
+    }
+    $('td-backfill-message').textContent = '';
+    $('td-backfill-modal').classList.add('active');
+}
+function tdBackfillClose() {
+    $('td-backfill-modal').classList.remove('active');
+}
+async function tdBackfillSave() {
+    const button = $('td-backfill-save');
+    button.disabled = true;
+    $('td-backfill-message').textContent = '正在保存…';
+    try {
+        const inputs = [];
+        document.querySelectorAll('[data-backfill-loop]').forEach(select => {
+            if (select.value) inputs.push({ loopId: select.dataset.backfillLoop, date: (tdBackfillState.find(item => item.loopId === select.dataset.backfillLoop) || {}).date || todayStr(), rawText: '', actionStatus: select.value, entryMode: 'backfill' });
+        });
+        if (!inputs.length) { $('td-backfill-message').textContent = '先选择至少一项结果'; return; }
+        const r = await Core.confirmExecutionBatch(inputs);
+        if (!r || !r.ok) { $('td-backfill-message').textContent = (r && r.error) || '保存失败'; $('td-backfill-message').classList.add('error'); return; }
+        tdBackfillClose();
+        renderToday();
+    } finally { button.disabled = false; }
+}
+
 function tdOpenReview() {
     const ta = $('td-review-text');
     if (ta && !ta.value.trim()) {
@@ -8395,8 +8854,10 @@ bindEvent('[data-action="sec-quick"]', 'click', (e, el) => {
     const q = el.dataset.q;
     if (q === 'note') { inp.value = '午饭 15 块'; inp.focus(); }
     else if (q === 'schedule') { inp.value = '明天下午 3 点交材料'; inp.focus(); }
+    else if (q === 'record') { inp.value = '昨晚睡了 7 小时，阅读了 10 分钟，英语没学'; inp.focus(); }
     else { inp.focus(); }
 });
+bindEvent('[data-action="sec-batch-confirm"]', 'click', (e, el) => secBatchConfirm(parseInt(el.dataset.mi, 10)));
 // 秘书卡片操作（事件委托）
 bindEvent('[data-action="sec-card-confirm"]', 'click', (e, el) => secCardConfirm(parseInt(el.dataset.mi, 10), parseInt(el.dataset.ci, 10)));
 bindEvent('[data-action="sec-card-modify"]', 'click', (e, el) => secCardModify(parseInt(el.dataset.mi, 10), parseInt(el.dataset.ci, 10)));
@@ -8427,6 +8888,21 @@ bindEvent('[data-action="td-loop-start"]', 'click', (e, el) => tdStartLoop(el.da
 bindEvent('[data-action="td-loop-supplement"]', 'click', (e, el) => tdExecOpen(el.dataset.loopId, el.dataset.date, 'supplement'));
 bindEvent('[data-action="td-loop-record"]', 'click', (e, el) => tdExecOpen(el.dataset.loopId, el.dataset.date, 'record'));
 bindEvent('[data-action="td-loop-skip"]', 'click', (e, el) => tdExecOpen(el.dataset.loopId, el.dataset.date, 'skip'));
+bindEvent('[data-action="td-loop-quick"]', 'click', (e, el) => tdQuickComplete(el.dataset.loopId, el.dataset.date, el));
+bindEvent('[data-action="td-loop-details"]', 'click', (e, el) => tdLoopDetails(el.dataset.loopId, el.dataset.date));
+bindEvent('[data-action="td-item-details"]', 'click', (e, el) => tdItemDetails(el.dataset.source, el.dataset.id, el.dataset.loopId, el.dataset.date));
+bindEvent('[data-action="td-source-filter"]', 'click', (e, el) => { todaySourceFilter = el.dataset.source; renderToday(); });
+bindEvent('[data-action="td-schedule-toggle"]', 'click', (e, el) => schToggleDone(el.dataset.id));
+bindEvent('[data-action="td-habit-toggle"]', 'click', (e, el) => toggleHabit(el.dataset.id));
+bindEvent('[data-action="td-batch-open"]', 'click', tdBatchOpen);
+bindEvent('#td-batch-cancel', 'click', tdBatchClose);
+bindEvent('#td-batch-back', 'click', tdBatchShowEdit);
+bindEvent('#td-batch-primary', 'click', tdBatchPrimary);
+bindEvent('#td-batch-modal', 'click', (e, el) => { if (e.target === el) tdBatchClose(); });
+bindEvent('[data-action="td-backfill-open"]', 'click', tdBackfillOpen);
+bindEvent('#td-backfill-cancel', 'click', tdBackfillClose);
+bindEvent('#td-backfill-save', 'click', tdBackfillSave);
+bindEvent('#td-backfill-modal', 'click', (e, el) => { if (e.target === el) tdBackfillClose(); });
 bindEvent('#td-exec-cancel', 'click', tdExecClose);
 bindEvent('#td-exec-back', 'click', tdExecShowRecordEdit);
 bindEvent('#td-exec-primary', 'click', tdExecPrimary);
