@@ -469,9 +469,12 @@ tr{scroll-margin-top:20px}
 .planning-status.idea{background:#f0f0f1;color:#616166}
 .planning-status.active{background:#e0f2e8;color:#1a7a4a}
 .planning-version{font-size:12px}
-.planning-direction,.planning-start{font-size:14px;line-height:1.7;padding:10px 12px;background:var(--accentBg);border-radius:var(--rSm);margin-top:8px}
-.planning-direction span,.planning-start span{display:block;font-size:12px;margin-bottom:2px}
+.planning-direction,.planning-start{font-size:14px;line-height:1.7;padding:12px 14px;background:var(--accentBg);border-radius:var(--rSm);margin-top:8px}
+.planning-direction span,.planning-start span{display:inline-flex;width:fit-content;background:var(--muted);border:0.5px solid var(--border);border-radius:6px;padding:1px 8px;font-size:12px;color:var(--muted-foreground);margin-bottom:4px}
+.planning-direction strong,.planning-start strong{display:block;font-size:15px;color:var(--foreground);word-break:break-word}
 .planning-stage{font-size:13px;line-height:1.7;margin-top:9px}
+.planning-stage-label{display:inline-flex;width:fit-content;background:var(--muted);border:0.5px solid var(--border);border-radius:6px;padding:1px 8px;font-size:12px;color:var(--muted-foreground);margin-bottom:3px}
+.planning-stage-value{font-size:14px;color:var(--foreground);word-break:break-word}
 .planning-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin:12px 0 0;font-size:12px;line-height:1.7}
 .planning-facts div{min-width:0}
 .planning-facts dd{margin:0;color:var(--text);word-break:break-word}
@@ -510,9 +513,10 @@ tr{scroll-margin-top:20px}
 .td-exec-confirm{font-size:13px;line-height:1.75;background:var(--accentBg);border-radius:var(--rSm);padding:14px;margin:12px 0;white-space:pre-wrap;word-break:break-word}
 .td-exec-modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
 .td-exec-details{font-size:13px;line-height:1.7}
-.td-detail-section{padding:10px 0;border-bottom:1px solid var(--border)}
+.td-detail-section{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--border);align-items:start}
 .td-detail-section:last-child{border-bottom:none}
-.td-detail-section b{display:block;font-size:12px;color:var(--text2);margin-bottom:3px}
+.td-detail-section b{display:inline-flex;width:fit-content;background:var(--muted);border:0.5px solid var(--border);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:500;color:var(--muted-foreground)}
+.td-detail-value{font-size:14px;color:var(--foreground);line-height:1.6;white-space:pre-wrap;word-break:break-word;padding-top:1px}
 .td-detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .td-batch-row,.td-backfill-row{padding:12px 0;border-bottom:1px solid var(--border)}
 .td-batch-row:last-child,.td-backfill-row:last-child{border-bottom:none}
@@ -662,8 +666,7 @@ body.full-mode .legacy-form.chip-row{display:flex !important}
             <div class="planning-message" id="td-exec-message" role="status" aria-live="polite"></div>
             <div class="td-exec-modal-actions">
                 <button type="button" class="btn btn-secondary" id="td-exec-cancel">取消</button>
-                <button type="button" class="btn btn-secondary" id="td-exec-back" hidden>返回修改</button>
-                <button type="button" class="btn btn-primary" id="td-exec-primary">生成待确认卡</button>
+                <button type="button" class="btn btn-primary" id="td-exec-primary">确认保存</button>
             </div>
         </div>
     </div>
@@ -7753,12 +7756,11 @@ function tdExecOpen(loopId, date, mode) {
     const action = (Core.queryToday().loopActions || []).find(item => String(item.loopId) === String(loopId) && item.date === date);
     if (!action) return;
     if (mode === 'record' && action.needsAction) mode = 'supplement';
-    tdExecState = { mode, step: 'edit', loopId: String(loopId), date, action };
+    tdExecState = { mode, step: 'edit', loopId: String(loopId), date, action, fromDetails: false };
     ['td-exec-supplement-fields', 'td-exec-record-fields', 'td-exec-skip-fields', 'td-exec-confirm'].forEach(id => { $(id).hidden = true; });
     $('td-exec-details').hidden = true;
     $('td-exec-primary').hidden = false;
     $('td-exec-cancel').textContent = '取消';
-    $('td-exec-back').hidden = true;
     $('td-exec-primary').disabled = false;
     $('td-exec-action-content').value = action.actionContent || '';
     $('td-exec-done-when').value = action.doneWhen || '';
@@ -7782,7 +7784,8 @@ function tdExecOpen(loopId, date, mode) {
     } else {
         $('td-exec-title').textContent = '记录实际执行';
         $('td-exec-record-fields').hidden = false;
-        $('td-exec-primary').textContent = '生成待确认卡';
+        $('td-exec-primary').textContent = '确认保存';
+        tdExecRenderRecordPreview();
     }
     tdExecMessage('');
     $('td-exec-modal').classList.add('active');
@@ -7791,40 +7794,30 @@ function tdExecOpen(loopId, date, mode) {
         if (target) target.focus();
     }, 0);
 }
-function tdExecShowRecordEdit() {
+function tdExecRenderRecordPreview() {
     if (tdExecState.mode !== 'record') return;
-    tdExecState.step = 'edit';
-    $('td-exec-record-fields').hidden = false;
-    $('td-exec-confirm').hidden = true;
-    $('td-exec-back').hidden = true;
-    $('td-exec-primary').textContent = '生成待确认卡';
-    tdExecMessage('');
-}
-function tdExecShowRecordConfirm() {
     const rawText = $('td-exec-raw-text').value.trim();
     const actionStatus = $('td-exec-action-status').value;
-    if (!rawText) { tdExecMessage('请记录这次实际发生了什么', true); return; }
-    if (!['completed', 'partial', 'not_done', 'unknown', 'progress'].includes(actionStatus)) { tdExecMessage('请选择本次行动结果', true); return; }
-    const statusText = { completed: '完成本次行动', partial: '部分完成', not_done: '本次未达成', progress: '仍在执行（过程记录）' }[actionStatus];
+    const statusText = { completed: '完成本次行动', partial: '部分完成', not_done: '本次未达成', progress: '仍在执行（过程记录）' }[actionStatus] || '未选择';
     const lines = [
         '实际时间：' + ($('td-exec-occurred-at').value || tdExecState.date),
-        '实际行动：' + rawText,
+        '实际行动：' + (rawText || '未填写'),
         '本次结果：' + statusText,
         '实际结果：' + ($('td-exec-result-text').value.trim() || '未填写'),
         '遇到障碍：' + ($('td-exec-obstacle').value.trim() || '未填写')
     ];
-    $('td-exec-confirm').textContent = '请确认本次执行记录\n' + lines.join('\n') + '\n\n确认前不会进入执行历史；保存不会自动增加长期目标进度。';
-    tdExecState.step = 'confirm';
-    $('td-exec-record-fields').hidden = true;
+    $('td-exec-confirm').textContent = '保存内容预览\n' + lines.join('\n') + '\n\n点击「确认保存」后写入执行历史，不会增加长期目标进度。';
     $('td-exec-confirm').hidden = false;
-    $('td-exec-back').hidden = false;
-    $('td-exec-primary').textContent = '确认保存';
-    tdExecMessage('');
 }
 async function tdExecPrimary() {
     const button = $('td-exec-primary');
     if (button.disabled) return;
-    if (tdExecState.mode === 'record' && tdExecState.step === 'edit') { tdExecShowRecordConfirm(); return; }
+    if (tdExecState.mode === 'record') {
+        const rawText = $('td-exec-raw-text').value.trim();
+        const actionStatus = $('td-exec-action-status').value;
+        if (!rawText) { tdExecMessage('请记录这次实际发生了什么', true); return; }
+        if (!['completed', 'partial', 'not_done', 'progress'].includes(actionStatus)) { tdExecMessage('请选择本次行动结果', true); return; }
+    }
     button.disabled = true;
     tdExecMessage('正在保存…');
     try {
@@ -7848,6 +7841,13 @@ async function tdExecPrimary() {
             });
         }
         if (!r || !r.ok) { tdExecMessage((r && r.error) || '保存失败', true); return; }
+        if (tdExecState.mode === 'record' && tdExecState.fromDetails) {
+            const lid = tdExecState.loopId;
+            const dt = tdExecState.date;
+            tdLoopDetails(lid, dt);
+            renderToday();
+            return;
+        }
         tdExecClose();
         renderToday();
     } finally { button.disabled = false; }
@@ -7880,7 +7880,6 @@ function tdLoopDetails(loopId, date) {
     if (!action) return;
     tdExecState.action = action;
     ['td-exec-supplement-fields', 'td-exec-record-fields', 'td-exec-skip-fields', 'td-exec-confirm'].forEach(id => { $(id).hidden = true; });
-    $('td-exec-back').hidden = true;
     $('td-exec-primary').hidden = true;
     $('td-exec-cancel').textContent = '关闭';
     $('td-exec-title').textContent = action.title;
@@ -7901,10 +7900,10 @@ function tdLoopDetails(loopId, date) {
         else {
             if (['pending', 'skipped'].includes(action.status)) actions.push('<button type="button" class="btn btn-primary" data-action="td-loop-start" data-loop-id="' + esc(loopId) + '" data-date="' + esc(date) + '">' + (action.status === 'skipped' ? '重新加入并启动' : '开始执行') + '</button>');
             if (action.status === 'in_progress') actions.push('<button type="button" class="btn btn-primary" data-action="td-loop-quick" data-loop-id="' + esc(loopId) + '" data-date="' + esc(date) + '">完成</button>');
-            if (action.status !== 'skipped') actions.push('<button type="button" class="btn btn-primary" data-action="td-loop-record" data-loop-id="' + esc(loopId) + '" data-date="' + esc(date) + '">' + (['completed', 'partial', 'not_done', 'unknown'].includes(action.status) ? '追加实际记录' : '记录实际') + '</button>');
+            if (action.status !== 'skipped') actions.push('<button type="button" class="btn btn-primary" data-action="td-loop-record-details" data-loop-id="' + esc(loopId) + '" data-date="' + esc(date) + '">' + (['completed', 'partial', 'not_done', 'unknown'].includes(action.status) ? '追加实际记录' : '记录实际') + '</button>');
             if (['pending', 'in_progress'].includes(action.status)) actions.push('<button type="button" class="btn btn-secondary" data-action="td-loop-skip" data-loop-id="' + esc(loopId) + '" data-date="' + esc(date) + '">今天不执行</button>');
         }
-        details.innerHTML = parts.map(pair => '<div class="td-detail-section"><b>' + esc(pair[0]) + '</b>' + esc(pair[1]) + '</div>').join('') + '<div class="td-detail-actions">' + actions.join('') + '</div>';
+        details.innerHTML = parts.map(pair => '<div class="td-detail-section"><b>' + esc(pair[0]) + '</b><div class="td-detail-value">' + esc(pair[1]) + '</div></div>').join('') + '<div class="td-detail-actions">' + actions.join('') + '</div>';
         details.hidden = false;
     }
     $('td-exec-modal').classList.add('active');
@@ -8241,11 +8240,11 @@ function planningLoopHtml(loop) {
     if (kindText) html += '<span class="planning-version">' + kindText + (isActive ? ' · v' + version : '') + '</span>';
     html += '</div>';
     if (!isIdea) html += '<div class="planning-direction"><span>' + (loop.kind === 'goal' ? '长期目标' : '成长方向') + '</span><strong>' + esc(direction || '未记录方向') + '</strong></div>';
-    if (loop.stageIntent) html += '<div class="planning-stage"><strong>当前阶段：</strong>' + esc(loop.stageIntent) + '</div>';
+    if (loop.stageIntent) html += '<div class="planning-stage"><span class="planning-stage-label">当前阶段</span><div class="planning-stage-value">' + esc(loop.stageIntent) + '</div></div>';
     if (loop.startItem) html += '<div class="planning-start"><span>当前启动方式</span><strong>' + esc(loop.startItem) + '</strong></div>';
     if (loop.actionContent) html += '<div class="planning-start"><span>本次具体行动</span><strong>' + esc(loop.actionContent) + '</strong></div>';
-    if (loop.doneWhen) html += '<div class="planning-stage"><strong>本次完成：</strong>' + esc(loop.doneWhen) + '</div>';
-    if (loop.resultWatch) html += '<div class="planning-stage"><strong>结果观察：</strong>' + esc(loop.resultWatch) + '</div>';
+    if (loop.doneWhen) html += '<div class="planning-stage"><span class="planning-stage-label">本次完成</span><div class="planning-stage-value">' + esc(loop.doneWhen) + '</div></div>';
+    if (loop.resultWatch) html += '<div class="planning-stage"><span class="planning-stage-label">结果观察</span><div class="planning-stage-value">' + esc(loop.resultWatch) + '</div></div>';
     const facts = [];
     if (loop.targetDate) facts.push(['目标／考试日期', loop.targetDate]);
     if (loop.startDate) facts.push(['开始日期', loop.startDate]);
@@ -8897,6 +8896,7 @@ bindEvent('[data-action="td-goal-toggle"]', 'click', async (e, el) => {
 bindEvent('[data-action="td-loop-start"]', 'click', (e, el) => tdStartLoop(el.dataset.loopId, el.dataset.date, el));
 bindEvent('[data-action="td-loop-supplement"]', 'click', (e, el) => tdExecOpen(el.dataset.loopId, el.dataset.date, 'supplement'));
 bindEvent('[data-action="td-loop-record"]', 'click', (e, el) => tdExecOpen(el.dataset.loopId, el.dataset.date, 'record'));
+bindEvent('[data-action="td-loop-record-details"]', 'click', (e, el) => { tdExecOpen(el.dataset.loopId, el.dataset.date, 'record'); tdExecState.fromDetails = true; });
 bindEvent('[data-action="td-loop-skip"]', 'click', (e, el) => tdExecOpen(el.dataset.loopId, el.dataset.date, 'skip'));
 bindEvent('[data-action="td-loop-quick"]', 'click', (e, el) => tdQuickComplete(el.dataset.loopId, el.dataset.date, el));
 bindEvent('[data-action="td-loop-details"]', 'click', (e, el) => tdLoopDetails(el.dataset.loopId, el.dataset.date));
@@ -8914,8 +8914,12 @@ bindEvent('#td-backfill-cancel', 'click', tdBackfillClose);
 bindEvent('#td-backfill-save', 'click', tdBackfillSave);
 bindEvent('#td-backfill-modal', 'click', (e, el) => { if (e.target === el) tdBackfillClose(); });
 bindEvent('#td-exec-cancel', 'click', tdExecClose);
-bindEvent('#td-exec-back', 'click', tdExecShowRecordEdit);
 bindEvent('#td-exec-primary', 'click', tdExecPrimary);
+bindEvent('#td-exec-raw-text', 'input', tdExecRenderRecordPreview);
+bindEvent('#td-exec-occurred-at', 'change', tdExecRenderRecordPreview);
+bindEvent('#td-exec-action-status', 'change', tdExecRenderRecordPreview);
+bindEvent('#td-exec-result-text', 'input', tdExecRenderRecordPreview);
+bindEvent('#td-exec-obstacle', 'input', tdExecRenderRecordPreview);
 bindEvent('#td-exec-modal', 'click', (e, el) => { if (e.target === el) tdExecClose(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('td-exec-modal') && $('td-exec-modal').classList.contains('active')) tdExecClose(); });
 
