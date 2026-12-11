@@ -651,7 +651,7 @@ body.full-mode .legacy-form.chip-row{display:flex !important}
             <div id="td-exec-record-fields" hidden>
                 <div class="field"><label for="td-exec-occurred-at">实际发生时间</label><input type="datetime-local" id="td-exec-occurred-at"></div>
                 <div class="field"><label for="td-exec-raw-text">这次实际发生了什么？</label><textarea id="td-exec-raw-text" maxlength="600" placeholder="例如：23:40 上床，07:00 起床，大约睡了 7 小时"></textarea></div>
-                <div class="field"><label for="td-exec-action-status">本次行动结果</label><select id="td-exec-action-status"><option value="">请选择</option><option value="completed">完成本次行动</option><option value="partial">部分完成</option><option value="not_done">本次未达成</option></select></div>
+                <div class="field"><label for="td-exec-action-status">本次行动结果</label><select id="td-exec-action-status"><option value="">请选择</option><option value="progress">仍在执行（记录过程）</option><option value="completed">完成本次行动</option><option value="partial">部分完成</option><option value="not_done">本次未达成</option></select></div>
                 <div class="field"><label for="td-exec-result-text">实际结果（可选）</label><textarea id="td-exec-result-text" maxlength="300" placeholder="例如：实际睡眠约 7 小时，尚未达到期望的 8 小时"></textarea></div>
                 <div class="field"><label for="td-exec-obstacle">遇到的障碍（可选）</label><input type="text" id="td-exec-obstacle" maxlength="180" placeholder="例如：临时加班"></div>
             </div>
@@ -3305,7 +3305,7 @@ const Core = (() => {
                     if (!loopAvailableOnDate(target, d)) return { ok: false, error: '执行日期不在当前规划有效期内' };
                     const actionStatus = String(source.actionStatus || '');
                     const entryMode = ['detail', 'quick', 'batch', 'backfill'].includes(source.entryMode) ? source.entryMode : 'batch';
-                    if (!['completed', 'partial', 'not_done', 'unknown'].includes(actionStatus)) return { ok: false, error: '请选择本次行动结果' };
+                    if (!['completed', 'partial', 'not_done', 'unknown', 'progress'].includes(actionStatus)) return { ok: false, error: '请选择本次行动结果' };
                     if (entryMode === 'detail' && !rawText) return { ok: false, error: '请记录这次实际发生了什么' };
                     const item = ensureDailyItem(root, target, d);
                     const needsAction = !String(item.actionContent || '').trim() || !String(item.doneWhen || '').trim();
@@ -3320,7 +3320,7 @@ const Core = (() => {
                         sourceText: String(source.sourceText || rawText), status: 'confirmed', createdAt: now, confirmedAt: now
                     };
                     root.executionRecords.push(record);
-                    item.status = actionStatus;
+                    item.status = actionStatus === 'progress' ? 'in_progress' : actionStatus;
                     item.recordedAt = now;
                     item.updatedAt = now;
                     ids.push(record.id); itemIds.push(item.id);
@@ -7804,8 +7804,8 @@ function tdExecShowRecordConfirm() {
     const rawText = $('td-exec-raw-text').value.trim();
     const actionStatus = $('td-exec-action-status').value;
     if (!rawText) { tdExecMessage('请记录这次实际发生了什么', true); return; }
-    if (!['completed', 'partial', 'not_done', 'unknown'].includes(actionStatus)) { tdExecMessage('请选择本次行动结果', true); return; }
-    const statusText = { completed: '完成本次行动', partial: '部分完成', not_done: '本次未达成' }[actionStatus];
+    if (!['completed', 'partial', 'not_done', 'unknown', 'progress'].includes(actionStatus)) { tdExecMessage('请选择本次行动结果', true); return; }
+    const statusText = { completed: '完成本次行动', partial: '部分完成', not_done: '本次未达成', progress: '仍在执行（过程记录）' }[actionStatus];
     const lines = [
         '实际时间：' + ($('td-exec-occurred-at').value || tdExecState.date),
         '实际行动：' + rawText,
@@ -7859,6 +7859,7 @@ async function tdStartLoop(loopId, date, button) {
         const r = await Core.startDailyItem(loopId, date);
         if (!r.ok && r.code === 'ACTION_REQUIRED') { tdExecOpen(loopId, date, 'supplement'); return; }
         if (!r.ok) { alert(r.error || '启动保存失败'); return; }
+        tdExecClose();
         renderToday();
     } finally { button.disabled = false; }
 }
@@ -7869,6 +7870,7 @@ async function tdQuickComplete(loopId, date, button) {
         const r = await Core.quickCompleteDailyItem(loopId, date);
         if (!r.ok && r.code === 'ACTION_REQUIRED') { tdLoopDetails(loopId, date); return; }
         if (!r.ok) { alert(r.error || '完成保存失败'); return; }
+        tdExecClose();
         renderToday();
     } finally { button.disabled = false; }
 }
@@ -7894,7 +7896,15 @@ function tdLoopDetails(loopId, date) {
     else action.records.forEach(record => parts.push([tdTodayStatusText(record.actionStatus), record.rawText || (record.actionStatus === 'completed' ? '已确认完成' : '')]));
     const details = $('td-exec-details');
     if (details) {
-        details.innerHTML = parts.map(pair => '<div class="td-detail-section"><b>' + esc(pair[0]) + '</b>' + esc(pair[1]) + '</div>').join('');
+        const actions = [];
+        if (action.needsAction) actions.push('<button type="button" class="btn btn-primary" data-action="td-loop-supplement" data-loop-id="' + esc(loopId) + '" data-date="' + esc(date) + '">补充本次执行</button>');
+        else {
+            if (['pending', 'skipped'].includes(action.status)) actions.push('<button type="button" class="btn btn-primary" data-action="td-loop-start" data-loop-id="' + esc(loopId) + '" data-date="' + esc(date) + '">' + (action.status === 'skipped' ? '重新加入并启动' : '开始执行') + '</button>');
+            if (action.status === 'in_progress') actions.push('<button type="button" class="btn btn-primary" data-action="td-loop-quick" data-loop-id="' + esc(loopId) + '" data-date="' + esc(date) + '">完成</button>');
+            if (action.status !== 'skipped') actions.push('<button type="button" class="btn btn-primary" data-action="td-loop-record" data-loop-id="' + esc(loopId) + '" data-date="' + esc(date) + '">' + (['completed', 'partial', 'not_done', 'unknown'].includes(action.status) ? '追加实际记录' : '记录实际') + '</button>');
+            if (['pending', 'in_progress'].includes(action.status)) actions.push('<button type="button" class="btn btn-secondary" data-action="td-loop-skip" data-loop-id="' + esc(loopId) + '" data-date="' + esc(date) + '">今天不执行</button>');
+        }
+        details.innerHTML = parts.map(pair => '<div class="td-detail-section"><b>' + esc(pair[0]) + '</b>' + esc(pair[1]) + '</div>').join('') + '<div class="td-detail-actions">' + actions.join('') + '</div>';
         details.hidden = false;
     }
     $('td-exec-modal').classList.add('active');
