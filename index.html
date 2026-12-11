@@ -728,6 +728,17 @@ body.full-mode .legacy-form.chip-row{display:flex !important}
         </div>
     </div>
 
+    <div class="modal-overlay" id="loop-review-modal" role="dialog" aria-modal="true" aria-labelledby="loop-review-title">
+        <div class="modal-box td-exec-box">
+            <div class="modal-title" id="loop-review-title">规划执行复盘</div>
+            <div id="loop-review-body"></div>
+            <div class="planning-message" id="loop-review-note">调整建议只做观察汇总；正式调整需经优化模块并得到你的确认后才会形成新版本。</div>
+            <div class="td-exec-modal-actions">
+                <button type="button" class="btn btn-secondary" id="loop-review-close">关闭</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ========== 想法与方向：轻量记录、按需确认、明确后开始 ========== -->
     <div class="modal-overlay" id="planning-modal" role="dialog" aria-modal="true" aria-labelledby="planning-title" aria-describedby="planning-intro">
         <div class="modal-box planning-box">
@@ -852,6 +863,11 @@ body.full-mode .legacy-form.chip-row{display:flex !important}
             <button type="button" class="chip rv-chip active" data-action="rv-period" data-period="week">周</button>
             <button type="button" class="chip rv-chip" data-action="rv-period" data-period="month">月</button>
             <span class="rv-range" id="rv-range"></span>
+        </div>
+
+        <div class="card">
+            <h2 style="font-size:16px;font-weight:600;margin-bottom:10px;">规划执行复盘 · 近 7 天</h2>
+            <div id="loop-review-list"></div>
         </div>
 
         <!-- 6 张模块摘要卡片 -->
@@ -1993,6 +2009,43 @@ const Core = (() => {
         if (/没做|没学|没练|没读|没看|没去|没完成|未完成|没睡|忘了|忘记|没来得及|取消|放弃/.test(seg)) return 'not_done';
         if (/完成了|做完了|读完了|看完了|学完了|练完了|写完了|跑了|写了|读了|看了|学了|练了|做了|睡了|打卡/.test(seg)) return 'completed';
         return '';
+    }
+    function loopReviewFor(loop, days) {
+        const count = Math.max(3, Math.min(30, Number(days) || 7));
+        const end = todayStr();
+        const start = addDays(end, -(count - 1));
+        const stats = { range: { start, end }, activeDays: 0, started: 0, completed: 0, partial: 0, not_done: 0, unknown: 0, progress: 0, records: 0 };
+        const daily = [];
+        const obstacles = [];
+        const resultSamples = [];
+        for (let i = 0; i < count; i++) {
+            const date = addDays(start, i);
+            if (!loopAvailableOnDate(loop, date)) continue;
+            stats.activeDays++;
+            const view = dailyItemView(loop, date);
+            if (view.startedAt) stats.started++;
+            const latest = view.records[0];
+            if (!latest) { daily.push({ date, status: 'pending', text: '' }); continue; }
+            if (latest.actionStatus === 'progress') stats.progress++;
+            else if (latest.actionStatus === 'completed') stats.completed++;
+            else if (latest.actionStatus === 'partial') stats.partial++;
+            else if (latest.actionStatus === 'not_done') stats.not_done++;
+            else stats.unknown++;
+            if (latest.obstacle) obstacles.push(latest.obstacle);
+            if (latest.resultText) resultSamples.push(latest.resultText);
+            daily.push({ date, status: latest.actionStatus, text: latest.rawText || latest.resultText || '' });
+        }
+        const records = getLoopSystem().executionRecords.filter(record => String(record.loopId) === String(loop.id) && record.status === 'confirmed' && record.date >= start && record.date <= end);
+        stats.records = records.length;
+        const suggestions = [];
+        const uniqueObstacles = [...new Set(obstacles)].slice(0, 3);
+        if (!stats.records) suggestions.push('这段时间还没有实际记录。先真实记录一次发生了什么，复盘才有依据。');
+        if (stats.not_done >= 2) suggestions.push('有 ' + stats.not_done + ' 天明确未达成。可以尝试把本次行动拆得更小，或先确认是什么在阻碍执行。');
+        if (stats.started === 0 && stats.activeDays >= 2) suggestions.push('还没有点过「开始执行」。也许启动方式不够轻，考虑换一个更小的第一步。');
+        if (stats.completed >= 2 && (stats.partial + stats.not_done) <= 1) suggestions.push('执行比较稳定，建议保持当前启动方式与本次行动，继续观察「结果观察」里的变化。');
+        if (uniqueObstacles.length) suggestions.push('这段时间多次出现障碍：' + uniqueObstacles.join('；') + '。下次复盘可以判断它是否重复出现。');
+        if (resultSamples.length) suggestions.push('最近实际结果：' + resultSamples.slice(-3).join('；') + '。可用于对比长期目标是否在靠近。');
+        return { stats, daily, suggestions };
     }
     function batchSegments(text) {
         return String(text || '').split(/[，,。；;、\n]|然后|另外|还有|同时/).map(seg => seg.trim()).filter(Boolean).slice(0, 12);
@@ -3221,7 +3274,7 @@ const Core = (() => {
                 const card = state.cards[id];
                 if (card) { card.type = 'loop'; card.title = saved.title; card.fields = loopFields(saved); }
                 else ensureLoopCard(id);
-                RenderBus.emitAll(['planning', 'today', 'secretary']);
+                RenderBus.emitAll(['planning', 'today', 'secretary', 'review']);
             }
             debug('activateLoop', { id, ok: r.ok, error: r.error || null, ms: Date.now() - t0 });
             return r;
@@ -3357,7 +3410,7 @@ const Core = (() => {
                 }
                 return { ok: true, ids, itemIds, batchId };
             });
-            if (r.ok) RenderBus.emitAll(['today', 'planning', 'secretary']);
+            if (r.ok) RenderBus.emitAll(['today', 'planning', 'secretary', 'review']);
             return r;
         },
 
@@ -3373,6 +3426,11 @@ const Core = (() => {
             const loops = getLoopSystem().loops.filter(loop => loop.status === 'active');
             if (!loops.length) return { baseDate: todayStr(), loops: [], segments: [] };
             return { baseDate: todayStr(), loops: loops.map(loop => ({ id: String(loop.id), title: loop.title })), segments: batchSuggestSegments(text) };
+        },
+        queryLoopReview(loopId, days) {
+            const loop = findLoop(loopId);
+            if (!loop) return null;
+            return loopReviewFor(loop, days || 7);
         },
 
         queryLoopHistory(loopId) {
@@ -3406,7 +3464,7 @@ const Core = (() => {
                 }
                 return { ok: true, id: record.id };
             });
-            if (r.ok) RenderBus.emitAll(['today', 'planning', 'secretary']);
+            if (r.ok) RenderBus.emitAll(['today', 'planning', 'secretary', 'review']);
             return r;
         },
 
@@ -8477,7 +8535,34 @@ function rvMetricRows(id, d) {
     if (id === 'news') return row('收录条数', d.items) + row('摘要次数', d.summaries) + row('简报次数', d.briefings);
     return '';
 }
+function renderLoopReview() {
+    const el = $('loop-review-list');
+    if (!el) return;
+    const loops = Core.queryLoops().filter(loop => loop.status === 'active');
+    if (!loops.length) { el.innerHTML = '<div class="empty-hint">没有进行中的规划。先记录想法并确认开始，复盘才有数据。</div>'; return; }
+    el.innerHTML = loops.map(loop => {
+        const r = Core.queryLoopReview(loop.id, 7);
+        const s = r.stats;
+        return '<div class="today-item-row"><div class="today-item-main"><span class="today-item-title">' + esc(loop.title) + '</span><span class="today-item-meta">启动 ' + s.started + '/' + s.activeDays + ' · 完成 ' + s.completed + ' · 部分 ' + s.partial + ' · 未达成 ' + s.not_done + ' · 记录 ' + s.records + '</span></div><div><button type="button" class="btn btn-secondary btn-sm today-item-action" data-action="loop-review-open" data-id="' + esc(loop.id) + '">查看复盘</button></div></div>';
+    }).join('');
+}
+function loopReviewOpen(id) {
+    const loop = Core.queryLoops().find(item => String(item.id) === String(id));
+    if (!loop) return;
+    const r = Core.queryLoopReview(id, 7);
+    const s = r.stats;
+    $('loop-review-title').textContent = loop.title + ' · 复盘';
+    const rows = [['周期', s.range.start + ' ~ ' + s.range.end], ['应执行', s.activeDays + ' 天'], ['启动', s.started + ' 次'], ['完成', s.completed + ' 天'], ['部分完成', s.partial + ' 天'], ['未达成', s.not_done + ' 天'], ['不记得', s.unknown + ' 天'], ['实际记录', s.records + ' 条']];
+    const statsHtml = rows.map(pair => '<div class="rv-metric-row"><span class="k">' + esc(pair[0]) + '</span><span class="v">' + esc(pair[1]) + '</span></div>').join('');
+    const labelMap = { completed: '完成', partial: '部分', not_done: '未达成', unknown: '不记得', progress: '过程', pending: '未记录' };
+    const dailyHtml = r.daily.map(d => '<div class="rv-metric-row"><span class="k">' + esc(d.date) + '</span><span class="v">' + esc(labelMap[d.status] || d.status) + (d.text ? ' · ' + esc(d.text) : '') + '</span></div>').join('');
+    const sugHtml = r.suggestions.length ? r.suggestions.map(x => '<div class="td-anomaly">' + esc(x) + '</div>').join('') : '<div class="empty-hint">暂无建议，继续积累实际记录</div>';
+    $('loop-review-body').innerHTML = '<div class="td-brief-section"><div class="td-brief-title">周期统计</div>' + statsHtml + '</div><div class="td-brief-section"><div class="td-brief-title">每日一览</div>' + dailyHtml + '</div><div class="td-brief-section"><div class="td-brief-title">观察建议</div>' + sugHtml + '</div>';
+    $('loop-review-modal').classList.add('active');
+}
+function loopReviewClose() { $('loop-review-modal').classList.remove('active'); }
 function renderReview() {
+    renderLoopReview();
     const q = Core.queryReview(rvPeriod);
     const range = $('rv-range');
     if (range) range.textContent = q.range.start === q.range.end ? q.range.start : q.range.start + ' ~ ' + q.range.end;
@@ -9053,6 +9138,9 @@ bindEvent('#td-exec-modal', 'click', (e, el) => { if (e.target === el) tdExecClo
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('td-exec-modal') && $('td-exec-modal').classList.contains('active')) tdExecClose(); });
 
 // 回顾页
+bindEvent('[data-action="loop-review-open"]', 'click', (e, el) => loopReviewOpen(el.dataset.id));
+bindEvent('#loop-review-close', 'click', loopReviewClose);
+bindEvent('#loop-review-modal', 'click', (e, el) => { if (e.target === el) loopReviewClose(); });
 bindEvent('[data-action="rv-period"]', 'click', (e, el) => { rvPeriod = ['day', 'week', 'month'].includes(el.dataset.period) ? el.dataset.period : 'week'; reviewCloseDetail(); renderReview(); });
 bindEvent('[data-action="rv-toggle"]', 'click', (e, el) => reviewToggleDetail(el.dataset.module));
 bindEvent('#rv-detail-close', 'click', () => { reviewCloseDetail(); renderReview(); });
