@@ -517,6 +517,16 @@ tr{scroll-margin-top:20px}
 .td-detail-section:last-child{border-bottom:none}
 .td-detail-section b{display:inline-flex;width:fit-content;background:var(--muted);border:0.5px solid var(--border);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:500;color:var(--muted-foreground)}
 .td-detail-value{font-size:14px;color:var(--foreground);line-height:1.6;white-space:pre-wrap;word-break:break-word;padding-top:1px}
+.td-record-row{padding:10px 0;border-bottom:0.5px solid var(--border)}
+.td-record-row:last-child{border-bottom:none}
+.td-record-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.td-record-status{font-size:12px;background:var(--muted);border:0.5px solid var(--border);border-radius:999px;padding:1px 8px;color:var(--muted-foreground)}
+.td-record-time{font-size:12px;color:var(--muted-foreground)}
+.td-record-body{font-size:13px;color:var(--foreground);line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.td-record-meta{font-size:12px;color:var(--muted-foreground);line-height:1.6;margin-top:2px}
+.td-record-meta b{font-weight:500;color:var(--muted-foreground)}
+.td-record-extra{opacity:.85}
+.td-record-actions{display:flex;gap:8px;margin-top:6px}
 .td-detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .td-batch-row,.td-backfill-row{padding:12px 0;border-bottom:1px solid var(--border)}
 .td-batch-row:last-child,.td-backfill-row:last-child{border-bottom:none}
@@ -697,6 +707,23 @@ body.full-mode .legacy-form.chip-row{display:flex !important}
             <div class="td-exec-modal-actions">
                 <button type="button" class="btn btn-secondary" id="td-backfill-cancel">稍后处理</button>
                 <button type="button" class="btn btn-primary" id="td-backfill-save">保存已填写</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="td-record-edit-modal" role="dialog" aria-modal="true" aria-labelledby="td-record-edit-title">
+        <div class="modal-box td-exec-box">
+            <div class="modal-title" id="td-record-edit-title">修改执行记录</div>
+            <div class="td-exec-context" id="td-record-edit-context"></div>
+            <div class="field"><label for="td-record-edit-occurred-at">实际发生时间</label><input type="datetime-local" id="td-record-edit-occurred-at"></div>
+            <div class="field"><label for="td-record-edit-raw">实际发生了什么？</label><textarea id="td-record-edit-raw" maxlength="600"></textarea></div>
+            <div class="field"><label for="td-record-edit-status">本次行动结果</label><select id="td-record-edit-status"><option value="progress">仍在执行（过程记录）</option><option value="completed">完成本次行动</option><option value="partial">部分完成</option><option value="not_done">本次未达成</option></select></div>
+            <div class="field"><label for="td-record-edit-result">实际结果（可选）</label><textarea id="td-record-edit-result" maxlength="300"></textarea></div>
+            <div class="field"><label for="td-record-edit-obstacle">遇到的障碍（可选）</label><input type="text" id="td-record-edit-obstacle" maxlength="180"></div>
+            <div class="planning-message" id="td-record-edit-message" role="status" aria-live="polite"></div>
+            <div class="td-exec-modal-actions">
+                <button type="button" class="btn btn-secondary" id="td-record-edit-cancel">取消</button>
+                <button type="button" class="btn btn-primary" id="td-record-edit-save">保存修改</button>
             </div>
         </div>
     </div>
@@ -3351,6 +3378,36 @@ const Core = (() => {
         queryLoopHistory(loopId) {
             return getLoopSystem().executionRecords.filter(record => String(record.loopId) === String(loopId) && record.status === 'confirmed')
                 .slice().sort((a, b) => (Number(b.confirmedAt) || 0) - (Number(a.confirmedAt) || 0));
+        },
+
+        /** 修改已保存的执行记录；若是该日最新记录，同步当日事项状态。 */
+        async updateExecutionRecord(recordId, patch) {
+            const source = patch && typeof patch === 'object' ? patch : {};
+            if (!recordId) return { ok: false, error: '记录不存在' };
+            const actionStatus = String(source.actionStatus || '');
+            if (actionStatus && !['completed', 'partial', 'not_done', 'unknown', 'progress'].includes(actionStatus)) return { ok: false, error: '本次行动结果无效' };
+            const r = await mutateLoopSystem(root => {
+                const record = root.executionRecords.find(item => String(item.id) === String(recordId) && item.status === 'confirmed');
+                if (!record) return { ok: false, error: '这条记录已不存在' };
+                if (source.rawText !== undefined) record.rawText = String(source.rawText).trim();
+                if (source.resultText !== undefined) record.resultText = String(source.resultText).trim();
+                if (source.obstacle !== undefined) record.obstacle = String(source.obstacle).trim();
+                if (source.occurredAt !== undefined) record.occurredAt = String(source.occurredAt);
+                if (actionStatus) record.actionStatus = actionStatus;
+                record.updatedAt = Date.now();
+                const item = findDailyItem(root, record.loopId, record.date);
+                if (item) {
+                    const latest = root.executionRecords.filter(x => String(x.loopId) === String(record.loopId) && x.date === record.date && x.status === 'confirmed')
+                        .sort((a, b) => (Number(b.confirmedAt) || 0) - (Number(a.confirmedAt) || 0))[0];
+                    if (latest && String(latest.id) === String(record.id)) {
+                        item.status = record.actionStatus === 'progress' ? 'in_progress' : record.actionStatus;
+                        item.updatedAt = Date.now();
+                    }
+                }
+                return { ok: true, id: record.id };
+            });
+            if (r.ok) RenderBus.emitAll(['today', 'planning', 'secretary']);
+            return r;
         },
 
         /** 内置自测（控制台执行 Core.test()）：临时停用 API Key 保证确定性，测试数据提交后自动撤销，云端零残留。
@@ -7891,8 +7948,23 @@ function tdLoopDetails(loopId, date) {
     if (action.doneWhen) parts.push(['本次完成', action.doneWhen]);
     if (action.resultWatch) parts.push(['结果观察', action.resultWatch]);
     if (action.domainFacts && action.domainFacts.length) action.domainFacts.forEach(fact => parts.push(['已关联·' + fact.type, fact.text + (fact.feeling ? ' · ' + fact.feeling : '')]));
-    if (!action.records || !action.records.length) parts.push(['执行历史', '还没有实际记录']);
-    else action.records.forEach(record => parts.push([tdTodayStatusText(record.actionStatus), record.rawText || (record.actionStatus === 'completed' ? '已确认完成' : '')]));
+    const entryModeLabel = { quick: '一键完成', detail: '详细记录', batch: '批量记录', backfill: '补记' };
+    let historyHtml = '';
+    if (!action.records || !action.records.length) {
+        historyHtml = '<div class="empty-hint">还没有实际记录</div>';
+    } else {
+        historyHtml = action.records.map(record => {
+            const statusText = { completed: '完成', partial: '部分完成', not_done: '未达成', unknown: '不记得', progress: '过程记录' }[record.actionStatus] || record.actionStatus;
+            let html = '<div class="td-record-row"><div class="td-record-head"><span class="td-record-status">' + esc(statusText) + '</span><span class="td-record-time">' + esc(record.occurredAt || record.date) + '</span></div>';
+            html += '<div class="td-record-body">' + esc(record.rawText || (record.actionStatus === 'completed' ? '已确认完成，未补充说明' : '未补充说明')) + '</div>';
+            if (record.resultText) html += '<div class="td-record-meta"><b>实际结果：</b>' + esc(record.resultText) + '</div>';
+            if (record.obstacle) html += '<div class="td-record-meta"><b>遇到障碍：</b>' + esc(record.obstacle) + '</div>';
+            html += '<div class="td-record-meta td-record-extra">' + esc(entryModeLabel[record.entryMode] || '记录') + (record.recordedAt ? ' · 记录于 ' + esc(new Date(Number(record.recordedAt)).toLocaleString('zh-CN')) : '') + '</div>';
+            html += '<div class="td-record-actions"><button type="button" class="btn btn-secondary btn-sm" data-action="td-record-edit" data-record-id="' + esc(record.id) + '">修改</button></div>';
+            return html + '</div>';
+        }).join('');
+    }
+    parts.push(['执行历史', historyHtml]);
     const details = $('td-exec-details');
     if (details) {
         const actions = [];
@@ -7903,7 +7975,8 @@ function tdLoopDetails(loopId, date) {
             if (action.status !== 'skipped') actions.push('<button type="button" class="btn btn-primary" data-action="td-loop-record-details" data-loop-id="' + esc(loopId) + '" data-date="' + esc(date) + '">' + (['completed', 'partial', 'not_done', 'unknown'].includes(action.status) ? '追加实际记录' : '记录实际') + '</button>');
             if (['pending', 'in_progress'].includes(action.status)) actions.push('<button type="button" class="btn btn-secondary" data-action="td-loop-skip" data-loop-id="' + esc(loopId) + '" data-date="' + esc(date) + '">今天不执行</button>');
         }
-        details.innerHTML = parts.map(pair => '<div class="td-detail-section"><b>' + esc(pair[0]) + '</b><div class="td-detail-value">' + esc(pair[1]) + '</div></div>').join('') + '<div class="td-detail-actions">' + actions.join('') + '</div>';
+        const historySection = '<div class="td-detail-section"><b>执行历史</b><div class="td-detail-value">' + historyHtml + '</div></div>';
+        details.innerHTML = parts.filter(pair => pair[0] !== '执行历史').map(pair => '<div class="td-detail-section"><b>' + esc(pair[0]) + '</b><div class="td-detail-value">' + (pair[1] === historyHtml ? historyHtml : esc(pair[1])) + '</div></div>').join('') + historySection + '<div class="td-detail-actions">' + actions.join('') + '</div>';
         details.hidden = false;
     }
     $('td-exec-modal').classList.add('active');
@@ -7913,6 +7986,58 @@ function tdItemDetails(source, id, loopId, date) {
     if (source === 'goal') { switchTab('goals'); $('tab-goals').scrollIntoView({ block: 'start' }); return; }
     if (source === 'schedule') { switchTab('schedule'); return; }
     if (source === 'habit') { switchTab('habits'); return; }
+}
+let tdRecordEditState = null;
+function tdRecordEditOpen(recordId) {
+    let found = null;
+    Core.queryLoops().forEach(loop => {
+        if (found) return;
+        const record = Core.queryLoopHistory(loop.id).find(item => String(item.id) === String(recordId));
+        if (record) found = { loop, record };
+    });
+    if (!found) return;
+    tdRecordEditState = found;
+    const context = ['规划：' + found.loop.title, '执行日期：' + found.record.date].join('\n');
+    $('td-record-edit-context').textContent = context;
+    const value = found.record.occurredAt || found.record.date;
+    $('td-record-edit-occurred-at').value = String(value).indexOf('T') >= 0 ? String(value).slice(0, 16) : String(value) + 'T00:00';
+    $('td-record-edit-raw').value = found.record.rawText || '';
+    $('td-record-edit-status').value = ['progress', 'completed', 'partial', 'not_done'].includes(found.record.actionStatus) ? found.record.actionStatus : 'completed';
+    $('td-record-edit-result').value = found.record.resultText || '';
+    $('td-record-edit-obstacle').value = found.record.obstacle || '';
+    const msg = $('td-record-edit-message');
+    if (msg) { msg.textContent = ''; msg.classList.remove('error'); }
+    $('td-record-edit-modal').classList.add('active');
+    setTimeout(() => $('td-record-edit-raw').focus(), 0);
+}
+function tdRecordEditClose() {
+    $('td-record-edit-modal').classList.remove('active');
+    tdRecordEditState = null;
+}
+async function tdRecordEditSave() {
+    if (!tdRecordEditState) return;
+    const button = $('td-record-edit-save');
+    const msg = $('td-record-edit-message');
+    button.disabled = true;
+    if (msg) msg.textContent = '正在保存…';
+    try {
+        const r = await Core.updateExecutionRecord(tdRecordEditState.record.id, {
+            occurredAt: $('td-record-edit-occurred-at').value,
+            rawText: $('td-record-edit-raw').value,
+            actionStatus: $('td-record-edit-status').value,
+            resultText: $('td-record-edit-result').value,
+            obstacle: $('td-record-edit-obstacle').value
+        });
+        if (!r || !r.ok) {
+            if (msg) { msg.textContent = (r && r.error) || '保存失败'; msg.classList.add('error'); }
+            return;
+        }
+        const lid = tdRecordEditState.loop.id;
+        const dt = tdRecordEditState.record.date;
+        tdRecordEditClose();
+        tdLoopDetails(lid, dt);
+        renderToday();
+    } finally { button.disabled = false; }
 }
 function tdExecClose() {
     const modal = $('td-exec-modal');
@@ -8920,6 +9045,10 @@ bindEvent('#td-exec-occurred-at', 'change', tdExecRenderRecordPreview);
 bindEvent('#td-exec-action-status', 'change', tdExecRenderRecordPreview);
 bindEvent('#td-exec-result-text', 'input', tdExecRenderRecordPreview);
 bindEvent('#td-exec-obstacle', 'input', tdExecRenderRecordPreview);
+bindEvent('[data-action="td-record-edit"]', 'click', (e, el) => tdRecordEditOpen(el.dataset.recordId));
+bindEvent('#td-record-edit-cancel', 'click', tdRecordEditClose);
+bindEvent('#td-record-edit-save', 'click', tdRecordEditSave);
+bindEvent('#td-record-edit-modal', 'click', (e, el) => { if (e.target === el) tdRecordEditClose(); });
 bindEvent('#td-exec-modal', 'click', (e, el) => { if (e.target === el) tdExecClose(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('td-exec-modal') && $('td-exec-modal').classList.contains('active')) tdExecClose(); });
 
