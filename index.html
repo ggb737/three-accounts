@@ -468,6 +468,7 @@ tr{scroll-margin-top:20px}
 .planning-status{display:inline-flex;align-items:center;min-height:24px;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;background:#fef3e0;color:#8a5a00}
 .planning-status.idea{background:#f0f0f1;color:#616166}
 .planning-status.active{background:#e0f2e8;color:#1a7a4a}
+.planning-status.ended{background:#eceae6;color:#6b6257}
 .planning-version{font-size:12px}
 .planning-direction,.planning-start{font-size:14px;line-height:1.7;padding:12px 14px;background:var(--accentBg);border-radius:var(--rSm);margin-top:8px}
 .planning-direction span,.planning-start span{display:inline-flex;width:fit-content;background:var(--muted);border:0.5px solid var(--border);border-radius:6px;padding:1px 8px;font-size:12px;color:var(--muted-foreground);margin-bottom:4px}
@@ -729,12 +730,97 @@ body.full-mode .legacy-form.chip-row{display:flex !important}
     </div>
 
     <div class="modal-overlay" id="loop-review-modal" role="dialog" aria-modal="true" aria-labelledby="loop-review-title">
-        <div class="modal-box td-exec-box">
+        <div class="modal-box td-exec-box" style="max-width:640px;">
             <div class="modal-title" id="loop-review-title">规划执行复盘</div>
             <div id="loop-review-body"></div>
-            <div class="planning-message" id="loop-review-note">调整建议只做观察汇总；正式调整需经优化模块并得到你的确认后才会形成新版本。</div>
-            <div class="td-exec-modal-actions">
+            <div class="planning-message" id="loop-review-note" role="status" aria-live="polite">观察与建议只是依据；只有你确认后才会保持当前版本、形成新版本或结束规划。</div>
+            <div class="td-exec-modal-actions" id="loop-review-actions">
                 <button type="button" class="btn btn-secondary" id="loop-review-close">关闭</button>
+                <button type="button" class="btn btn-danger" id="loop-review-end">结束规划</button>
+                <button type="button" class="btn btn-secondary" id="loop-review-keep">保持当前版本</button>
+                <button type="button" class="btn btn-primary" id="loop-review-optimize">优化并形成新版本</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 复盘后的优化：预填当前规划，确认后形成新版本 ========== -->
+    <div class="modal-overlay" id="loop-opt-modal" role="dialog" aria-modal="true" aria-labelledby="loop-opt-title">
+        <div class="modal-box planning-box">
+            <div class="planning-head">
+                <div>
+                    <div class="modal-title" id="loop-opt-title">优化规划</div>
+                    <div class="planning-intro" id="loop-opt-context"></div>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="loop-opt-close">关闭</button>
+            </div>
+            <div class="planning-body">
+                <input type="hidden" id="loop-opt-id">
+                <div class="field">
+                    <label>方向类型</label>
+                    <div class="planning-kind" role="radiogroup" aria-label="方向类型">
+                        <label id="loop-opt-kind-explore-label"><input type="radio" name="loop-opt-kind" value="explore"><span><strong>成长方向</strong><small>持续探索，不强行设置最终期限</small></span></label>
+                        <label id="loop-opt-kind-goal-label"><input type="radio" name="loop-opt-kind" value="goal"><span><strong>结果目标</strong><small>有明确结果，按阶段持续推进</small></span></label>
+                    </div>
+                </div>
+                <div class="field" data-loop-opt-kind="explore">
+                    <label for="loop-opt-direction-text">希望它带来什么变化？</label>
+                    <textarea id="loop-opt-direction-text" maxlength="180"></textarea>
+                </div>
+                <div data-loop-opt-kind="goal" hidden>
+                    <div class="field">
+                        <label for="loop-opt-outcome-target">想实现什么结果？</label>
+                        <input type="text" id="loop-opt-outcome-target" maxlength="180">
+                    </div>
+                    <div class="field">
+                        <label for="loop-opt-stage-intent">当前阶段主要推进什么？</label>
+                        <input type="text" id="loop-opt-stage-intent" maxlength="180">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="loop-opt-start-item">当前怎么开始？</label>
+                    <input type="text" id="loop-opt-start-item" maxlength="120">
+                </div>
+                <div class="field">
+                    <label for="loop-opt-action-content">开始后具体做什么？</label>
+                    <textarea id="loop-opt-action-content" maxlength="300"></textarea>
+                </div>
+                <div class="field">
+                    <label for="loop-opt-done-when">本次做到什么即可？</label>
+                    <input type="text" id="loop-opt-done-when" maxlength="180">
+                </div>
+                <div class="field">
+                    <label for="loop-opt-result-watch">想观察什么结果？（可选）</label>
+                    <input type="text" id="loop-opt-result-watch" maxlength="180">
+                </div>
+                <div class="field">
+                    <label for="loop-opt-note">这次复盘后的调整说明（可选）</label>
+                    <textarea id="loop-opt-note" maxlength="240" placeholder="例如：连续 3 天未达成，把行动拆小到 10 分钟"></textarea>
+                    <span class="planning-field-help">会记入复盘记录与版本快照，便于下次对照。</span>
+                </div>
+                <details class="planning-more" id="loop-opt-more">
+                    <summary>更多安排（可选）</summary>
+                    <div class="planning-more-content">
+                        <div class="grid-2">
+                            <div class="field"><label for="loop-opt-exec-time">每天执行时间</label><input type="time" id="loop-opt-exec-time"></div>
+                            <div class="field"><label for="loop-opt-sort-order">执行顺序</label><input type="number" id="loop-opt-sort-order" min="1" max="99" step="1" placeholder="1 在前，留空按开始顺序"></div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="field"><label for="loop-opt-frequency">启动频率</label><select id="loop-opt-frequency"><option value="">暂不设定</option><option value="1">每周 1 次</option><option value="2">每周 2 次</option><option value="3">每周 3 次</option><option value="4">每周 4 次</option><option value="5">每周 5 次</option><option value="6">每周 6 次</option><option value="7">每周 7 次</option></select></div>
+                            <div class="field"><label for="loop-opt-target-date">目标／考试日期</label><input type="date" id="loop-opt-target-date"></div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="field"><label for="loop-opt-start-date">开始日期</label><input type="date" id="loop-opt-start-date"></div>
+                            <div class="field"><label for="loop-opt-end-date">结束日期</label><input type="date" id="loop-opt-end-date"></div>
+                        </div>
+                        <div class="field"><label for="loop-opt-review-date">下次复盘日期</label><input type="date" id="loop-opt-review-date"></div>
+                    </div>
+                </details>
+                <span class="planning-field-help" id="loop-opt-hint"></span>
+                <div class="planning-message" id="loop-opt-message" role="status" aria-live="polite"></div>
+                <div class="td-exec-modal-actions">
+                    <button type="button" class="btn btn-secondary" id="loop-opt-cancel">取消</button>
+                    <button type="button" class="btn btn-primary" id="loop-opt-save">确认形成新版本</button>
+                </div>
             </div>
         </div>
     </div>
@@ -829,6 +915,10 @@ body.full-mode .legacy-form.chip-row{display:flex !important}
                                 <div class="field"><label for="planning-start-date">开始日期</label><input type="date" id="planning-start-date"><span class="planning-field-help">留空则使用确认开始的日期。</span></div>
                                 <div class="field"><label for="planning-end-date">结束日期</label><input type="date" id="planning-end-date"></div>
                             </div>
+                            <div class="grid-2">
+                                <div class="field"><label for="planning-exec-time">每天执行时间</label><input type="time" id="planning-exec-time"><span class="planning-field-help">用于今天页排序和显示。</span></div>
+                                <div class="field"><label for="planning-sort-order">执行顺序</label><input type="number" id="planning-sort-order" min="1" max="99" step="1" placeholder="1 在前，留空按开始顺序"><span class="planning-field-help">同一时间或未设时间时按此排序。</span></div>
+                            </div>
                             <div class="field"><label for="planning-review-date">复盘日期</label><input type="date" id="planning-review-date"></div>
                         </div>
                     </details>
@@ -848,7 +938,31 @@ body.full-mode .legacy-form.chip-row{display:flex !important}
                     <section class="planning-group" id="planning-ideas-section" hidden><div class="planning-group-title">想法 <span id="planning-ideas-count"></span></div><div id="planning-ideas-list"></div></section>
                     <section class="planning-group" id="planning-drafts-section" hidden><div class="planning-group-title">待确认 <span id="planning-drafts-count"></span></div><div id="planning-drafts-list"></div></section>
                     <section class="planning-group" id="planning-active-section" hidden><div class="planning-group-title">进行中 <span id="planning-active-count"></span></div><div id="planning-active-list"></div></section>
+                    <section class="planning-group" id="planning-ended-section" hidden><div class="planning-group-title">已结束 <span id="planning-ended-count"></span></div><div id="planning-ended-list"></div></section>
                 </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 调整执行卡：只改当前这一轮的行动与安排，方向保持不变 ========== -->
+    <div class="modal-overlay" id="loop-card-modal" role="dialog" aria-modal="true" aria-labelledby="loop-card-title">
+        <div class="modal-box td-exec-box">
+            <div class="modal-title" id="loop-card-title">调整执行卡</div>
+            <div class="td-exec-context" id="loop-card-context"></div>
+            <input type="hidden" id="loop-card-id">
+            <div class="field"><label for="loop-card-start-item">当前怎么开始？</label><input type="text" id="loop-card-start-item" maxlength="120"></div>
+            <div class="field"><label for="loop-card-action-content">开始后具体做什么？</label><textarea id="loop-card-action-content" maxlength="300"></textarea></div>
+            <div class="field"><label for="loop-card-done-when">本次做到什么即可？</label><input type="text" id="loop-card-done-when" maxlength="180"></div>
+            <div class="field"><label for="loop-card-result-watch">想观察什么结果？（可选）</label><input type="text" id="loop-card-result-watch" maxlength="180"></div>
+            <div class="grid-2">
+                <div class="field"><label for="loop-card-exec-time">执行时间（可选）</label><input type="time" id="loop-card-exec-time"></div>
+                <div class="field"><label for="loop-card-sort-order">执行顺序（可选）</label><input type="number" id="loop-card-sort-order" min="1" max="99" step="1" placeholder="1 在前，留空按开始顺序"></div>
+            </div>
+            <span class="planning-field-help">只调整当前这一轮及之后的执行卡；方向与长期目标不变。行动内容变化会记为 v+1 并保留历史版本；执行时间与顺序用于今天页排序。</span>
+            <div class="planning-message" id="loop-card-message" role="status" aria-live="polite"></div>
+            <div class="td-exec-modal-actions">
+                <button type="button" class="btn btn-secondary" id="loop-card-cancel">取消</button>
+                <button type="button" class="btn btn-primary" id="loop-card-save">保存执行卡</button>
             </div>
         </div>
     </div>
@@ -1851,7 +1965,7 @@ const Core = (() => {
             review: ['done', 'fail', 'adjust'],
             create: ['title', 'why', 'deadline', 'done', 'week'],
             idea: ['title'],
-            loop: ['title', 'kind', 'directionText', 'outcomeTarget', 'stageIntent', 'targetDate', 'startItem', 'actionContent', 'doneWhen', 'resultWatch', 'startDate', 'endDate', 'timesPerWeek', 'recordMode', 'reviewDate']
+            loop: ['title', 'kind', 'directionText', 'outcomeTarget', 'stageIntent', 'targetDate', 'startItem', 'actionContent', 'doneWhen', 'resultWatch', 'startDate', 'endDate', 'timesPerWeek', 'execTime', 'sortOrder', 'recordMode', 'reviewDate']
         },
         health: {
             sleep: ['start', 'end', 'feeling', 'note'],
@@ -1878,19 +1992,25 @@ const Core = (() => {
     function clamp(n, lo, hi) { n = parseFloat(n); if (isNaN(n)) return lo; return Math.max(lo, Math.min(hi, n)); }
 
     /* ---------- 执行系统：想法 → 方向 / 结果目标 → 当前 Loop ---------- */
-    const LOOP_STRING_FIELDS = ['title', 'kind', 'directionText', 'outcomeTarget', 'stageIntent', 'targetDate', 'startItem', 'actionContent', 'doneWhen', 'resultWatch', 'startDate', 'endDate', 'recordMode', 'reviewDate'];
+    const LOOP_STRING_FIELDS = ['title', 'kind', 'directionText', 'outcomeTarget', 'stageIntent', 'targetDate', 'startItem', 'actionContent', 'doneWhen', 'resultWatch', 'startDate', 'endDate', 'execTime', 'recordMode', 'reviewDate'];
     function normalizeLoop(loop) {
         if (!loop || typeof loop !== 'object' || !loop.id) return null;
         const normalized = { ...loop };
         normalized.scope = 'short';
-        normalized.status = ['idea', 'draft', 'active'].includes(loop.status) ? loop.status : 'draft';
+        normalized.status = ['idea', 'draft', 'active', 'ended'].includes(loop.status) ? loop.status : 'draft';
         normalized.kind = loop.kind === 'goal' ? 'goal' : 'explore';
         LOOP_STRING_FIELDS.forEach(key => { normalized[key] = String(loop[key] === undefined || loop[key] === null ? (key === 'kind' ? normalized.kind : (key === 'recordMode' ? 'free_text' : '')) : loop[key]); });
         normalized.kind = normalized.kind === 'goal' ? 'goal' : 'explore';
         normalized.recordMode = 'free_text';
+        normalized.execTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(normalized.execTime) ? normalized.execTime : '';
         normalized.timesPerWeek = loop.timesPerWeek === '' || loop.timesPerWeek === null || loop.timesPerWeek === undefined ? null : Number(loop.timesPerWeek);
+        normalized.sortOrder = (loop.sortOrder === '' || loop.sortOrder === null || loop.sortOrder === undefined) ? null : (Number.isFinite(Number(loop.sortOrder)) && Number(loop.sortOrder) >= 1 ? Math.min(99, Math.floor(Number(loop.sortOrder))) : null);
+        normalized.round = Number(loop.round) >= 1 ? Math.floor(Number(loop.round)) : 1;
         normalized.version = Number(loop.version) || 1;
         normalized.versions = Array.isArray(loop.versions) ? loop.versions : [];
+        normalized.lastReviewedAt = Number(loop.lastReviewedAt) || null;
+        normalized.reviewLogs = Array.isArray(loop.reviewLogs) ? loop.reviewLogs : [];
+        normalized.endedAt = Number(loop.endedAt) || null;
         return normalized;
     }
     function getLoopSystem() {
@@ -1921,6 +2041,8 @@ const Core = (() => {
             title: String(loop.title || ''), directionText: String(loop.directionText || ''), outcomeTarget: String(loop.outcomeTarget || ''),
             startItem: String(loop.startItem || ''), actionContent: String(loop.actionContent || ''),
             doneWhen: String(loop.doneWhen || ''), resultWatch: String(loop.resultWatch || ''),
+            execTime: String(loop.execTime || ''), sortOrder: loop.sortOrder === null || loop.sortOrder === undefined ? null : Number(loop.sortOrder),
+            round: Number(loop.round) || 1, renewedToRound: 0,
             status: 'pending', startedAt: null, recordedAt: null, skippedAt: null, skipReason: '',
             createdAt: now, updatedAt: now
         };
@@ -1968,8 +2090,16 @@ const Core = (() => {
         const item = existing || makeDailyItem(loop, date, true);
         const records = root.executionRecords.filter(record => String(record.loopId) === String(loop.id) && record.date === date && record.status === 'confirmed')
             .sort((a, b) => (Number(b.confirmedAt) || 0) - (Number(a.confirmedAt) || 0));
+        const round = Number((existing && item.round) || loop.round) || 1;
+        /* 上一次已完成记录：用于执行卡展示进展与结果，不参与状态推算 */
+        const prevCompleted = round > 1 ? root.executionRecords.filter(record => String(record.loopId) === String(loop.id) && record.status === 'confirmed' && record.actionStatus === 'completed' && record.date < date)
+            .sort((a, b) => (Number(b.confirmedAt) || 0) - (Number(a.confirmedAt) || 0))[0] || null : null;
         return {
             ...item, virtual: !existing,
+            round,
+            execTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(loop.execTime || '')) ? String(loop.execTime) : String(item.execTime || ''),
+            sortOrder: loop.sortOrder === null || loop.sortOrder === undefined ? (item.sortOrder === null || item.sortOrder === undefined ? null : Number(item.sortOrder)) : Number(loop.sortOrder),
+            previousResult: prevCompleted ? String(prevCompleted.resultText || prevCompleted.rawText || '').slice(0, 40) : '',
             direction: loop.kind === 'goal' ? String(loop.outcomeTarget || '') : String(loop.directionText || ''),
             needsAction: !String(item.actionContent || '').trim() || !String(item.doneWhen || '').trim(),
             records, lastRecord: records[0] || null, domainFacts: domainFactsFor(loop, date)
@@ -2014,13 +2144,21 @@ const Core = (() => {
         const count = Math.max(3, Math.min(30, Number(days) || 7));
         const end = todayStr();
         const start = addDays(end, -(count - 1));
+        const endedDate = loop.status === 'ended' && loop.endedAt ? fmtDay(new Date(Number(loop.endedAt))) : '';
+        const effectiveEnd = endedDate ? (loop.endDate && loop.endDate < endedDate ? loop.endDate : endedDate) : (loop.endDate || '');
+        const countsOn = (date) => {
+            if (!loop || !['active', 'ended'].includes(loop.status)) return false;
+            if (loop.startDate && date < loop.startDate) return false;
+            if (effectiveEnd && date > effectiveEnd) return false;
+            return true;
+        };
         const stats = { range: { start, end }, activeDays: 0, started: 0, completed: 0, partial: 0, not_done: 0, unknown: 0, progress: 0, records: 0 };
         const daily = [];
         const obstacles = [];
         const resultSamples = [];
         for (let i = 0; i < count; i++) {
             const date = addDays(start, i);
-            if (!loopAvailableOnDate(loop, date)) continue;
+            if (!countsOn(date)) continue;
             stats.activeDays++;
             const view = dailyItemView(loop, date);
             if (view.startedAt) stats.started++;
@@ -2031,21 +2169,31 @@ const Core = (() => {
             else if (latest.actionStatus === 'partial') stats.partial++;
             else if (latest.actionStatus === 'not_done') stats.not_done++;
             else stats.unknown++;
-            if (latest.obstacle) obstacles.push(latest.obstacle);
-            if (latest.resultText) resultSamples.push(latest.resultText);
+            if (latest.obstacle) obstacles.push(String(latest.obstacle).trim());
+            if (latest.resultText) resultSamples.push(String(latest.resultText).trim());
             daily.push({ date, status: latest.actionStatus, text: latest.rawText || latest.resultText || '' });
         }
         const records = getLoopSystem().executionRecords.filter(record => String(record.loopId) === String(loop.id) && record.status === 'confirmed' && record.date >= start && record.date <= end);
         stats.records = records.length;
+        /* 障碍按出现次数聚合，复盘时看它是否重复出现 */
+        const obstacleCount = {};
+        obstacles.forEach(text => { if (text) obstacleCount[text] = (obstacleCount[text] || 0) + 1; });
+        const obstacleSummary = Object.keys(obstacleCount).map(text => ({ text, count: obstacleCount[text] })).sort((a, b) => b.count - a.count || b.text.localeCompare(a.text, 'zh-CN')).slice(0, 5);
+        const logs = Array.isArray(loop.reviewLogs) ? loop.reviewLogs : [];
+        const lastReview = logs.length ? logs[logs.length - 1] : null;
+        const today = todayStr();
+        const reviewedToday = logs.some(log => log.date === today);
+        const reviewDue = loop.status === 'active' && !!loop.reviewDate && loop.reviewDate <= today && !reviewedToday;
         const suggestions = [];
-        const uniqueObstacles = [...new Set(obstacles)].slice(0, 3);
         if (!stats.records) suggestions.push('这段时间还没有实际记录。先真实记录一次发生了什么，复盘才有依据。');
         if (stats.not_done >= 2) suggestions.push('有 ' + stats.not_done + ' 天明确未达成。可以尝试把本次行动拆得更小，或先确认是什么在阻碍执行。');
+        if (stats.partial >= 2) suggestions.push('有 ' + stats.partial + ' 天只完成了一部分。可以检查完成标准是否定得太高，或行动是否太大。');
+        if (stats.progress > 0 && stats.completed === 0) suggestions.push('有 ' + stats.progress + ' 次只记录了过程、还没确认完成。如果已经做到，点一次“完成”即可；否则先保留过程记录。');
         if (stats.started === 0 && stats.activeDays >= 2) suggestions.push('还没有点过「开始执行」。也许启动方式不够轻，考虑换一个更小的第一步。');
         if (stats.completed >= 2 && (stats.partial + stats.not_done) <= 1) suggestions.push('执行比较稳定，建议保持当前启动方式与本次行动，继续观察「结果观察」里的变化。');
-        if (uniqueObstacles.length) suggestions.push('这段时间多次出现障碍：' + uniqueObstacles.join('；') + '。下次复盘可以判断它是否重复出现。');
-        if (resultSamples.length) suggestions.push('最近实际结果：' + resultSamples.slice(-3).join('；') + '。可用于对比长期目标是否在靠近。');
-        return { stats, daily, suggestions };
+        if (obstacleSummary.length) suggestions.push('重复出现的障碍：' + obstacleSummary.map(x => x.text + (x.count > 1 ? '（' + x.count + ' 次）' : '')).join('；') + '。优化时可以针对它调整启动方式或行动。');
+        if (lastReview) suggestions.push('上次复盘（' + lastReview.date + '）：' + (lastReview.action === 'adjusted' ? '形成 v' + lastReview.toVersion : (lastReview.action === 'ended' ? '结束规划' : '保持 v' + lastReview.fromVersion)) + (lastReview.note ? ' · ' + lastReview.note : '') + '。可以对照这次的数据看是否有变化。');
+        return { stats, daily, suggestions, obstacles: obstacleSummary, results: resultSamples.slice(-5), lastReview, reviewCount: logs.length, reviewedToday, reviewDue, endedDate };
     }
     function batchSegments(text) {
         return String(text || '').split(/[，,。；;、\n]|然后|另外|还有|同时/).map(seg => seg.trim()).filter(Boolean).slice(0, 12);
@@ -2082,11 +2230,14 @@ const Core = (() => {
         f.kind = loop.kind === 'goal' ? 'goal' : 'explore';
         f.recordMode = 'free_text';
         f.timesPerWeek = loop.timesPerWeek === null || loop.timesPerWeek === undefined || loop.timesPerWeek === '' ? null : Number(loop.timesPerWeek);
+        f.sortOrder = loop.sortOrder === null || loop.sortOrder === undefined || loop.sortOrder === '' ? null : Number(loop.sortOrder);
         return f;
     }
     function applyLoopFields(target, patch) {
         LOOP_STRING_FIELDS.forEach(key => { if (patch[key] !== undefined) target[key] = String(patch[key]).trim(); });
         if (patch.timesPerWeek !== undefined) target.timesPerWeek = patch.timesPerWeek === '' || patch.timesPerWeek === null ? null : Number(patch.timesPerWeek);
+        if (patch.sortOrder !== undefined) target.sortOrder = patch.sortOrder === '' || patch.sortOrder === null ? null : Number(patch.sortOrder);
+        target.execTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(target.execTime || '')) ? target.execTime : '';
         target.kind = target.kind === 'goal' ? 'goal' : 'explore';
         target.recordMode = 'free_text';
     }
@@ -2395,6 +2546,11 @@ const Core = (() => {
                     const times = Number(f.timesPerWeek);
                     if (!Number.isInteger(times) || times < 1 || times > 7) return { ok: false, error: '启动频率须为每周 1～7 次，或暂不设定' };
                 }
+                if (f.execTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(String(f.execTime))) return { ok: false, error: '执行时间格式无效' };
+                if (f.sortOrder !== null && f.sortOrder !== '' && f.sortOrder !== undefined) {
+                    const order = Number(f.sortOrder);
+                    if (!Number.isInteger(order) || order < 1 || order > 99) return { ok: false, error: '执行顺序须为 1～99 的整数，或留空' };
+                }
                 if (f.recordMode && f.recordMode !== 'free_text') return { ok: false, error: '记录方式无效' };
                 return { ok: true };
             }
@@ -2576,7 +2732,8 @@ const Core = (() => {
             if (card.type === 'loop' || card.type === 'idea') {
                 const loop = findLoop(card.id);
                 if (!loop) return { ok: false, error: '这条想法或规划已不存在' };
-                if (loop.status === 'active') return { ok: false, error: '进行中的规划不能删除，请在后续优化阶段处理' };
+                if (loop.status === 'active') return { ok: false, error: '进行中的规划不能删除，请在「回顾 → 复盘」中结束或优化' };
+                if (loop.status === 'ended') return { ok: false, error: '已结束的规划不会删除，历史记录与版本快照保留在规划页和回顾页' };
                 const r = await mutateLoopSystem(root => {
                     const idx = root.loops.findIndex(item => String(item.id) === String(card.id));
                     if (idx === -1) return { ok: false, error: '这条想法或规划已不存在' };
@@ -2837,7 +2994,7 @@ const Core = (() => {
             const todos = [];
             const prio = { high: 0, mid: 1, low: 2 };
             r.timeline.filter(t => t.status === 'todo').forEach(t => todos.push({ id: t.id, title: t.title, time: t.time || '', priority: t.priority || 'mid', module: 'schedule' }));
-            r.loopActions.filter(a => !['completed', 'partial', 'not_done', 'skipped'].includes(a.status)).forEach(a => todos.push({ id: a.id, title: a.title, priority: 'mid', module: 'loop', loopId: a.loopId }));
+            r.loopActions.filter(a => !['completed', 'partial', 'not_done', 'skipped'].includes(a.status)).forEach(a => todos.push({ id: a.id, title: a.title, priority: 'mid', module: 'loop', loopId: a.loopId, time: a.execTime || '', order: Number.isFinite(Number(a.sortOrder)) && a.sortOrder !== null ? Number(a.sortOrder) : 999 }));
             state.goalData.goals.forEach(g => {
                 if (g.status !== 'active') return;
                 g.plans.forEach(p => {
@@ -2855,7 +3012,7 @@ const Core = (() => {
             state.habits.forEach(h => {
                 if (!(h.dates || []).includes(today)) todos.push({ id: h.id, title: h.name, priority: 'low', module: 'habit' });
             });
-            r.todos = todos.sort((a, b) => prio[a.priority] - prio[b.priority]);
+            r.todos = todos.sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99') || prio[a.priority] - prio[b.priority] || (Number(a.order) || 999) - (Number(b.order) || 999));
             const first = r.todos[0] || null;
             const firstAction = first ? r.goalActions.find(a => a.id === first.id) : null;
             const firstLoop = first ? r.loopActions.find(a => a.id === first.id) : null;
@@ -2938,7 +3095,9 @@ const Core = (() => {
                 key: 'loop:' + a.loopId, source: 'loop', sourceId: a.loopId, sourceLabel: '规划', date: today,
                 title: a.title, actionTitle: a.actionContent || a.title, startItem: a.startItem, actionContent: a.actionContent,
                 doneWhen: a.doneWhen, resultWatch: a.resultWatch, direction: a.direction, needsAction: a.needsAction,
-                status: a.status, time: '', priority: 'mid', startedAt: a.startedAt, recordedAt: a.recordedAt,
+                status: a.status, time: a.execTime || '', priority: 'mid', order: Number.isFinite(Number(a.sortOrder)) && a.sortOrder !== null ? Number(a.sortOrder) : 999,
+                round: Number(a.round) || 1, version: Number(a.version) || 1, previousResult: a.previousResult || '',
+                startedAt: a.startedAt, recordedAt: a.recordedAt,
                 virtual: a.virtual, records: a.records, lastRecord: a.lastRecord, domainFacts: a.domainFacts || [], raw: a
             }));
             r.goalActions.forEach(a => items.push({
@@ -2956,7 +3115,8 @@ const Core = (() => {
                 items.push({ key: 'habit:' + h.id, source: 'habit', sourceId: h.id, sourceLabel: '习惯', date: today, title: h.name, actionTitle: h.name, status: checked ? 'completed' : 'pending', time: '', priority: 'low', raw: h });
             });
             const priorityRank = { high: 0, mid: 1, low: 2 };
-            const byPendingOrder = (a, b) => (a.time || '99:99').localeCompare(b.time || '99:99') || (priorityRank[a.priority] || 1) - (priorityRank[b.priority] || 1) || a.actionTitle.localeCompare(b.actionTitle, 'zh-CN');
+            const orderOf = (x) => (x && Number.isFinite(Number(x.order)) ? Number(x.order) : 999);
+            const byPendingOrder = (a, b) => (a.time || '99:99').localeCompare(b.time || '99:99') || (priorityRank[a.priority] || 1) - (priorityRank[b.priority] || 1) || orderOf(a) - orderOf(b) || a.actionTitle.localeCompare(b.actionTitle, 'zh-CN');
             const running = items.filter(item => item.status === 'in_progress').sort((a, b) => (Number(b.startedAt) || 0) - (Number(a.startedAt) || 0));
             const pending = items.filter(item => item.status === 'pending').sort(byPendingOrder);
             r.focus = running[0] || pending[0] || null;
@@ -3262,9 +3422,10 @@ const Core = (() => {
                 target.versions = Array.isArray(target.versions) ? target.versions : [];
                 target.versions.push({
                     version: target.version,
+                    round: Number(target.round) || 1,
                     confirmedAt: now,
                     direction: { kind: target.kind, text: target.directionText, outcomeTarget: target.outcomeTarget, targetDate: target.targetDate },
-                    plan: { stageIntent: target.stageIntent, startItem: target.startItem, actionContent: target.actionContent, doneWhen: target.doneWhen, resultWatch: target.resultWatch, startDate: target.startDate, endDate: target.endDate, timesPerWeek: target.timesPerWeek, recordMode: 'free_text', reviewDate: target.reviewDate }
+                    plan: { stageIntent: target.stageIntent, startItem: target.startItem, actionContent: target.actionContent, doneWhen: target.doneWhen, resultWatch: target.resultWatch, startDate: target.startDate, endDate: target.endDate, timesPerWeek: target.timesPerWeek, execTime: target.execTime, sortOrder: target.sortOrder, recordMode: 'free_text', reviewDate: target.reviewDate }
                 });
                 const dailyItem = ensureDailyItem(root, target, target.startDate || todayStr());
                 return { ok: true, id: target.id, dailyItemId: dailyItem.id };
@@ -3305,6 +3466,170 @@ const Core = (() => {
                 return { ok: true, id: item.id };
             });
             if (r.ok) RenderBus.emitAll(['today', 'planning', 'secretary']);
+            return r;
+        },
+
+        /** 调整进行中规划的执行卡（当前这一轮的行动、启动方式、完成标准、时间与顺序）。
+         *  方向不变；行动内容变化时版本 +1 并保留历史版本；仅改时间/顺序不升版本。历史执行卡快照不改写。 */
+        async updateLoopCard(loopId, patch) {
+            const loop = findLoop(loopId);
+            if (!loop) return { ok: false, error: '规划不存在：' + loopId };
+            if (loop.status !== 'active') return { ok: false, error: '只有进行中的规划可以调整执行卡' };
+            const source = patch && typeof patch === 'object' ? patch : {};
+            const clean = {};
+            ['startItem', 'actionContent', 'doneWhen', 'resultWatch', 'execTime', 'sortOrder'].forEach(key => { if (source[key] !== undefined) clean[key] = source[key]; });
+            if (!Object.keys(clean).length) return { ok: false, error: '没有可保存的执行卡内容' };
+            const candidate = { ...loopFields(loop), ...clean };
+            if (!String(candidate.startItem || '').trim()) return { ok: false, error: '请确认当前启动方式' };
+            if (!String(candidate.actionContent || '').trim()) return { ok: false, error: '请明确开始后具体做什么' };
+            if (!String(candidate.doneWhen || '').trim()) return { ok: false, error: '请确认本次做到什么即可' };
+            const valid = validateFields('goal', 'loop', candidate);
+            if (!valid.ok) return valid;
+            const today = todayStr();
+            const r = await mutateLoopSystem(root => {
+                const target = root.loops.find(item => String(item.id) === String(loopId));
+                if (!target || target.status !== 'active') return { ok: false, error: '规划状态已变化，请刷新后重试' };
+                const before = { startItem: target.startItem, actionContent: target.actionContent, doneWhen: target.doneWhen, resultWatch: target.resultWatch };
+                applyLoopFields(target, clean);
+                const changed = ['startItem', 'actionContent', 'doneWhen', 'resultWatch'].some(key => String(before[key] || '') !== String(target[key] || ''));
+                const now = Date.now();
+                let version = Number(target.version) || 1;
+                if (changed) {
+                    version += 1;
+                    target.version = version;
+                    target.versions = Array.isArray(target.versions) ? target.versions : [];
+                    target.versions.push({
+                        version, round: Number(target.round) || 1, confirmedAt: now, reason: '调整执行卡',
+                        direction: { kind: target.kind, text: target.directionText, outcomeTarget: target.outcomeTarget, targetDate: target.targetDate },
+                        plan: { stageIntent: target.stageIntent, startItem: target.startItem, actionContent: target.actionContent, doneWhen: target.doneWhen, resultWatch: target.resultWatch, startDate: target.startDate, endDate: target.endDate, timesPerWeek: target.timesPerWeek, execTime: target.execTime, sortOrder: target.sortOrder, recordMode: 'free_text', reviewDate: target.reviewDate }
+                    });
+                }
+                target.updatedAt = now;
+                /* 今天尚未开始的执行卡同步新内容；已开始或已完成的历史卡保持当时快照 */
+                const todayItem = findDailyItem(root, target.id, today);
+                if (todayItem && ['pending', 'skipped'].includes(todayItem.status)) {
+                    todayItem.startItem = target.startItem;
+                    todayItem.actionContent = target.actionContent;
+                    todayItem.doneWhen = target.doneWhen;
+                    todayItem.resultWatch = target.resultWatch;
+                    todayItem.execTime = target.execTime;
+                    todayItem.sortOrder = target.sortOrder;
+                    todayItem.version = version;
+                    todayItem.updatedAt = now;
+                }
+                return { ok: true, id: target.id, version, versionBumped: changed };
+            });
+            if (r.ok) {
+                const saved = findLoop(loopId);
+                const card = state.cards[loopId];
+                if (card && saved) card.fields = loopFields(saved);
+                RenderBus.emitAll(['planning', 'today', 'secretary', 'review']);
+            }
+            return r;
+        },
+
+        /** 复盘确认：keep 保持当前版本 / adjust 经明确确认形成新版本 / end 结束规划。
+         *  只有用户明确确认才改写规划；每次复盘留痕到 reviewLogs，历史版本与执行记录不改写。 */
+        async confirmLoopReview(loopId, decision) {
+            const loop = findLoop(loopId);
+            if (!loop) return { ok: false, error: '规划不存在：' + loopId };
+            if (loop.status !== 'active') return { ok: false, error: loop.status === 'ended' ? '这条规划已经结束，只能回看复盘' : '只有进行中的规划可以做复盘确认' };
+            const source = decision && typeof decision === 'object' ? decision : {};
+            const action = ['keep', 'adjust', 'end'].includes(source.action) ? source.action : '';
+            if (!action) return { ok: false, error: '复盘决定无效' };
+            if (['adjust', 'end'].includes(action) && source.confirmed !== true) return { ok: false, error: action === 'adjust' ? '形成新版本需要你明确确认' : '结束规划需要你明确确认' };
+            const note = String(source.note || '').trim().slice(0, 300);
+            const today = todayStr();
+            const logId = () => 'lr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            if (action === 'end') {
+                const r = await mutateLoopSystem(root => {
+                    const target = root.loops.find(item => String(item.id) === String(loopId));
+                    if (!target || target.status !== 'active') return { ok: false, error: '规划状态已变化，请刷新后重试' };
+                    const now = Date.now();
+                    target.status = 'ended';
+                    target.endedAt = now;
+                    target.updatedAt = now;
+                    target.lastReviewedAt = now;
+                    target.reviewLogs = Array.isArray(target.reviewLogs) ? target.reviewLogs : [];
+                    target.reviewLogs.push({ id: logId(), date: today, at: now, action: 'ended', fromVersion: Number(target.version) || 1, toVersion: Number(target.version) || 1, note });
+                    return { ok: true, action: 'ended', version: Number(target.version) || 1 };
+                });
+                if (r.ok) RenderBus.emitAll(['planning', 'today', 'secretary', 'review']);
+                return r;
+            }
+            if (action === 'keep') {
+                const r = await mutateLoopSystem(root => {
+                    const target = root.loops.find(item => String(item.id) === String(loopId));
+                    if (!target || target.status !== 'active') return { ok: false, error: '规划状态已变化，请刷新后重试' };
+                    const now = Date.now();
+                    target.lastReviewedAt = now;
+                    target.updatedAt = now;
+                    target.reviewLogs = Array.isArray(target.reviewLogs) ? target.reviewLogs : [];
+                    target.reviewLogs.push({ id: logId(), date: today, at: now, action: 'kept', fromVersion: Number(target.version) || 1, toVersion: Number(target.version) || 1, note });
+                    return { ok: true, action: 'kept', version: Number(target.version) || 1, versionBumped: false };
+                });
+                if (r.ok) RenderBus.emitAll(['planning', 'today', 'secretary', 'review']);
+                return r;
+            }
+            /* adjust：只有确认后才形成新版本；只改时间/顺序不升版本 */
+            const clean = cleanLoopPatch(source);
+            if (!Object.keys(clean).length) return { ok: false, error: '没有可保存的优化内容' };
+            const beforeFields = loopFields(loop);
+            const candidate = { ...beforeFields, ...clean };
+            candidate.kind = candidate.kind === 'goal' ? 'goal' : 'explore';
+            const valid = validateLoopActivation(candidate);
+            if (!valid.ok) return valid;
+            const norm = (fields, key) => { const value = fields[key]; return value === null || value === undefined ? '' : String(value); };
+            const contentKeys = ['kind', 'directionText', 'outcomeTarget', 'stageIntent', 'targetDate', 'startItem', 'actionContent', 'doneWhen', 'resultWatch', 'startDate', 'endDate', 'timesPerWeek', 'reviewDate'];
+            const changedContent = contentKeys.some(key => norm(beforeFields, key) !== norm(candidate, key));
+            const changedAny = Object.keys(clean).some(key => norm(beforeFields, key) !== norm(candidate, key));
+            if (!changedAny) return { ok: false, error: '没有改动内容；如想保持现状，请选择「保持当前版本」' };
+            const r = await mutateLoopSystem(root => {
+                const target = root.loops.find(item => String(item.id) === String(loopId));
+                if (!target || target.status !== 'active') return { ok: false, error: '规划状态已变化，请刷新后重试' };
+                const now = Date.now();
+                const fromVersion = Number(target.version) || 1;
+                applyLoopFields(target, clean);
+                target.kind = target.kind === 'goal' ? 'goal' : 'explore';
+                target.recordMode = 'free_text';
+                let version = fromVersion;
+                if (changedContent) {
+                    version = fromVersion + 1;
+                    target.version = version;
+                    target.versions = Array.isArray(target.versions) ? target.versions : [];
+                    target.versions.push({
+                        version, round: Number(target.round) || 1, confirmedAt: now, reason: '复盘优化', note,
+                        direction: { kind: target.kind, text: target.directionText, outcomeTarget: target.outcomeTarget, targetDate: target.targetDate },
+                        plan: { stageIntent: target.stageIntent, startItem: target.startItem, actionContent: target.actionContent, doneWhen: target.doneWhen, resultWatch: target.resultWatch, startDate: target.startDate, endDate: target.endDate, timesPerWeek: target.timesPerWeek, execTime: target.execTime, sortOrder: target.sortOrder, recordMode: 'free_text', reviewDate: target.reviewDate }
+                    });
+                }
+                target.lastReviewedAt = now;
+                target.updatedAt = now;
+                target.reviewLogs = Array.isArray(target.reviewLogs) ? target.reviewLogs : [];
+                target.reviewLogs.push({ id: logId(), date: today, at: now, action: 'adjusted', fromVersion, toVersion: version, versionBumped: changedContent, note });
+                /* 今天尚未开始的执行卡同步新内容；已开始或已完成的历史卡保持当时快照 */
+                const todayItem = findDailyItem(root, target.id, today);
+                if (todayItem && ['pending', 'skipped'].includes(todayItem.status)) {
+                    todayItem.startItem = target.startItem;
+                    todayItem.actionContent = target.actionContent;
+                    todayItem.doneWhen = target.doneWhen;
+                    todayItem.resultWatch = target.resultWatch;
+                    todayItem.directionText = target.directionText;
+                    todayItem.outcomeTarget = target.outcomeTarget;
+                    todayItem.execTime = target.execTime;
+                    todayItem.sortOrder = target.sortOrder;
+                    todayItem.version = version;
+                    todayItem.round = Number(target.round) || 1;
+                    todayItem.updatedAt = now;
+                }
+                return { ok: true, action: 'adjusted', version, versionBumped: changedContent, fromVersion };
+            });
+            if (r.ok) {
+                const saved = findLoop(loopId);
+                const card = state.cards[loopId];
+                if (card && saved) { card.fields = loopFields(saved); card.title = saved.title; }
+                RenderBus.emitAll(['planning', 'today', 'secretary', 'review']);
+            }
             return r;
         },
 
@@ -3394,9 +3719,10 @@ const Core = (() => {
                     const needsAction = !String(item.actionContent || '').trim() || !String(item.doneWhen || '').trim();
                     if (['quick', 'detail'].includes(entryMode) && needsAction) return { ok: false, error: '请先补充本次执行内容', code: 'ACTION_REQUIRED' };
                     const now = Date.now();
+                    const itemRound = Number(item.round) || 1;
                     const record = {
                         id: 'er_' + now + '_' + Math.random().toString(36).slice(2, 7),
-                        itemId: item.id, loopId: String(target.id), version: item.version, date: d,
+                        itemId: item.id, loopId: String(target.id), version: item.version, round: itemRound, date: d,
                         occurredAt: String(source.occurredAt || d), recordedAt: now, rawText,
                         resultText: String(source.resultText || '').trim(), obstacle: String(source.obstacle || '').trim(),
                         actionStatus, entryMode, batchId, confirmation: entryMode === 'quick' ? 'explicit_button' : 'user_confirmed',
@@ -3406,6 +3732,14 @@ const Core = (() => {
                     item.status = actionStatus === 'progress' ? 'in_progress' : actionStatus;
                     item.recordedAt = now;
                     item.updatedAt = now;
+                    /* 完成本次行动：推进到下一张执行卡。历史卡与历史记录保留原样，未完成/部分完成不推进。 */
+                    if (actionStatus === 'completed' && d >= todayStr() && itemRound === (Number(target.round) || 1) && !item.renewedToRound) {
+                        const nextRound = itemRound + 1;
+                        target.round = nextRound;
+                        target.roundStartedAt = now;
+                        target.updatedAt = now;
+                        item.renewedToRound = nextRound;
+                    }
                     ids.push(record.id); itemIds.push(item.id);
                 }
                 return { ok: true, ids, itemIds, batchId };
@@ -3460,6 +3794,14 @@ const Core = (() => {
                     if (latest && String(latest.id) === String(record.id)) {
                         item.status = record.actionStatus === 'progress' ? 'in_progress' : record.actionStatus;
                         item.updatedAt = Date.now();
+                        const target = root.loops.find(x => String(x.id) === String(record.loopId));
+                        const itemRound = Number(item.round) || 1;
+                        if (target && record.actionStatus === 'completed' && record.date >= todayStr() && itemRound === (Number(target.round) || 1) && !item.renewedToRound) {
+                            target.round = itemRound + 1;
+                            target.roundStartedAt = Date.now();
+                            target.updatedAt = Date.now();
+                            item.renewedToRound = target.round;
+                        }
                     }
                 }
                 return { ok: true, id: record.id };
@@ -7777,6 +8119,10 @@ function tdItemMeta(item) {
     if (['loop', 'goal'].includes(item.source) && item.title && item.title !== item.actionTitle) parts.push(item.title);
     if (item.time) parts.unshift(item.time);
     if (item.status === 'in_progress') parts.push('执行中');
+    if (item.source === 'loop') {
+        parts.push('第 ' + (Number(item.round) || 1) + ' 次');
+        if (item.previousResult && ['pending', 'in_progress'].includes(item.status)) parts.push('上次：' + item.previousResult);
+    }
     if (item.source === 'loop' && item.startItem && item.status === 'pending') parts.push('启动：' + item.startItem);
     if (item.source === 'loop' && item.lastRecord) parts.push(tdTodayStatusText(item.status));
     return parts.join(' · ');
@@ -7997,8 +8343,9 @@ function tdLoopDetails(loopId, date) {
     ['td-exec-supplement-fields', 'td-exec-record-fields', 'td-exec-skip-fields', 'td-exec-confirm'].forEach(id => { $(id).hidden = true; });
     $('td-exec-primary').hidden = true;
     $('td-exec-cancel').textContent = '关闭';
-    $('td-exec-title').textContent = action.title;
-    $('td-exec-context').textContent = action.actionContent || action.startItem || '';
+    $('td-exec-title').textContent = action.title + ' · 第 ' + (Number(action.round) || 1) + ' 次执行卡';
+    $('td-exec-context').textContent = (action.execTime ? action.execTime + ' · ' : '') + (action.actionContent || action.startItem || '');
+    const loopMeta = Core.queryLoops().find(loop => String(loop.id) === String(loopId)) || null;
     const parts = [];
     if (action.direction) parts.push(['方向', action.direction]);
     if (action.startItem) parts.push(['启动方式', action.startItem]);
@@ -8006,6 +8353,8 @@ function tdLoopDetails(loopId, date) {
     if (action.doneWhen) parts.push(['本次完成', action.doneWhen]);
     if (action.resultWatch) parts.push(['结果观察', action.resultWatch]);
     if (action.domainFacts && action.domainFacts.length) action.domainFacts.forEach(fact => parts.push(['已关联·' + fact.type, fact.text + (fact.feeling ? ' · ' + fact.feeling : '')]));
+    if (loopMeta && loopMeta.status === 'active' && action.status === 'completed') parts.push(['下一次执行卡', '已自动进入第 ' + (Number(loopMeta.round) || 1) + ' 次，默认沿用当前行动；如需改写，点下方“调整执行卡”。']);
+    if (loopMeta && loopMeta.status === 'active' && ['partial', 'not_done'].includes(action.status)) parts.push(['下一次执行卡', '本次未完成，不会推进到下一次；这张执行卡会保留，继续执行即可。']);
     const entryModeLabel = { quick: '一键完成', detail: '详细记录', batch: '批量记录', backfill: '补记' };
     let historyHtml = '';
     if (!action.records || !action.records.length) {
@@ -8023,6 +8372,20 @@ function tdLoopDetails(loopId, date) {
         }).join('');
     }
     parts.push(['执行历史', historyHtml]);
+    const olderRecords = Core.queryLoopHistory(loopId).filter(record => record.date !== date);
+    let olderSection = '';
+    if (olderRecords.length) {
+        const olderRows = olderRecords.slice(0, 30).map(record => {
+            const statusText = { completed: '完成', partial: '部分完成', not_done: '未达成', unknown: '不记得', progress: '过程记录' }[record.actionStatus] || record.actionStatus;
+            let row = '<div class="td-record-row"><div class="td-record-head"><span class="td-record-status">' + esc(statusText) + '</span><span class="td-record-time">' + esc(record.date) + (record.round ? ' · 第 ' + esc(String(record.round)) + ' 次' : '') + '</span></div>';
+            row += '<div class="td-record-body">' + esc(record.rawText || (record.actionStatus === 'completed' ? '已确认完成，未补充说明' : '未补充说明')) + '</div>';
+            if (record.resultText) row += '<div class="td-record-meta"><b>实际结果：</b>' + esc(record.resultText) + '</div>';
+            if (record.obstacle) row += '<div class="td-record-meta"><b>遇到障碍：</b>' + esc(record.obstacle) + '</div>';
+            row += '<div class="td-record-actions"><button type="button" class="btn btn-secondary btn-sm" data-action="td-record-edit" data-record-id="' + esc(record.id) + '">修改</button></div>';
+            return row + '</div>';
+        }).join('');
+        olderSection = '<div class="td-detail-section"><b>过往记录</b><div class="td-detail-value"><div class="td-record-meta" style="margin-bottom:6px;">共 ' + olderRecords.length + ' 条，全部保留并关联到当前规划，用于复盘与对比。</div>' + olderRows + (olderRecords.length > 30 ? '<div class="td-record-extra">仅显示最近 30 条</div>' : '') + '</div></div>';
+    }
     const details = $('td-exec-details');
     if (details) {
         const actions = [];
@@ -8033,8 +8396,9 @@ function tdLoopDetails(loopId, date) {
             if (action.status !== 'skipped') actions.push('<button type="button" class="btn btn-primary" data-action="td-loop-record-details" data-loop-id="' + esc(loopId) + '" data-date="' + esc(date) + '">' + (['completed', 'partial', 'not_done', 'unknown'].includes(action.status) ? '追加实际记录' : '记录实际') + '</button>');
             if (['pending', 'in_progress'].includes(action.status)) actions.push('<button type="button" class="btn btn-secondary" data-action="td-loop-skip" data-loop-id="' + esc(loopId) + '" data-date="' + esc(date) + '">今天不执行</button>');
         }
+        if (loopMeta && loopMeta.status === 'active') actions.push('<button type="button" class="btn btn-secondary" data-action="td-loop-card-edit" data-loop-id="' + esc(loopId) + '">调整执行卡</button>');
         const historySection = '<div class="td-detail-section"><b>执行历史</b><div class="td-detail-value">' + historyHtml + '</div></div>';
-        details.innerHTML = parts.filter(pair => pair[0] !== '执行历史').map(pair => '<div class="td-detail-section"><b>' + esc(pair[0]) + '</b><div class="td-detail-value">' + (pair[1] === historyHtml ? historyHtml : esc(pair[1])) + '</div></div>').join('') + historySection + '<div class="td-detail-actions">' + actions.join('') + '</div>';
+        details.innerHTML = parts.filter(pair => pair[0] !== '执行历史').map(pair => '<div class="td-detail-section"><b>' + esc(pair[0]) + '</b><div class="td-detail-value">' + (pair[1] === historyHtml ? historyHtml : esc(pair[1])) + '</div></div>').join('') + historySection + olderSection + '<div class="td-detail-actions">' + actions.join('') + '</div>';
         details.hidden = false;
     }
     $('td-exec-modal').classList.add('active');
@@ -8091,7 +8455,7 @@ async function tdRecordEditSave() {
             return;
         }
         const lid = tdRecordEditState.loop.id;
-        const dt = tdRecordEditState.record.date;
+        const dt = (tdExecState.mode === 'details' && String(tdExecState.loopId) === String(lid)) ? tdExecState.date : tdRecordEditState.record.date;
         tdRecordEditClose();
         tdLoopDetails(lid, dt);
         renderToday();
@@ -8275,8 +8639,9 @@ function planningShowMessage(text, isError) {
 function planningClearEditor() {
     $('planning-editor').hidden = true;
     $('planning-editor-id').value = '';
-    ['planning-direction-text', 'planning-outcome-target', 'planning-stage-intent', 'planning-start-item', 'planning-action-content', 'planning-done-when', 'planning-result-watch', 'planning-target-date', 'planning-start-date', 'planning-end-date', 'planning-review-date'].forEach(id => { $(id).value = ''; });
+    ['planning-direction-text', 'planning-outcome-target', 'planning-stage-intent', 'planning-start-item', 'planning-action-content', 'planning-done-when', 'planning-result-watch', 'planning-target-date', 'planning-start-date', 'planning-end-date', 'planning-exec-time', 'planning-review-date'].forEach(id => { $(id).value = ''; });
     $('planning-frequency').value = '';
+    $('planning-sort-order').value = '';
     $('planning-more').open = false;
 }
 function planningResetForm(clearMessage = true) {
@@ -8329,7 +8694,7 @@ function planningKindChanged(fillBlanks) {
     if (!$('planning-start-item').value.trim()) $('planning-start-item').value = suggestion.startItem;
 }
 function planningFillForm(loop) {
-    if (!loop || loop.status === 'active') { planningShowMessage('进行中的规划不能直接修改', true); return; }
+    if (!loop || !['idea', 'draft'].includes(loop.status)) { planningShowMessage(loop && loop.status === 'ended' ? '已结束的规划只能回看复盘，不能继续修改' : '进行中的规划不能直接修改，请在「回顾 → 复盘」中优化并形成新版本', true); return; }
     const isIdea = loop.status === 'idea';
     const kind = isIdea ? planningInferKind(loop.title) : (loop.kind === 'goal' ? 'goal' : 'explore');
     const suggestion = planningSuggestion(loop.title, kind);
@@ -8348,8 +8713,10 @@ function planningFillForm(loop) {
     $('planning-start-date').value = loop.startDate || '';
     $('planning-end-date').value = loop.endDate || '';
     $('planning-frequency').value = loop.timesPerWeek ? String(loop.timesPerWeek) : '';
+    $('planning-exec-time').value = loop.execTime || '';
+    $('planning-sort-order').value = loop.sortOrder ? String(loop.sortOrder) : '';
     $('planning-review-date').value = loop.reviewDate || '';
-    $('planning-more').open = !!(loop.targetDate || loop.startDate || loop.endDate || loop.reviewDate || loop.timesPerWeek);
+    $('planning-more').open = !!(loop.targetDate || loop.startDate || loop.endDate || loop.reviewDate || loop.timesPerWeek || loop.execTime || loop.sortOrder);
     $('planning-editor').hidden = false;
     planningKindChanged(false);
     planningShowMessage(isIdea ? '已给出可修改的初始建议；保存待确认不会开始执行。' : '修改只作用于待确认版本，点击“就这样开始”后才会锁定。');
@@ -8370,6 +8737,8 @@ function planningReadForm() {
         startDate: $('planning-start-date').value,
         endDate: $('planning-end-date').value,
         timesPerWeek: $('planning-frequency').value ? Number($('planning-frequency').value) : null,
+        execTime: $('planning-exec-time').value || '',
+        sortOrder: $('planning-sort-order').value ? Number($('planning-sort-order').value) : null,
         recordMode: 'free_text',
         reviewDate: $('planning-review-date').value
     };
@@ -8394,7 +8763,7 @@ function closePlanningPanel() {
 }
 function planningOpenDirection(id) {
     const loop = Core.queryLoops().find(item => String(item.id) === String(id));
-    if (!loop || loop.status === 'active') { planningShowMessage('这条想法或规划当前不能修改', true); return; }
+    if (!loop || !['idea', 'draft'].includes(loop.status)) { planningShowMessage(loop && loop.status === 'ended' ? '已结束的规划只能回看复盘' : '进行中的规划请在「回顾 → 复盘」中优化', true); return; }
     planningFillForm(loop);
     const editor = $('planning-editor');
     if (editor) editor.scrollIntoView({ block: 'start' });
@@ -8414,13 +8783,15 @@ function planningLoopHtml(loop) {
     const isIdea = loop.status === 'idea';
     const isDraft = loop.status === 'draft';
     const isActive = loop.status === 'active';
-    const statusText = isIdea ? '想法' : (isDraft ? '待确认' : '进行中');
+    const isEnded = loop.status === 'ended';
+    const statusText = isIdea ? '想法' : (isDraft ? '待确认' : (isEnded ? '已结束' : '进行中'));
     const kindText = isIdea ? '' : (loop.kind === 'goal' ? '结果目标' : '成长方向');
     const version = Number(loop.version) || 1;
+    const round = Number(loop.round) || 1;
     const direction = loop.kind === 'goal' ? loop.outcomeTarget : loop.directionText;
     let html = '<article class="planning-loop" data-planning-id="' + esc(loop.id) + '">';
-    html += '<div class="planning-loop-head"><h3 class="planning-loop-title">' + esc(loop.title) + '</h3><span class="planning-status ' + (isIdea ? 'idea' : (isActive ? 'active' : 'draft')) + '">' + statusText + '</span>';
-    if (kindText) html += '<span class="planning-version">' + kindText + (isActive ? ' · v' + version : '') + '</span>';
+    html += '<div class="planning-loop-head"><h3 class="planning-loop-title">' + esc(loop.title) + '</h3><span class="planning-status ' + (isIdea ? 'idea' : (isActive ? 'active' : (isEnded ? 'ended' : 'draft'))) + '">' + statusText + '</span>';
+    if (kindText) html += '<span class="planning-version">' + kindText + ((isActive || isEnded) ? ' · v' + version + (isActive ? ' · 第 ' + round + ' 次' : '') : '') + '</span>';
     html += '</div>';
     if (!isIdea) html += '<div class="planning-direction"><span>' + (loop.kind === 'goal' ? '长期目标' : '成长方向') + '</span><strong>' + esc(direction || '未记录方向') + '</strong></div>';
     if (loop.stageIntent) html += '<div class="planning-stage"><span class="planning-stage-label">当前阶段</span><div class="planning-stage-value">' + esc(loop.stageIntent) + '</div></div>';
@@ -8433,26 +8804,48 @@ function planningLoopHtml(loop) {
     if (loop.startDate) facts.push(['开始日期', loop.startDate]);
     if (loop.endDate) facts.push(['结束日期', loop.endDate]);
     if (loop.timesPerWeek) facts.push(['启动频率', '每周 ' + loop.timesPerWeek + ' 次']);
-    if (loop.reviewDate) facts.push(['复盘日期', loop.reviewDate]);
+    if (loop.execTime) facts.push(['执行时间', loop.execTime]);
+    if (loop.sortOrder) facts.push(['执行顺序', '第 ' + loop.sortOrder + ' 位']);
+    if (loop.reviewDate && !isEnded) facts.push(['下次复盘', loop.reviewDate]);
     if (facts.length) html += '<dl class="planning-facts">' + facts.map(pair => '<div><dt>' + esc(pair[0]) + '</dt><dd>' + esc(pair[1]) + '</dd></div>').join('') + '</dl>';
     if (isIdea) {
         html += '<div class="planning-loop-actions"><button type="button" class="btn btn-primary btn-sm" data-action="planning-prepare" data-id="' + esc(loop.id) + '">确定方向</button><button type="button" class="btn btn-secondary btn-sm" data-action="planning-edit-idea" data-id="' + esc(loop.id) + '">修改</button><button type="button" class="btn btn-danger btn-sm" data-action="planning-delete" data-id="' + esc(loop.id) + '">删除</button></div>';
     } else if (isDraft) {
         html += '<div class="planning-loop-actions"><button type="button" class="btn btn-secondary btn-sm" data-action="planning-prepare" data-id="' + esc(loop.id) + '">继续确认</button><button type="button" class="btn btn-primary btn-sm" data-action="planning-activate" data-id="' + esc(loop.id) + '">就这样开始</button><button type="button" class="btn btn-danger btn-sm" data-action="planning-delete" data-id="' + esc(loop.id) + '">删除</button></div>';
     } else if (isActive) {
-        html += '<div class="planning-locked">' + (direction ? '方向、启动方式与本次行动已锁定，并同步到今天页。后续调整须经复盘与优化，由你确认形成新版本。' : '这条旧规划未记录方向，系统没有自动补写；后续调整须经复盘与优化。') + '</div>';
+        const history = Core.queryLoopHistory(loop.id);
+        const lastCompleted = history.find(record => record.actionStatus === 'completed');
+        const logs = Array.isArray(loop.reviewLogs) ? loop.reviewLogs : [];
+        const lastReview = logs.length ? logs[logs.length - 1] : null;
+        const reviewText = lastReview ? ' · 上次复盘 ' + esc(lastReview.date) + '（' + (lastReview.action === 'adjusted' ? '形成 v' + lastReview.toVersion : '保持 v' + lastReview.fromVersion) + '）' : '';
+        html += '<div class="planning-locked">' + (direction ? '方向已锁定。' : '这条旧规划未记录方向，系统没有自动补写。') + '当前是第 ' + round + ' 次执行卡' + (loop.execTime ? ' · 每天 ' + esc(loop.execTime) : '') + (lastCompleted ? ' · 上次完成 ' + esc(lastCompleted.date) + (lastCompleted.resultText ? '（' + esc(lastCompleted.resultText) + '）' : '') : ' · 尚未完成') + reviewText + '。完成一次后自动进入下一次；行动或方向变化需经「回顾 → 复盘 → 优化」并确认后记为 v' + (version + 1) + '，旧版本保留。</div>';
+        html += '<div class="planning-loop-actions"><button type="button" class="btn btn-secondary btn-sm" data-action="loop-card-edit" data-id="' + esc(loop.id) + '">调整执行卡</button><button type="button" class="btn btn-secondary btn-sm" data-action="loop-review-open" data-id="' + esc(loop.id) + '">复盘</button></div>';
+    } else if (isEnded) {
+        const endedDay = loop.endedAt ? fmtDay(new Date(Number(loop.endedAt))) : '';
+        const logs = Array.isArray(loop.reviewLogs) ? loop.reviewLogs : [];
+        const lastReview = logs.length ? logs[logs.length - 1] : null;
+        html += '<div class="planning-locked">已结束' + (endedDay ? '于 ' + esc(endedDay) : '') + '，不再生成执行卡。v' + version + ' 的方向、行动与全部执行历史都保留，可在下方复盘记录或「回顾」里回看' + (lastReview && lastReview.note ? '。结束说明：' + esc(lastReview.note) : '') + '。</div>';
+        html += '<div class="planning-loop-actions"><button type="button" class="btn btn-secondary btn-sm" data-action="loop-review-open" data-id="' + esc(loop.id) + '">查看复盘</button></div>';
     }
     return html + '</article>';
 }
 function renderPlanning() {
-    const loops = Core.queryLoops().slice().sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
-    const groups = { idea: loops.filter(loop => loop.status === 'idea'), draft: loops.filter(loop => loop.status === 'draft'), active: loops.filter(loop => loop.status === 'active') };
-    const summaryText = loops.length ? '想法 ' + groups.idea.length + ' 个 · 待确认 ' + groups.draft.length + ' 份 · 进行中 ' + groups.active.length + ' 个' : '先记下想法，再决定是否值得开始';
+    const byUpdated = (a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0);
+    const byActiveOrder = (a, b) => (a.execTime || '99:99').localeCompare(b.execTime || '99:99') || ((Number(a.sortOrder) || 999) - (Number(b.sortOrder) || 999)) || byUpdated(a, b);
+    const byEndedAt = (a, b) => (Number(b.endedAt) || 0) - (Number(a.endedAt) || 0);
+    const loops = Core.queryLoops().slice().sort(byUpdated);
+    const groups = {
+        idea: loops.filter(loop => loop.status === 'idea'),
+        draft: loops.filter(loop => loop.status === 'draft'),
+        active: loops.filter(loop => loop.status === 'active').sort(byActiveOrder),
+        ended: loops.filter(loop => loop.status === 'ended').sort(byEndedAt)
+    };
+    const summaryText = loops.length ? '想法 ' + groups.idea.length + ' 个 · 待确认 ' + groups.draft.length + ' 份 · 进行中 ' + groups.active.length + ' 个' + (groups.ended.length ? ' · 已结束 ' + groups.ended.length + ' 个' : '') : '先记下想法，再决定是否值得开始';
     const summary = $('td-planning-summary');
     if (summary) summary.textContent = summaryText;
     $('planning-list-count').textContent = loops.length ? summaryText : '';
     $('planning-list-empty').hidden = loops.length > 0;
-    [['idea', 'ideas'], ['draft', 'drafts'], ['active', 'active']].forEach(([key, id]) => {
+    [['idea', 'ideas'], ['draft', 'drafts'], ['active', 'active'], ['ended', 'ended']].forEach(([key, id]) => {
         $('planning-' + id + '-section').hidden = !groups[key].length;
         $('planning-' + id + '-count').textContent = groups[key].length ? groups[key].length + ' 项' : '';
         $('planning-' + id + '-list').innerHTML = groups[key].map(planningLoopHtml).join('');
@@ -8502,7 +8895,7 @@ async function activatePlanningLoop(id, button, fields) {
 }
 async function deletePlanningLoop(id, button) {
     const loop = Core.queryLoops().find(item => String(item.id) === String(id));
-    if (!loop || loop.status === 'active') { planningShowMessage('进行中的规划不能删除', true); return; }
+    if (!loop || !['idea', 'draft'].includes(loop.status)) { planningShowMessage(loop && loop.status === 'ended' ? '已结束的规划不会删除，历史记录与版本保留在规划页和回顾页' : '进行中的规划不能删除，可在「回顾 → 复盘」中结束规划', true); return; }
     const label = loop.status === 'idea' ? '想法' : '待确认规划';
     if (!confirm('删除这条' + label + '「' + loop.title + '」？此操作不会影响其他内容。')) return;
     button.disabled = true;
@@ -8511,6 +8904,53 @@ async function deletePlanningLoop(id, button) {
         if (!r.ok) { planningShowMessage(r.error || '删除失败', true); return; }
         if ($('planning-edit-id').value === String(id) || $('planning-editor-id').value === String(id)) planningResetForm();
         planningShowMessage(label + '已删除。');
+    } finally { button.disabled = false; }
+}
+
+function loopCardMessage(text, isError) {
+    const el = $('loop-card-message');
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.toggle('error', !!isError);
+}
+function loopCardOpen(id) {
+    const loop = Core.queryLoops().find(item => String(item.id) === String(id));
+    if (!loop || loop.status !== 'active') { planningShowMessage('只有进行中的规划可以调整执行卡', true); return; }
+    $('loop-card-id').value = loop.id;
+    $('loop-card-context').textContent = ['规划：' + loop.title, loop.kind === 'goal' ? '长期目标：' + (loop.outcomeTarget || '未填写') : '成长方向：' + (loop.directionText || '未填写'), '当前：第 ' + (Number(loop.round) || 1) + ' 次执行卡 · v' + (Number(loop.version) || 1)].join('\n');
+    $('loop-card-start-item').value = loop.startItem || '';
+    $('loop-card-action-content').value = loop.actionContent || '';
+    $('loop-card-done-when').value = loop.doneWhen || '';
+    $('loop-card-result-watch').value = loop.resultWatch || '';
+    $('loop-card-exec-time').value = loop.execTime || '';
+    $('loop-card-sort-order').value = loop.sortOrder ? String(loop.sortOrder) : '';
+    loopCardMessage('');
+    $('loop-card-save').disabled = false;
+    $('loop-card-modal').classList.add('active');
+    setTimeout(() => { const target = $('loop-card-action-content'); if (target) target.focus(); }, 0);
+}
+function loopCardClose() { $('loop-card-modal').classList.remove('active'); }
+async function loopCardSave() {
+    const id = $('loop-card-id').value;
+    if (!id) return;
+    const button = $('loop-card-save');
+    if (button.disabled) return;
+    button.disabled = true;
+    loopCardMessage('正在保存…');
+    try {
+        const r = await Core.updateLoopCard(id, {
+            startItem: $('loop-card-start-item').value,
+            actionContent: $('loop-card-action-content').value,
+            doneWhen: $('loop-card-done-when').value,
+            resultWatch: $('loop-card-result-watch').value,
+            execTime: $('loop-card-exec-time').value,
+            sortOrder: $('loop-card-sort-order').value
+        });
+        if (!r || !r.ok) { loopCardMessage((r && r.error) || '保存失败', true); return; }
+        loopCardClose();
+        renderToday();
+        planningShowMessage(r.versionBumped ? '执行卡已更新为 v' + r.version + '，下一次执行按新内容开始；过往记录全部保留。' : '执行时间／顺序已更新，今天页会按新安排排序。');
+        renderPlanning();
     } finally { button.disabled = false; }
 }
 
@@ -8535,32 +8975,184 @@ function rvMetricRows(id, d) {
     if (id === 'news') return row('收录条数', d.items) + row('摘要次数', d.summaries) + row('简报次数', d.briefings);
     return '';
 }
+let loopReviewCurrent = null;
+const LOOP_REVIEW_LABEL = { completed: '完成', partial: '部分', not_done: '未达成', unknown: '不记得', progress: '过程', pending: '未记录' };
+function loopReviewLogText(log) {
+    if (!log) return '尚未复盘';
+    if (log.action === 'adjusted') return '形成 v' + log.toVersion + (log.versionBumped === false ? '（仅调整安排）' : '');
+    if (log.action === 'ended') return '结束规划';
+    return '保持 v' + log.fromVersion;
+}
 function renderLoopReview() {
     const el = $('loop-review-list');
     if (!el) return;
-    const loops = Core.queryLoops().filter(loop => loop.status === 'active');
-    if (!loops.length) { el.innerHTML = '<div class="empty-hint">没有进行中的规划。先记录想法并确认开始，复盘才有数据。</div>'; return; }
-    el.innerHTML = loops.map(loop => {
+    const all = Core.queryLoops();
+    const active = all.filter(loop => loop.status === 'active');
+    const ended = all.filter(loop => loop.status === 'ended').sort((a, b) => (Number(b.endedAt) || 0) - (Number(a.endedAt) || 0));
+    if (!active.length && !ended.length) { el.innerHTML = '<div class="empty-hint">没有可复盘的规划。先记录想法并确认开始，复盘才有数据。</div>'; return; }
+    const rowHtml = (loop, isEnded) => {
         const r = Core.queryLoopReview(loop.id, 7);
         const s = r.stats;
-        return '<div class="today-item-row"><div class="today-item-main"><span class="today-item-title">' + esc(loop.title) + '</span><span class="today-item-meta">启动 ' + s.started + '/' + s.activeDays + ' · 完成 ' + s.completed + ' · 部分 ' + s.partial + ' · 未达成 ' + s.not_done + ' · 记录 ' + s.records + '</span></div><div><button type="button" class="btn btn-secondary btn-sm today-item-action" data-action="loop-review-open" data-id="' + esc(loop.id) + '">查看复盘</button></div></div>';
-    }).join('');
+        const last = r.lastReview;
+        const meta = '启动 ' + s.started + '/' + s.activeDays + ' · 完成 ' + s.completed + ' · 部分 ' + s.partial + ' · 未达成 ' + s.not_done + ' · 记录 ' + s.records;
+        const reviewMeta = isEnded ? ('已结束' + (r.endedDate ? '于 ' + r.endedDate : '')) : ('上次复盘：' + (last ? last.date + ' · ' + loopReviewLogText(last) : '尚未复盘') + (r.reviewDue ? ' · 到复盘日' : ''));
+        return '<div class="today-item-row"><div class="today-item-main"><span class="today-item-title">' + esc(loop.title) + (isEnded ? ' <span class="planning-status ended">已结束</span>' : '') + '</span><span class="today-item-meta">' + meta + '</span><span class="today-item-meta">' + esc(reviewMeta) + '</span></div><div><button type="button" class="btn btn-secondary btn-sm today-item-action" data-action="loop-review-open" data-id="' + esc(loop.id) + '">查看复盘</button></div></div>';
+    };
+    let html = active.map(loop => rowHtml(loop, false)).join('');
+    if (ended.length) html += '<div class="planning-group-title" style="margin-top:12px;">已结束 <span>' + ended.length + ' 项</span></div>' + ended.map(loop => rowHtml(loop, true)).join('');
+    el.innerHTML = html;
 }
 function loopReviewOpen(id) {
     const loop = Core.queryLoops().find(item => String(item.id) === String(id));
     if (!loop) return;
+    loopReviewCurrent = { loopId: loop.id };
     const r = Core.queryLoopReview(id, 7);
     const s = r.stats;
     $('loop-review-title').textContent = loop.title + ' · 复盘';
-    const rows = [['周期', s.range.start + ' ~ ' + s.range.end], ['应执行', s.activeDays + ' 天'], ['启动', s.started + ' 次'], ['完成', s.completed + ' 天'], ['部分完成', s.partial + ' 天'], ['未达成', s.not_done + ' 天'], ['不记得', s.unknown + ' 天'], ['实际记录', s.records + ' 条']];
+    const rows = [
+        ['周期', s.range.start + ' ~ ' + s.range.end], ['应执行', s.activeDays + ' 天'], ['启动', s.started + ' 次'], ['完成', s.completed + ' 天'],
+        ['部分完成', s.partial + ' 天'], ['未达成', s.not_done + ' 天'], ['过程记录', s.progress + ' 次'], ['不记得', s.unknown + ' 天'], ['实际记录', s.records + ' 条'],
+        ['当前版本', 'v' + (Number(loop.version) || 1) + (loop.status === 'ended' ? '（已结束）' : ' · 第 ' + (Number(loop.round) || 1) + ' 次执行卡')]
+    ];
     const statsHtml = rows.map(pair => '<div class="rv-metric-row"><span class="k">' + esc(pair[0]) + '</span><span class="v">' + esc(pair[1]) + '</span></div>').join('');
-    const labelMap = { completed: '完成', partial: '部分', not_done: '未达成', unknown: '不记得', progress: '过程', pending: '未记录' };
-    const dailyHtml = r.daily.map(d => '<div class="rv-metric-row"><span class="k">' + esc(d.date) + '</span><span class="v">' + esc(labelMap[d.status] || d.status) + (d.text ? ' · ' + esc(d.text) : '') + '</span></div>').join('');
+    const obsHtml = (r.obstacles || []).length ? r.obstacles.map(x => '<div class="td-anomaly">' + esc(x.text) + (x.count > 1 ? '（' + x.count + ' 次）' : '') + '</div>').join('') : '<div class="empty-hint">这段时间没有记录到障碍</div>';
+    const resHtml = (r.results || []).length ? r.results.map(x => '<div class="td-anomaly good">' + esc(x) + '</div>').join('') : '<div class="empty-hint">这段时间没有记录到结果观察</div>';
+    const dailyHtml = r.daily.length ? r.daily.map(d => '<div class="rv-metric-row"><span class="k">' + esc(d.date) + '</span><span class="v">' + esc(LOOP_REVIEW_LABEL[d.status] || d.status) + (d.text ? ' · ' + esc(d.text) : '') + '</span></div>').join('') : '<div class="empty-hint">近 7 天不在规划有效期内</div>';
     const sugHtml = r.suggestions.length ? r.suggestions.map(x => '<div class="td-anomaly">' + esc(x) + '</div>').join('') : '<div class="empty-hint">暂无建议，继续积累实际记录</div>';
-    $('loop-review-body').innerHTML = '<div class="td-brief-section"><div class="td-brief-title">周期统计</div>' + statsHtml + '</div><div class="td-brief-section"><div class="td-brief-title">每日一览</div>' + dailyHtml + '</div><div class="td-brief-section"><div class="td-brief-title">观察建议</div>' + sugHtml + '</div>';
+    const logs = Array.isArray(loop.reviewLogs) ? loop.reviewLogs.slice(-5).reverse() : [];
+    const logHtml = logs.length ? logs.map(log => '<div class="rv-metric-row"><span class="k">' + esc(log.date) + ' · ' + esc(loopReviewLogText(log)) + '</span><span class="v">' + esc(log.note || '—') + '</span></div>').join('') : '<div class="empty-hint">还没有复盘记录</div>';
+    $('loop-review-body').innerHTML =
+        '<div class="td-brief-section"><div class="td-brief-title">周期统计（近 7 天）</div>' + statsHtml + '</div>' +
+        '<div class="td-brief-section"><div class="td-brief-title">障碍与结果</div>' + obsHtml + resHtml + '</div>' +
+        '<div class="td-brief-section"><div class="td-brief-title">每日一览</div>' + dailyHtml + '</div>' +
+        '<div class="td-brief-section"><div class="td-brief-title">观察建议（仅作依据）</div>' + sugHtml + '</div>' +
+        '<div class="td-brief-section"><div class="td-brief-title">复盘记录</div>' + logHtml + '</div>';
+    const isActive = loop.status === 'active';
+    ['loop-review-end', 'loop-review-keep', 'loop-review-optimize'].forEach(bid => { const b = $(bid); if (b) b.style.display = isActive ? '' : 'none'; });
+    if (!isActive) $('loop-review-actions').style.display = 'flex';
+    loopReviewMsg(isActive ? '观察与建议只是依据；只有你确认后才会保持当前版本、形成新版本或结束规划。' : '这条规划已结束，历史记录与版本快照保留，仅供回看。');
     $('loop-review-modal').classList.add('active');
 }
-function loopReviewClose() { $('loop-review-modal').classList.remove('active'); }
+function loopReviewClose() { loopReviewCurrent = null; $('loop-review-modal').classList.remove('active'); }
+function loopReviewMsg(text, isError) {
+    const el = $('loop-review-note');
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.toggle('error', !!isError);
+}
+async function loopReviewKeep(button) {
+    if (!loopReviewCurrent || !button || button.disabled) return;
+    button.disabled = true;
+    loopReviewMsg('正在记录本次复盘…');
+    try {
+        const id = loopReviewCurrent.loopId;
+        const r = await Core.confirmLoopReview(id, { action: 'keep' });
+        if (!r || !r.ok) { loopReviewMsg((r && r.error) || '记录失败', true); return; }
+        loopReviewOpen(id);
+        loopReviewMsg('已记录本次复盘：保持 v' + r.version + ' 不变，继续按当前执行卡执行。');
+        renderPlanning(); renderReview();
+    } finally { button.disabled = false; }
+}
+async function loopReviewEnd(button) {
+    if (!loopReviewCurrent || !button || button.disabled) return;
+    const loop = Core.queryLoops().find(item => String(item.id) === String(loopReviewCurrent.loopId));
+    if (!loop || loop.status !== 'active') return;
+    if (!confirm('结束「' + loop.title + '」？\n结束后不再生成执行卡；v' + (Number(loop.version) || 1) + ' 的方向与行动、全部执行记录和版本快照都会保留，可在规划页“已结束”和回顾页回看。')) return;
+    button.disabled = true;
+    loopReviewMsg('正在结束规划…');
+    try {
+        const r = await Core.confirmLoopReview(loop.id, { action: 'end', confirmed: true });
+        if (!r || !r.ok) { loopReviewMsg((r && r.error) || '结束失败', true); return; }
+        loopReviewClose();
+        planningShowMessage('已结束「' + loop.title + '」。历史记录和版本保留，可在规划页“已结束”与回顾页回看。');
+        renderPlanning(); renderReview(); renderToday();
+    } finally { button.disabled = false; }
+}
+function loopReviewOptimize() {
+    if (!loopReviewCurrent) return;
+    const id = loopReviewCurrent.loopId;
+    loopReviewClose();
+    loopOptOpen(id);
+}
+function loopOptMsg(text, isError) {
+    const el = $('loop-opt-message');
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.toggle('error', !!isError);
+}
+function loopOptSyncKind() {
+    const checked = qs('input[name="loop-opt-kind"]:checked');
+    const kind = checked && checked.value === 'goal' ? 'goal' : 'explore';
+    $$('[data-loop-opt-kind]').forEach(el => { el.hidden = el.dataset.loopOptKind !== kind; });
+    $$('input[name="loop-opt-kind"]').forEach(input => { const label = input.closest('label'); if (label) label.classList.toggle('selected', input.checked); });
+}
+function loopOptOpen(id) {
+    const loop = Core.queryLoops().find(item => String(item.id) === String(id));
+    if (!loop || loop.status !== 'active') { planningShowMessage('只有进行中的规划可以优化', true); return; }
+    const version = Number(loop.version) || 1;
+    $('loop-opt-id').value = loop.id;
+    $('loop-opt-context').textContent = '规划：' + loop.title + ' · 当前 v' + version + ' · 第 ' + (Number(loop.round) || 1) + ' 次执行卡 · ' + (loop.lastReviewedAt ? '上次复盘 ' + fmtDay(new Date(Number(loop.lastReviewedAt))) : '尚未复盘');
+    qs('input[name="loop-opt-kind"][value="' + (loop.kind === 'goal' ? 'goal' : 'explore') + '"]').checked = true;
+    $('loop-opt-direction-text').value = loop.directionText || '';
+    $('loop-opt-outcome-target').value = loop.outcomeTarget || '';
+    $('loop-opt-stage-intent').value = loop.stageIntent || '';
+    $('loop-opt-start-item').value = loop.startItem || '';
+    $('loop-opt-action-content').value = loop.actionContent || '';
+    $('loop-opt-done-when').value = loop.doneWhen || '';
+    $('loop-opt-result-watch').value = loop.resultWatch || '';
+    $('loop-opt-note').value = '';
+    $('loop-opt-exec-time').value = loop.execTime || '';
+    $('loop-opt-sort-order').value = loop.sortOrder ? String(loop.sortOrder) : '';
+    $('loop-opt-frequency').value = loop.timesPerWeek ? String(loop.timesPerWeek) : '';
+    $('loop-opt-target-date').value = loop.targetDate || '';
+    $('loop-opt-start-date').value = loop.startDate || '';
+    $('loop-opt-end-date').value = loop.endDate || '';
+    $('loop-opt-review-date').value = loop.reviewDate || '';
+    $('loop-opt-more').open = !!(loop.execTime || loop.sortOrder || loop.timesPerWeek || loop.targetDate || loop.endDate || loop.reviewDate);
+    const changedHint = '方向或行动变化：确认后由 v' + version + ' 形成 v' + (version + 1) + '，下一次执行按新内容开始；旧版本快照、旧执行卡与全部历史记录保留。只改执行时间／顺序不升版本。';
+    $('loop-opt-hint').textContent = changedHint;
+    $('loop-opt-save').textContent = '确认形成 v' + (version + 1);
+    loopOptSyncKind();
+    loopOptMsg('');
+    $('loop-opt-save').disabled = false;
+    $('loop-opt-modal').classList.add('active');
+    setTimeout(() => { const target = $('loop-opt-action-content'); if (target) target.focus(); }, 0);
+}
+function loopOptClose() { $('loop-opt-modal').classList.remove('active'); }
+async function loopOptSave() {
+    const id = $('loop-opt-id').value;
+    if (!id) return;
+    const button = $('loop-opt-save');
+    if (button.disabled) return;
+    const kindInput = qs('input[name="loop-opt-kind"]:checked');
+    const fields = {
+        kind: kindInput && kindInput.value === 'goal' ? 'goal' : 'explore',
+        directionText: $('loop-opt-direction-text').value,
+        outcomeTarget: $('loop-opt-outcome-target').value,
+        stageIntent: $('loop-opt-stage-intent').value,
+        startItem: $('loop-opt-start-item').value,
+        actionContent: $('loop-opt-action-content').value,
+        doneWhen: $('loop-opt-done-when').value,
+        resultWatch: $('loop-opt-result-watch').value,
+        targetDate: $('loop-opt-target-date').value,
+        startDate: $('loop-opt-start-date').value,
+        endDate: $('loop-opt-end-date').value,
+        timesPerWeek: $('loop-opt-frequency').value,
+        execTime: $('loop-opt-exec-time').value,
+        sortOrder: $('loop-opt-sort-order').value,
+        reviewDate: $('loop-opt-review-date').value,
+        recordMode: 'free_text'
+    };
+    button.disabled = true;
+    loopOptMsg('正在保存并形成新版本…');
+    try {
+        const r = await Core.confirmLoopReview(id, { action: 'adjust', confirmed: true, note: $('loop-opt-note').value, fields });
+        if (!r || !r.ok) { loopOptMsg((r && r.error) || '保存失败', true); return; }
+        loopOptClose();
+        planningShowMessage(r.versionBumped ? '已通过复盘优化形成 v' + r.version + '，下一次执行按新内容开始；旧版本与历史记录全部保留。' : '执行安排已更新（仅时间／顺序），版本保持 v' + r.version + '；历史记录全部保留。');
+        renderPlanning(); renderReview(); renderToday();
+    } finally { button.disabled = false; }
+}
 function renderReview() {
     renderLoopReview();
     const q = Core.queryReview(rvPeriod);
@@ -8875,6 +9467,11 @@ bindEvent('[data-action="planning-prepare"]', 'click', (e, el) => planningOpenDi
 bindEvent('[data-action="planning-edit-idea"]', 'click', (e, el) => planningEditIdea(el.dataset.id));
 bindEvent('[data-action="planning-activate"]', 'click', (e, el) => activatePlanningLoop(el.dataset.id, el));
 bindEvent('[data-action="planning-delete"]', 'click', (e, el) => deletePlanningLoop(el.dataset.id, el));
+bindEvent('[data-action="loop-card-edit"]', 'click', (e, el) => loopCardOpen(el.dataset.id));
+bindEvent('#loop-card-cancel', 'click', loopCardClose);
+bindEvent('#loop-card-save', 'click', loopCardSave);
+bindEvent('#loop-card-modal', 'click', (e, el) => { if (e.target === el) loopCardClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('loop-card-modal') && $('loop-card-modal').classList.contains('active')) loopCardClose(); });
 bindEvent('input[name="planning-kind"]', 'change', () => planningKindChanged(true));
 bindEvent('#planning-modal', 'click', (e, el) => { if (e.target === el) closePlanningPanel(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('planning-modal') && $('planning-modal').classList.contains('active')) closePlanningPanel(); });
@@ -9110,6 +9707,7 @@ bindEvent('[data-action="td-loop-record-details"]', 'click', (e, el) => { tdExec
 bindEvent('[data-action="td-loop-skip"]', 'click', (e, el) => tdExecOpen(el.dataset.loopId, el.dataset.date, 'skip'));
 bindEvent('[data-action="td-loop-quick"]', 'click', (e, el) => tdQuickComplete(el.dataset.loopId, el.dataset.date, el));
 bindEvent('[data-action="td-loop-details"]', 'click', (e, el) => tdLoopDetails(el.dataset.loopId, el.dataset.date));
+bindEvent('[data-action="td-loop-card-edit"]', 'click', (e, el) => { tdExecClose(); loopCardOpen(el.dataset.loopId); });
 bindEvent('[data-action="td-item-details"]', 'click', (e, el) => tdItemDetails(el.dataset.source, el.dataset.id, el.dataset.loopId, el.dataset.date));
 bindEvent('[data-action="td-source-filter"]', 'click', (e, el) => { todaySourceFilter = el.dataset.source; renderToday(); });
 bindEvent('[data-action="td-schedule-toggle"]', 'click', (e, el) => schToggleDone(el.dataset.id));
@@ -9141,6 +9739,19 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('td-exec
 bindEvent('[data-action="loop-review-open"]', 'click', (e, el) => loopReviewOpen(el.dataset.id));
 bindEvent('#loop-review-close', 'click', loopReviewClose);
 bindEvent('#loop-review-modal', 'click', (e, el) => { if (e.target === el) loopReviewClose(); });
+bindEvent('#loop-review-keep', 'click', (e, el) => loopReviewKeep(el));
+bindEvent('#loop-review-end', 'click', (e, el) => loopReviewEnd(el));
+bindEvent('#loop-review-optimize', 'click', loopReviewOptimize);
+bindEvent('#loop-opt-close', 'click', loopOptClose);
+bindEvent('#loop-opt-cancel', 'click', loopOptClose);
+bindEvent('#loop-opt-save', 'click', loopOptSave);
+bindEvent('input[name="loop-opt-kind"]', 'change', loopOptSyncKind);
+bindEvent('#loop-opt-modal', 'click', (e, el) => { if (e.target === el) loopOptClose(); });
+document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if ($('loop-opt-modal') && $('loop-opt-modal').classList.contains('active')) { loopOptClose(); return; }
+    if ($('loop-review-modal') && $('loop-review-modal').classList.contains('active')) loopReviewClose();
+});
 bindEvent('[data-action="rv-period"]', 'click', (e, el) => { rvPeriod = ['day', 'week', 'month'].includes(el.dataset.period) ? el.dataset.period : 'week'; reviewCloseDetail(); renderReview(); });
 bindEvent('[data-action="rv-toggle"]', 'click', (e, el) => reviewToggleDetail(el.dataset.module));
 bindEvent('#rv-detail-close', 'click', () => { reviewCloseDetail(); renderReview(); });
