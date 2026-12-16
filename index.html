@@ -628,6 +628,9 @@ tr{scroll-margin-top:20px}
 .dlv-item-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:0 0 auto}
 .dlv-item-status{font-size:12px;color:var(--text2);white-space:nowrap}
 .dlv-item-status.warn{color:#b87000;font-weight:600}
+.dlv-item-status.ok{color:var(--accent);font-weight:600}
+.dlv-icon-btn{border:none;background:transparent;color:var(--text3);font-size:16px;line-height:1;padding:4px 6px;cursor:pointer;font-family:inherit}
+.dlv-icon-btn:hover{color:var(--accent)}
 .dlv-config{margin-top:6px}
 .dlv-config>summary{cursor:pointer;font-size:12px;color:var(--text3);list-style:none;display:inline-block}
 .dlv-config>summary::-webkit-details-marker{display:none}
@@ -900,6 +903,30 @@ body.full-mode .legacy-form.chip-row{display:flex !important}
                     <button type="button" class="btn btn-secondary" id="loop-opt-cancel">取消</button>
                     <button type="button" class="btn btn-primary" id="loop-opt-save">确认并生成下一轮</button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="dlv-config-modal" role="dialog" aria-modal="true" aria-labelledby="dlv-cfg-title">
+        <div class="modal-box td-exec-box">
+            <div class="modal-title" id="dlv-cfg-title">投递安排</div>
+            <div class="td-exec-context" id="dlv-cfg-context"></div>
+            <div class="grid-2">
+                <div class="field"><label for="dlv-cfg-tier">档位</label><select id="dlv-cfg-tier"><option value="focus">主攻</option><option value="steady">推进</option><option value="paused">暂停</option></select></div>
+                <div class="field"><label for="dlv-cfg-pace">节奏</label><select id="dlv-cfg-pace"><option value="daily">每天</option><option value="everyOther">隔天</option><option value="weekly:1">每周 1 次</option><option value="weekly:2">每周 2 次</option><option value="weekly:3">每周 3 次</option><option value="weekly:4">每周 4 次</option><option value="weekly:5">每周 5 次</option><option value="weekly:6">每周 6 次</option><option value="weekly:7">每周 7 次</option></select></div>
+            </div>
+            <div class="grid-2">
+                <div class="field"><label for="dlv-cfg-priority">优先级</label><select id="dlv-cfg-priority"><option value="high">高</option><option value="mid">中</option><option value="low">低</option></select></div>
+                <div class="field"><label for="dlv-cfg-time">时间</label><input type="time" id="dlv-cfg-time"></div>
+            </div>
+            <div class="grid-2">
+                <div class="field"><label for="dlv-cfg-order">顺序</label><input type="number" id="dlv-cfg-order" min="1" max="99" step="1" placeholder="—"></div>
+                <div class="field"><label for="dlv-cfg-date">指定投递日</label><input type="date" id="dlv-cfg-date"></div>
+            </div>
+            <div class="planning-message" id="dlv-cfg-msg" role="status" aria-live="polite"></div>
+            <div class="td-exec-modal-actions">
+                <button type="button" class="btn btn-secondary" id="dlv-cfg-cancel">取消</button>
+                <button type="button" class="btn btn-primary" id="dlv-cfg-save">保存</button>
             </div>
         </div>
     </div>
@@ -9684,44 +9711,84 @@ function rvMetricRows(id, d) {
     return '';
 }
 /* ================= 投递台：管理并行大 loop 的投入与执行卡投递 ================= */
+let dlvConfigLoopId = '';
+function dlvConfigOpen(loopId) {
+    const d = Core.queryDeliveryOverview();
+    const q = (d.queue || []).find(x => String(x.loopId) === String(loopId));
+    if (!q) return;
+    dlvConfigLoopId = String(loopId);
+    const awaiting = q.status === 'awaiting_review';
+    $('dlv-cfg-title').textContent = q.loopTitle + ' · 投递安排';
+    $('dlv-cfg-context').textContent = '小loop #' + q.seq + (awaiting ? ' · 待复盘' : '');
+    $('dlv-cfg-tier').value = q.tier;
+    $('dlv-cfg-pace').value = q.pace.type === 'weekly' ? 'weekly:' + q.pace.times : q.pace.type;
+    $('dlv-cfg-priority').value = q.priority;
+    $('dlv-cfg-time').value = q.execTime || '';
+    $('dlv-cfg-order').value = q.sortOrder === null || q.sortOrder === undefined ? '' : q.sortOrder;
+    $('dlv-cfg-date').value = q.deliverOn || '';
+    const cardActive = q.status === 'active';
+    ['dlv-cfg-priority', 'dlv-cfg-time', 'dlv-cfg-order', 'dlv-cfg-date'].forEach(id => { const el = $(id); if (el) el.disabled = !cardActive; });
+    const msg = $('dlv-cfg-msg');
+    msg.textContent = cardActive ? '' : '本轮已收尾，只能调整档位和节奏。';
+    msg.classList.remove('error');
+    $('dlv-cfg-save').disabled = false;
+    $('dlv-config-modal').classList.add('active');
+}
+function dlvConfigClose() { const el = $('dlv-config-modal'); if (el) el.classList.remove('active'); }
+async function dlvConfigSave() {
+    const id = dlvConfigLoopId;
+    if (!id) return;
+    const button = $('dlv-cfg-save');
+    if (button.disabled) return;
+    button.disabled = true;
+    const msg = $('dlv-cfg-msg');
+    msg.textContent = '正在保存…';
+    msg.classList.remove('error');
+    try {
+        const paceVal = String($('dlv-cfg-pace').value || 'weekly:3').split(':');
+        let r = await Core.updateLoopDelivery(id, { tier: $('dlv-cfg-tier').value, paceType: paceVal[0], paceTimes: paceVal[0] === 'weekly' ? (Number(paceVal[1]) || 3) : 3 });
+        if (!r || !r.ok) { msg.textContent = (r && r.error) || '保存失败'; msg.classList.add('error'); return; }
+        const q = (Core.queryDeliveryOverview().queue || []).find(x => String(x.loopId) === String(id));
+        if (q && q.status === 'active') {
+            r = await Core.updateCardDelivery(id, { priority: $('dlv-cfg-priority').value, execTime: $('dlv-cfg-time').value, sortOrder: $('dlv-cfg-order').value, deliverOn: $('dlv-cfg-date').value });
+            if (!r || !r.ok) { msg.textContent = (r && r.error) || '保存失败'; msg.classList.add('error'); return; }
+        }
+        dlvConfigClose();
+        renderDelivery(); renderToday();
+    } finally { button.disabled = false; }
+}
 function renderDelivery() {
     const rootEl = $('dlv-root');
     if (!rootEl) return;
     const d = Core.queryDeliveryOverview();
     const quota = d.settings.dailyQuota;
-    const prioLabel = { high: '高', mid: '中', low: '低' };
     const tierLabel = { focus: '主攻', steady: '推进', paused: '暂停' };
-    const dayLabel = (date) => { if (!date) return ''; if (date === todayStr()) return '今天'; if (date === addDays(todayStr(), 1)) return '明天'; return date.slice(5); };
+    const prioRank = { high: 0, mid: 1, low: 2 };
+    const today = todayStr();
+    const dayLabel = (date) => { if (!date) return ''; if (date === today) return '今天'; if (date === addDays(today, 1)) return '明天'; return date.slice(5); };
+    const orderOf = (q) => { if (q.inToday && q.status === 'active') return 0; if (q.status === 'awaiting_review') return 1; if (q.tier === 'paused') return 3; return 2; };
+    const items = (d.queue || []).slice().sort((a, b) => orderOf(a) - orderOf(b) || (prioRank[b.priority] || 1) - (prioRank[a.priority] || 1) || String(a.nextDate || '9999').localeCompare(String(b.nextDate || '9999')));
 
     let html = '<div class="card dlv-toolbar"><span>今日投递 <b>' + d.quotaUsed + '</b>/' + quota + '</span>' +
-        '<label>每日额度<select id="dlv-quota">' + [1, 2, 3, 4, 5, 6, 7].map(n => '<option value="' + n + '"' + (n === quota ? ' selected' : '') + '>' + n + ' 张</option>').join('') + '</select></label>' +
-        '<label>主攻上限<select id="dlv-maxfocus">' + [1, 2, 3, 4].map(n => '<option value="' + n + '"' + (n === d.settings.maxFocus ? ' selected' : '') + '>' + n + ' 个</option>').join('') + '</select></label></div>';
+        '<label>额度<select id="dlv-quota">' + [1, 2, 3, 4, 5, 6, 7].map(n => '<option value="' + n + '"' + (n === quota ? ' selected' : '') + '>' + n + ' 张</option>').join('') + '</select></label>' +
+        '<label>主攻<select id="dlv-maxfocus">' + [1, 2, 3, 4].map(n => '<option value="' + n + '"' + (n === d.settings.maxFocus ? ' selected' : '') + '>' + n + ' 个</option>').join('') + '</select></label></div>';
 
-    html += '<div class="card"><div class="dlv-section-title">今日投递</div>';
-    if (!d.todayItems.length) html += '<div class="dlv-empty">今天还没有投递执行卡</div>';
-    else html += d.todayItems.map(it => '<div class="dlv-row"><div class="dlv-time">' + esc(it.execTime || '—') + '</div><div class="dlv-main"><div class="dlv-name"><span class="dlv-tag ' + esc(it.priority) + '">' + (prioLabel[it.priority] || '中') + '</span>' + esc(it.loopTitle) + ' · 小loop #' + it.seq + (it.status === 'completed' ? ' <span class="dlv-tag focus">已完成</span>' : '') + '</div><div class="dlv-subline">' + esc(it.actionContent || '') + '</div></div><div class="dlv-actions">' + (it.status === 'pending' ? '<button type="button" class="btn btn-secondary btn-sm" data-action="dlv-skip" data-id="' + esc(it.loopId) + '">今天不执行</button>' : '') + '<button type="button" class="btn btn-secondary btn-sm" data-action="dlv-go-today">去今天</button></div></div>').join('');
-    html += '</div>';
-
-    html += '<div class="card"><div class="dlv-section-title">大 loop</div>';
-    if (!d.queue.length) html += '<div class="dlv-empty">还没有进行中的大 loop</div>';
-    d.queue.forEach(q => {
-        const paceValue = q.pace.type === 'weekly' ? 'weekly:' + q.pace.times : q.pace.type;
-        const paused = q.tier === 'paused';
+    html += '<div class="card">';
+    if (!items.length) html += '<div class="empty-hint">还没有进行中的大 loop</div>';
+    else html += items.map(q => {
         const awaiting = q.status === 'awaiting_review';
-        const statusText = awaiting ? '待复盘' : (paused ? '已暂停' : (q.inToday ? '今天已投递' : (q.nextDate ? dayLabel(q.nextDate) : '排队中')));
-        const statusCls = awaiting ? ' warn' : '';
-        html += '<div class="dlv-item"><div class="dlv-item-head"><div class="dlv-main"><div class="dlv-item-title">' + esc(q.loopTitle) + ' <span class="dlv-tag ' + esc(q.tier) + '">' + (tierLabel[q.tier] || q.tier) + '</span></div><div class="dlv-item-meta">小loop #' + q.seq + ' · ' + esc(String(q.smallLoop.actionContent || '').slice(0, 30)) + (String(q.smallLoop.actionContent || '').length > 30 ? '…' : '') + '</div></div><div class="dlv-item-right"><span class="dlv-item-status' + statusCls + '">' + esc(statusText) + '</span>' +
-            (!paused && !awaiting && q.status === 'active' && !q.inToday ? '<button type="button" class="btn btn-primary btn-sm" data-action="dlv-now" data-id="' + esc(q.loopId) + '">立即投递</button>' : '') +
-            (awaiting ? '<button type="button" class="btn btn-primary btn-sm" data-action="dlv-review" data-id="' + esc(q.loopId) + '">去复盘</button>' : '') +
-            '</div></div>' +
-            '<details class="dlv-config"><summary>安排</summary><div class="dlv-loop-handle">' +
-            '<label class="dlv-field">档位 <select data-dlv-tier="' + esc(q.loopId) + '">' + [['focus', '主攻'], ['steady', '推进'], ['paused', '暂停']].map(x => '<option value="' + x[0] + '"' + (q.tier === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
-            '<label class="dlv-field">节奏 <select data-dlv-pace="' + esc(q.loopId) + '">' + [['daily', '每天'], ['everyOther', '隔天'], ['weekly:1', '每周 1 次'], ['weekly:2', '每周 2 次'], ['weekly:3', '每周 3 次'], ['weekly:4', '每周 4 次'], ['weekly:5', '每周 5 次'], ['weekly:6', '每周 6 次'], ['weekly:7', '每周 7 次']].map(x => '<option value="' + x[0] + '"' + (paceValue === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
-            (q.status === 'active' ? '<label class="dlv-field">优先级 <select data-dlv-priority="' + esc(q.loopId) + '">' + [['high', '高'], ['mid', '中'], ['low', '低']].map(x => '<option value="' + x[0] + '"' + (q.priority === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
-                '<label class="dlv-field">时间 <input type="time" data-dlv-time="' + esc(q.loopId) + '" value="' + esc(q.execTime || '') + '"></label>' +
-                '<label class="dlv-field">顺序 <input type="number" min="1" max="99" step="1" style="width:60px" data-dlv-order="' + esc(q.loopId) + '" value="' + (q.sortOrder === null || q.sortOrder === undefined ? '' : q.sortOrder) + '" placeholder="—"></label>' +
-                '<label class="dlv-field">投递日 <input type="date" data-dlv-date="' + esc(q.loopId) + '" value="' + esc(q.deliverOn || '') + '"></label>' : '') +
-            '</div></details></div>';
+        const paused = q.tier === 'paused';
+        let statusText = '排队中', statusCls = '';
+        if (awaiting) { statusText = '待复盘'; statusCls = ' warn'; }
+        else if (paused) statusText = '已暂停';
+        else if (q.inToday) { statusText = '今天' + (q.execTime ? ' ' + q.execTime : ''); statusCls = ' ok'; }
+        else if (q.nextDate) { statusText = dayLabel(q.nextDate); if (q.nextDate === today) statusCls = ' ok'; }
+        let actionBtn = '';
+        if (awaiting) actionBtn = '<button type="button" class="btn btn-primary btn-sm" data-action="dlv-review" data-id="' + esc(q.loopId) + '">去复盘</button>';
+        else if (q.inToday && q.status === 'active') actionBtn = '<button type="button" class="btn btn-secondary btn-sm" data-action="dlv-go-today">去今天</button>';
+        else if (!paused && q.status === 'active') actionBtn = '<button type="button" class="btn btn-primary btn-sm" data-action="dlv-now" data-id="' + esc(q.loopId) + '">投递今天</button>';
+        const meta = '小loop #' + q.seq + (q.execTime ? ' · ' + q.execTime : '') + ' · ' + (q.smallLoop.actionContent || '');
+        return '<div class="dlv-item"><div class="dlv-item-head"><div class="dlv-main"><div class="dlv-item-title">' + esc(q.loopTitle) + ' <span class="dlv-tag ' + esc(q.tier) + '">' + (tierLabel[q.tier] || q.tier) + '</span></div><div class="dlv-item-meta">' + esc(meta) + '</div></div><div class="dlv-item-right"><span class="dlv-item-status' + statusCls + '">' + esc(statusText) + '</span>' + actionBtn + '<button type="button" class="dlv-icon-btn" data-action="dlv-config-open" data-id="' + esc(q.loopId) + '" aria-label="投递安排" title="投递安排">⋯</button></div></div></div>';
     });
     html += '</div>';
     rootEl.innerHTML = html;
@@ -10593,6 +10660,11 @@ bindEvent('[data-action="dlv-skip"]', 'click', async (e, el) => {
 });
 bindEvent('[data-action="dlv-go-today"]', 'click', () => switchTab('today'));
 bindEvent('[data-action="dlv-review"]', 'click', (e, el) => { switchTab('review'); loopReviewOpen(el.dataset.id); });
+bindEvent('[data-action="dlv-config-open"]', 'click', (e, el) => dlvConfigOpen(el.dataset.id));
+bindEvent('#dlv-cfg-cancel', 'click', dlvConfigClose);
+bindEvent('#dlv-cfg-save', 'click', dlvConfigSave);
+bindEvent('#dlv-config-modal', 'click', (e, el) => { if (e.target === el) dlvConfigClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('dlv-config-modal') && $('dlv-config-modal').classList.contains('active')) dlvConfigClose(); });
 
 // 回顾页
 bindEvent('[data-action="td-review-hint"]', 'click', () => { switchTab('review'); window.scrollTo(0, 0); });
