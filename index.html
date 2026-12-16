@@ -548,6 +548,41 @@ tr{scroll-margin-top:20px}
 .rv-metric-row{display:flex;justify-content:space-between;font-size:13px;padding:3px 0}
 .rv-metric-row .k{color:var(--text2)}
 .rv-metric-row .v{font-weight:600}
+/* ========== 规划复盘工作台（回顾页首屏） ========== */
+.lr-workbench{padding:18px 20px}
+.lr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.lr-title{font-size:18px;font-weight:700;letter-spacing:-.2px}
+.lr-sub{font-size:12px;color:var(--text2);line-height:1.6;margin-top:4px;max-width:460px}
+.lr-count{flex:0 0 auto;font-size:12px;color:var(--text2);background:#f5f5f7;border-radius:999px;padding:5px 11px;white-space:nowrap}
+.lr-count .due{color:#b87000;font-weight:600}
+.lr-card{border:1px solid var(--border);border-radius:var(--rSm);padding:14px 16px;margin-bottom:10px;background:#fff}
+.lr-card:last-child{margin-bottom:0}
+.lr-card.due{border-color:rgba(184,112,0,.35);background:#fffaf2}
+.lr-card.ended{opacity:.88;background:#fafafa}
+.lr-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.lr-card-main{min-width:0;flex:1}
+.lr-card-title{font-size:16px;font-weight:600;line-height:1.45;display:flex;align-items:center;gap:8px;flex-wrap:wrap;word-break:break-word}
+.lr-card-sub{font-size:12px;color:var(--text2);margin-top:3px;line-height:1.55}
+.lr-card-action{flex:0 0 auto;min-width:76px;min-height:40px}
+.lr-meta{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+.lr-kv{display:flex;justify-content:space-between;gap:10px;font-size:12px;line-height:1.6;min-width:0}
+.lr-kv .k{color:var(--text2);flex:0 0 auto}
+.lr-kv .v{font-weight:500;text-align:right;word-break:break-word}
+.lr-kv .v.warn{color:#b87000;font-weight:600}
+.lr-ended{margin-top:12px;border-top:1px dashed var(--border);padding-top:10px}
+.lr-ended>summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--text2);padding:4px 0;list-style:none}
+.lr-ended>summary::-webkit-details-marker{display:none}
+.lr-ended>summary::after{content:' ▾';font-size:11px}
+.lr-ended[open]>summary::after{content:' ▴'}
+.lr-ended-body{margin-top:8px}
+.lr-empty{padding:6px 0 2px}
+.lr-empty b{display:block;font-size:14px;margin-bottom:4px;color:var(--text)}
+.rv-summary-divider{display:flex;align-items:center;gap:10px;margin:20px 2px 10px;font-size:12px;font-weight:600;color:var(--text2);letter-spacing:.3px}
+.rv-summary-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.td-review-hint{margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.td-review-hint-btn{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;text-align:left;border:none;background:#fff7e8;color:#8a5a00;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;line-height:1.5}
+.td-review-hint-btn:hover{background:#fef1d9}
+@media(max-width:500px){.lr-meta{grid-template-columns:1fr}.lr-card-head{gap:8px}.lr-workbench{padding:16px}}
 /* 完整模式：模块录入表单默认隐藏，完整模式下恢复 */
 .legacy-form{display:none !important}
 body.full-mode .legacy-form{display:block !important}
@@ -618,6 +653,7 @@ body.full-mode .legacy-form.chip-row{display:flex !important}
                 <div><div class="td-head" id="td-head"></div><div class="td-summary" id="td-summary"></div></div>
                 <button type="button" class="btn btn-secondary btn-sm td-planning-entry" data-action="planning-open">规划</button>
             </div>
+            <div id="td-review-hint" class="td-review-hint" hidden></div>
         </div>
         <div id="td-start"></div>
         <div class="card td-action-center">
@@ -967,21 +1003,22 @@ body.full-mode .legacy-form.chip-row{display:flex !important}
         </div>
     </div>
 
-    <!-- ========== 回顾（周/月聚合） ========== -->
+    <!-- ========== 回顾（首屏复盘工作台 + 下移的生活汇总） ========== -->
     <div id="tab-review" class="tab-content">
         <h1 class="page-title">回顾</h1>
 
-        <!-- 日/周/月切换 -->
-        <div class="card" style="padding:12px 16px;display:flex;gap:8px;align-items:center;">
+        <!-- 首屏：规划复盘工作台 -->
+        <div class="card lr-workbench" id="loop-review-card">
+            <div id="loop-review-list"></div>
+        </div>
+
+        <!-- 下移：生活模块汇总（日/周/月切换） -->
+        <div class="rv-summary-divider"><span>生活汇总</span></div>
+        <div class="card" style="padding:12px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <button type="button" class="chip rv-chip" data-action="rv-period" data-period="day">日</button>
             <button type="button" class="chip rv-chip active" data-action="rv-period" data-period="week">周</button>
             <button type="button" class="chip rv-chip" data-action="rv-period" data-period="month">月</button>
             <span class="rv-range" id="rv-range"></span>
-        </div>
-
-        <div class="card">
-            <h2 style="font-size:16px;font-weight:600;margin-bottom:10px;">规划执行复盘 · 近 7 天</h2>
-            <div id="loop-review-list"></div>
         </div>
 
         <!-- 6 张模块摘要卡片 -->
@@ -8162,6 +8199,15 @@ function renderToday() {
     if (head) head.textContent = fullDayLabel(q.date) + ' · ' + weekdayLabel(q.date);
     const sum = $('td-summary');
     if (sum) sum.textContent = tdSummaryText(q);
+    /* 仅当有规划到复盘日且今天未复盘时提示，不常驻占用执行页 */
+    const reviewHint = $('td-review-hint');
+    if (reviewHint) {
+        const due = Core.queryLoops().filter(loop => loop.status === 'active')
+            .map(loop => ({ loop, r: Core.queryLoopReview(loop.id, 7) }))
+            .filter(x => x.r && x.r.reviewDue);
+        reviewHint.hidden = !due.length;
+        reviewHint.innerHTML = due.length ? '<button type="button" class="td-review-hint-btn" data-action="td-review-hint">复盘提醒：' + due.length + ' 条规划到复盘日（' + due.slice(0, 2).map(x => esc(x.loop.title)).join('、') + (due.length > 2 ? ' 等' : '') + '）<span>去复盘 →</span></button>' : '';
+    }
     const start = $('td-start');
     if (start) start.innerHTML = q.focus ? tdFocusHtml(q.focus) : '<div class="empty-hint">今天暂无待执行事项，可以休息一下或记录一个新想法</div>';
 
@@ -8983,28 +9029,55 @@ function loopReviewLogText(log) {
     if (log.action === 'ended') return '结束规划';
     return '保持 v' + log.fromVersion;
 }
+function loopReviewMetaLine(loop) {
+    const parts = [loop.kind === 'goal' ? '结果目标' : '成长方向', 'v' + (Number(loop.version) || 1)];
+    if (loop.status === 'active') parts.push('第 ' + (Number(loop.round) || 1) + ' 次执行卡');
+    if (loop.execTime) parts.push('每天 ' + loop.execTime);
+    if (loop.status === 'ended' && loop.endedAt) parts.push('结束于 ' + fmtDay(new Date(Number(loop.endedAt))));
+    return parts.join(' · ');
+}
+function loopReviewStatsLine(s) {
+    return '启动 ' + s.started + '/' + s.activeDays + ' · 完成 ' + s.completed + ' · 部分 ' + s.partial + ' · 未达成 ' + s.not_done + ' · 记录 ' + s.records;
+}
 function renderLoopReview() {
     const el = $('loop-review-list');
     if (!el) return;
     const all = Core.queryLoops();
-    const active = all.filter(loop => loop.status === 'active');
-    const ended = all.filter(loop => loop.status === 'ended').sort((a, b) => (Number(b.endedAt) || 0) - (Number(a.endedAt) || 0));
-    if (!active.length && !ended.length) { el.innerHTML = '<div class="empty-hint">没有可复盘的规划。先记录想法并确认开始，复盘才有数据。</div>'; return; }
-    const rowHtml = (loop, isEnded) => {
-        const r = Core.queryLoopReview(loop.id, 7);
+    const active = all.filter(loop => loop.status === 'active').map(loop => ({ loop, r: Core.queryLoopReview(loop.id, 7) || null })).filter(x => x.r);
+    const dueCount = active.filter(x => x.r.reviewDue).length;
+    active.sort((a, b) => (Number(b.r.reviewDue) - Number(a.r.reviewDue)) || ((Number(a.loop.lastReviewedAt) || 0) - (Number(b.loop.lastReviewedAt) || 0)) || String(a.loop.title).localeCompare(String(b.loop.title), 'zh-CN'));
+    const ended = all.filter(loop => loop.status === 'ended').map(loop => ({ loop, r: Core.queryLoopReview(loop.id, 7) || null })).filter(x => x.r).sort((a, b) => (Number(b.loop.endedAt) || 0) - (Number(a.loop.endedAt) || 0));
+    const headHtml = '<div class="lr-head"><div><div class="lr-title">规划复盘</div><div class="lr-sub">按每条规划近 7 天的实际记录汇总。复盘只给依据，你确认后才会保持当前版本、形成新版本或结束规划。</div></div><span class="lr-count">进行中 ' + active.length + (dueCount ? ' · <span class="due">待复盘 ' + dueCount + '</span>' : '') + '</span></div>';
+    if (!active.length && !ended.length) {
+        el.innerHTML = headHtml + '<div class="empty-hint lr-empty"><b>还没有可复盘的规划</b>想清楚方向后，在「规划」里确认开始；执行并留下实际记录后，这里会按近 7 天汇总复盘。</div>';
+        return;
+    }
+    const cardHtml = (loop, r, mode) => {
+        const isEnded = mode === 'ended';
         const s = r.stats;
         const last = r.lastReview;
-        const meta = '启动 ' + s.started + '/' + s.activeDays + ' · 完成 ' + s.completed + ' · 部分 ' + s.partial + ' · 未达成 ' + s.not_done + ' · 记录 ' + s.records;
-        const reviewMeta = isEnded ? ('已结束' + (r.endedDate ? '于 ' + r.endedDate : '')) : ('上次复盘：' + (last ? last.date + ' · ' + loopReviewLogText(last) : '尚未复盘') + (r.reviewDue ? ' · 到复盘日' : ''));
-        return '<div class="today-item-row"><div class="today-item-main"><span class="today-item-title">' + esc(loop.title) + (isEnded ? ' <span class="planning-status ended">已结束</span>' : '') + '</span><span class="today-item-meta">' + meta + '</span><span class="today-item-meta">' + esc(reviewMeta) + '</span></div><div><button type="button" class="btn btn-secondary btn-sm today-item-action" data-action="loop-review-open" data-id="' + esc(loop.id) + '">查看复盘</button></div></div>';
+        const lastText = last ? last.date + ' · ' + loopReviewLogText(last) : '尚未复盘';
+        const due = !isEnded && r.reviewDue;
+        const nextText = isEnded ? ('已结束' + (r.endedDate ? '于 ' + r.endedDate : '')) : (loop.reviewDate ? (due ? loop.reviewDate + ' · 到复盘日' : loop.reviewDate) : '未设复盘日');
+        return '<article class="lr-card' + (due ? ' due' : '') + (isEnded ? ' ended' : '') + '">' +
+            '<div class="lr-card-head"><div class="lr-card-main"><div class="lr-card-title">' + esc(loop.title) + '<span class="planning-status ' + (isEnded ? 'ended' : 'active') + '">' + (isEnded ? '已结束' : (due ? '到复盘日' : '进行中')) + '</span></div><div class="lr-card-sub">' + esc(loopReviewMetaLine(loop)) + '</div></div>' +
+            '<button type="button" class="btn ' + (isEnded ? 'btn-secondary' : 'btn-primary') + ' btn-sm lr-card-action" data-action="loop-review-open" data-id="' + esc(loop.id) + '">' + (isEnded ? '查看复盘' : '复盘') + '</button></div>' +
+            '<div class="lr-meta">' +
+                '<div class="lr-kv"><span class="k">上次复盘</span><span class="v">' + esc(lastText) + '</span></div>' +
+                '<div class="lr-kv"><span class="k">' + (isEnded ? '结束' : '下次复盘') + '</span><span class="v' + (due ? ' warn' : '') + '">' + esc(nextText) + '</span></div>' +
+                '<div class="lr-kv"><span class="k">近 7 天</span><span class="v">' + esc(loopReviewStatsLine(s)) + '</span></div>' +
+                '<div class="lr-kv"><span class="k">复盘次数</span><span class="v">' + r.reviewCount + ' 次</span></div>' +
+            '</div></article>';
     };
-    let html = active.map(loop => rowHtml(loop, false)).join('');
-    if (ended.length) html += '<div class="planning-group-title" style="margin-top:12px;">已结束 <span>' + ended.length + ' 项</span></div>' + ended.map(loop => rowHtml(loop, true)).join('');
+    let html = headHtml + active.map(x => cardHtml(x.loop, x.r, 'active')).join('');
+    if (ended.length) html += '<details class="lr-ended"><summary>已结束规划（' + ended.length + '）</summary><div class="lr-ended-body">' + ended.map(x => cardHtml(x.loop, x.r, 'ended')).join('') + '</div></details>';
     el.innerHTML = html;
 }
 function loopReviewOpen(id) {
     const loop = Core.queryLoops().find(item => String(item.id) === String(id));
     if (!loop) return;
+    const pm = $('planning-modal');
+    if (pm && pm.classList.contains('active')) pm.classList.remove('active');
     loopReviewCurrent = { loopId: loop.id };
     const r = Core.queryLoopReview(id, 7);
     const s = r.stats;
@@ -9089,6 +9162,8 @@ function loopOptSyncKind() {
 function loopOptOpen(id) {
     const loop = Core.queryLoops().find(item => String(item.id) === String(id));
     if (!loop || loop.status !== 'active') { planningShowMessage('只有进行中的规划可以优化', true); return; }
+    const pm = $('planning-modal');
+    if (pm && pm.classList.contains('active')) pm.classList.remove('active');
     const version = Number(loop.version) || 1;
     $('loop-opt-id').value = loop.id;
     $('loop-opt-context').textContent = '规划：' + loop.title + ' · 当前 v' + version + ' · 第 ' + (Number(loop.round) || 1) + ' 次执行卡 · ' + (loop.lastReviewedAt ? '上次复盘 ' + fmtDay(new Date(Number(loop.lastReviewedAt))) : '尚未复盘');
@@ -9736,6 +9811,7 @@ bindEvent('#td-exec-modal', 'click', (e, el) => { if (e.target === el) tdExecClo
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('td-exec-modal') && $('td-exec-modal').classList.contains('active')) tdExecClose(); });
 
 // 回顾页
+bindEvent('[data-action="td-review-hint"]', 'click', () => { switchTab('review'); window.scrollTo(0, 0); });
 bindEvent('[data-action="loop-review-open"]', 'click', (e, el) => loopReviewOpen(el.dataset.id));
 bindEvent('#loop-review-close', 'click', loopReviewClose);
 bindEvent('#loop-review-modal', 'click', (e, el) => { if (e.target === el) loopReviewClose(); });
