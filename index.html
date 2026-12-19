@@ -2220,6 +2220,48 @@ const Core = (() => {
         return list[list.length - 1];
     }
     function findSmallLoopById(root, id) { return root.smallLoops.find(sl => String(sl.id) === String(id)) || null; }
+    /* 投递计划里的项目必须解析到当时那一个小 loop，不能因为找不到旧 id 就回退到新生成的小 loop */
+    function smallLoopForPlanItem(root, loop, item) {
+        if (!loop || !item) return null;
+        if (item.smallLoopId) return findSmallLoopById(root, item.smallLoopId);
+        const round = Number(item.round) || 0;
+        if (round) return smallLoopsFor(root, loop.id).find(sl => Number(sl.seq) === round) || null;
+        return currentSmallLoopFor(root, loop);
+    }
+    /* 已复盘关闭的旧卡不再出现在今天；待复盘旧卡仅在有当日已处理结果时保留在已处理里 */
+    function planItemVisibleToday(root, loop, sl, date) {
+        if (!sl || sl.status === 'closed') return false;
+        if (sl.status === 'awaiting_review') {
+            const di = findDailyItem(root, loop.id, date, sl);
+            return !!(di && ['completed', 'partial', 'not_done', 'unknown'].includes(di.status));
+        }
+        return true;
+    }
+    function pruneStalePlanItems(root, date) {
+        const plan = root.deliveryPlans && root.deliveryPlans[date];
+        if (!plan || !Array.isArray(plan.items)) return false;
+        const before = plan.items.length;
+        plan.items = plan.items.filter(it => {
+            const loop = root.loops.find(l => String(l.id) === String(it.loopId));
+            if (!loop) return false;
+            const sl = smallLoopForPlanItem(root, loop, it);
+            if (!sl || sl.status === 'closed') return false;
+            if (sl.status === 'awaiting_review') {
+                const di = findDailyItem(root, loop.id, date, sl);
+                return !!(di && ['completed', 'partial', 'not_done', 'unknown'].includes(di.status));
+            }
+            return sl.status === 'active';
+        });
+        return plan.items.length !== before;
+    }
+    function pruneLoopPlansFrom(root, loopId, fromDate) {
+        Object.keys(root.deliveryPlans || {}).forEach(date => {
+            if (fromDate && date < fromDate) return;
+            const plan = root.deliveryPlans[date];
+            if (!plan || !Array.isArray(plan.items)) return;
+            plan.items = plan.items.filter(it => String(it.loopId) !== String(loopId));
+        });
+    }
     function ensureLoopSystemV5(LS) {
         if (!Array.isArray(LS.smallLoops)) LS.smallLoops = [];
         LS.smallLoops = LS.smallLoops.map(normalizeSmallLoop).filter(Boolean);
@@ -2321,6 +2363,9 @@ const Core = (() => {
             const picks = selectLoopDeliveries(root, d);
             plan.items = picks.map(p => ({ loopId: String(p.loop.id), smallLoopId: String(p.sl.id), round: p.sl.seq, source: p.manual ? 'manual' : 'auto' }));
             if (!noSave) { try { const p = saveGoalsCloud(); if (p && typeof p.catch === 'function') p.catch(() => {}); } catch (e) {} }
+        } else if (pruneStalePlanItems(root, d)) {
+            /* 兼容旧数据：把已经复盘关闭或已收尾且当天没有结果的旧卡从今天计划里清掉，释放名额 */
+            if (!noSave) { try { const p = saveGoalsCloud(); if (p && typeof p.catch === 'function') p.catch(() => {}); } catch (e) {} }
         }
         return root.deliveryPlans[d];
     }
@@ -2353,7 +2398,20 @@ const Core = (() => {
         if (!loop || loop.status !== 'active') return null;
         const seq = Number(round) || Number(loop.round) || 1;
         const sl = root.smallLoops.find(x => String(x.loopId) === String(loopId) && x.seq === seq && x.status === 'active');
-        if (sl) { sl.status = 'awaiting_review'; sl.awaitingAt = Date.now(); }
+        if (sl) {
+            sl.status = 'awaiting_review'; sl.awaitingAt = Date.now();
+            /* 收尾后该小 loop 不再继续投递；若今天已有本轮的已处理结果则留在今天页的已处理里 */
+            const today = todayStr();
+            const di = findDailyItem(root, loopId, today, sl);
+            const keepToday = !!(di && ['completed', 'partial', 'not_done', 'unknown'].includes(di.status));
+            Object.keys(root.deliveryPlans || {}).forEach(date => {
+                if (date < today) return;
+                if (date === today && keepToday) return;
+                const plan = root.deliveryPlans[date];
+                if (!plan || !Array.isArray(plan.items)) return;
+                plan.items = plan.items.filter(it => !(String(it.loopId) === String(loopId) && (!it.smallLoopId || String(it.smallLoopId) === String(sl.id))));
+            });
+        }
         return sl || null;
     }
     function reopenSmallLoopIfNeeded(root, loopId, round) {
@@ -2361,7 +2419,10 @@ const Core = (() => {
         if (!loop || loop.status !== 'active') return;
         const seq = Number(round) || 1;
         const sl = root.smallLoops.find(x => String(x.loopId) === String(loopId) && x.seq === seq);
-        if (sl && sl.status === 'awaiting_review') { sl.status = 'active'; sl.awaitingAt = null; }
+        if (sl && sl.status === 'awaiting_review') {
+            sl.status = 'active'; sl.awaitingAt = null;
+            tryEnqueueTodayPlan(root, loop, sl);
+        }
     }
     function loopAvailableOnDate(loop, date) {
         if (!loop || loop.status !== 'active') return false;
@@ -2488,7 +2549,7 @@ const Core = (() => {
             const plan = root.deliveryPlans[date];
             planItemsOf(plan).forEach(it => {
                 const loop = root.loops.find(l => String(l.id) === String(it.loopId));
-                const sl = findSmallLoopById(root, it.smallLoopId) || (loop ? currentSmallLoopFor(root, loop) : null);
+                const sl = loop ? smallLoopForPlanItem(root, loop, it) : null;
                 if (!loop || !sl || !['active', 'awaiting_review'].includes(sl.status)) return;
                 const view = deliveryItemView(loop, sl, date);
                 if (!view.records.length && !['completed', 'partial', 'not_done', 'unknown', 'skipped'].includes(view.status)) out.push(view);
@@ -3411,11 +3472,15 @@ const Core = (() => {
             /* 投递系统：今天页只包含今天拿到投递名额的当前小 loop 执行卡，不再把所有大 loop 的卡都堆进来 */
             const lsRoot = getLoopSystem();
             const todayPlan = ensureTodayDeliveryPlan(lsRoot, today);
+            const seenLoopCards = new Set();
             r.loopActions = todayPlan.items.map(it => {
                 const loop = lsRoot.loops.find(l => String(l.id) === String(it.loopId));
                 if (!loop) return null;
-                const sl = findSmallLoopById(lsRoot, it.smallLoopId) || currentSmallLoopFor(lsRoot, loop);
-                if (!sl) return null;
+                const sl = smallLoopForPlanItem(lsRoot, loop, it);
+                if (!sl || !planItemVisibleToday(lsRoot, loop, sl, today)) return null;
+                const cardKey = String(loop.id) + ':' + String(sl.id);
+                if (seenLoopCards.has(cardKey)) return null;
+                seenLoopCards.add(cardKey);
                 return deliveryItemView(loop, sl, today);
             }).filter(Boolean);
             /* ② 待办：日程 todo + 新 Loop 执行事项 + 旧目标执行点 + 未打卡习惯，按优先级 high>mid>low */
@@ -3988,8 +4053,7 @@ const Core = (() => {
                     target.status = 'ended'; target.endedAt = now; target.updatedAt = now; target.lastReviewedAt = now;
                     target.reviewLogs = Array.isArray(target.reviewLogs) ? target.reviewLogs : [];
                     target.reviewLogs.push({ id: logId(), date: today, at: now, action: 'ended', fromVersion: Number(target.version) || 1, toVersion: Number(target.version) || 1, note, smallLoopId: sl.id, seq: sl.seq });
-                    const plan = root.deliveryPlans[today];
-                    if (plan) plan.items = plan.items.filter(it => String(it.loopId) !== String(target.id));
+                    pruneLoopPlansFrom(root, target.id, today);
                     return { ok: true, action: 'ended', version: Number(target.version) || 1 };
                 });
                 if (r.ok) emitAll();
@@ -4009,6 +4073,8 @@ const Core = (() => {
                     const nextSl = makeSmallLoop(target, nextSeq, { status: 'active', anchorDate: addDays(today, 1), createdAt: now });
                     root.smallLoops.push(nextSl);
                     sl.optimization = { action: 'keep', note, at: now, directionVersion: Number(target.version) || 1, nextSmallLoopId: nextSl.id };
+                    /* 旧小 loop 已复盘关闭：从今天及未来投递计划里移除旧卡；新卡默认次日生效，今天想继续可手动「投递今天」 */
+                    pruneLoopPlansFrom(root, target.id, today);
                     target.round = nextSeq; target.updatedAt = now; target.lastReviewedAt = now;
                     target.reviewLogs = Array.isArray(target.reviewLogs) ? target.reviewLogs : [];
                     target.reviewLogs.push({ id: logId(), date: today, at: now, action: 'kept', fromVersion: Number(target.version) || 1, toVersion: Number(target.version) || 1, note, smallLoopId: sl.id, seq: sl.seq, nextSeq });
@@ -4059,6 +4125,8 @@ const Core = (() => {
                 target.updatedAt = now; target.lastReviewedAt = now;
                 const nextSl = makeSmallLoop(target, nextSeq, { status: 'active', anchorDate: addDays(today, 1), createdAt: now, directionVersion });
                 root.smallLoops.push(nextSl);
+                /* 旧小 loop 已复盘关闭：清理今天及未来计划中的旧卡，避免与下一轮执行卡并存 */
+                pruneLoopPlansFrom(root, target.id, today);
                 sl.optimization = { action: directionChanged ? 'direction' : 'adjust', note, at: now, directionVersion, nextSmallLoopId: nextSl.id };
                 target.reviewLogs = Array.isArray(target.reviewLogs) ? target.reviewLogs : [];
                 target.reviewLogs.push({ id: logId(), date: today, at: now, action: directionChanged ? 'adjusted_direction' : 'adjusted', fromVersion: directionChanged ? fromVersion : directionVersion, toVersion: directionVersion, note, smallLoopId: sl.id, seq: sl.seq, nextSeq, versionBumped: directionChanged });
@@ -4277,8 +4345,8 @@ const Core = (() => {
             const todayItems = todayPlan.items.map(it => {
                 const loop = root.loops.find(l => String(l.id) === String(it.loopId));
                 if (!loop) return null;
-                const sl = findSmallLoopById(root, it.smallLoopId) || currentSmallLoopFor(root, loop);
-                if (!sl) return null;
+                const sl = smallLoopForPlanItem(root, loop, it);
+                if (!sl || !planItemVisibleToday(root, loop, sl, today)) return null;
                 const di = findDailyItem(root, loop.id, today, sl);
                 return { loopId: String(loop.id), loopTitle: loop.title, tier: loop.delivery.tier, smallLoopId: sl.id, seq: sl.seq, startItem: sl.startItem, actionContent: sl.actionContent, doneWhen: sl.doneWhen, execTime: sl.execTime, priority: sl.priority, sortOrder: sl.sortOrder, source: it.source, status: di ? di.status : 'pending', slStatus: sl.status, isGoal: loop.kind === 'goal' };
             }).filter(Boolean).sort(orderCmp);
