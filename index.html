@@ -1953,6 +1953,13 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null;
 let realtimeChannel = null;
 let lastLocalChange = 0;
+let cloudHydrated = false;
+let goalsCloudRev = 0;
+let goalsSaveChain = Promise.resolve();
+let cloudWriteInFlight = 0;
+let cloudLoadInFlight = false;
+let cachedExecSnapshot = null;
+let lastVisibilitySync = 0;
 
 /* ================= 基础架构 =================
    新增模块（如衣橱系统）只需三步：
@@ -2252,6 +2259,7 @@ const Core = (() => {
             }
             return sl.status === 'active';
         });
+        if (plan.items.length !== before) plan.updatedAt = Date.now();
         return plan.items.length !== before;
     }
     function pruneLoopPlansFrom(root, loopId, fromDate) {
@@ -2259,7 +2267,9 @@ const Core = (() => {
             if (fromDate && date < fromDate) return;
             const plan = root.deliveryPlans[date];
             if (!plan || !Array.isArray(plan.items)) return;
+            const before = plan.items.length;
             plan.items = plan.items.filter(it => String(it.loopId) !== String(loopId));
+            if (plan.items.length !== before) plan.updatedAt = Date.now();
         });
     }
     function ensureLoopSystemV5(LS) {
@@ -2356,16 +2366,16 @@ const Core = (() => {
         return cands.slice(0, remaining);
     }
     function ensureTodayDeliveryPlan(root, date, noSave) {
+        /* 纯读取/内存计算：不在这里发起云端保存，避免旧设备只是打开页面就把旧数据写回覆盖其他设备 */
         const d = date || todayStr();
         if (!root.deliveryPlans[d]) {
-            const plan = { date: d, items: [], createdAt: Date.now() };
+            const now = Date.now();
+            const plan = { date: d, items: [], createdAt: now, updatedAt: now };
             root.deliveryPlans[d] = plan;
             const picks = selectLoopDeliveries(root, d);
             plan.items = picks.map(p => ({ loopId: String(p.loop.id), smallLoopId: String(p.sl.id), round: p.sl.seq, source: p.manual ? 'manual' : 'auto' }));
-            if (!noSave) { try { const p = saveGoalsCloud(); if (p && typeof p.catch === 'function') p.catch(() => {}); } catch (e) {} }
-        } else if (pruneStalePlanItems(root, d)) {
-            /* 兼容旧数据：把已经复盘关闭或已收尾且当天没有结果的旧卡从今天计划里清掉，释放名额 */
-            if (!noSave) { try { const p = saveGoalsCloud(); if (p && typeof p.catch === 'function') p.catch(() => {}); } catch (e) {} }
+        } else {
+            pruneStalePlanItems(root, d);
         }
         return root.deliveryPlans[d];
     }
@@ -2377,6 +2387,7 @@ const Core = (() => {
         const quota = getDeliverySettings(root).dailyQuota;
         if (plan.items.length >= quota) return false;
         plan.items.push({ loopId: String(loop.id), smallLoopId: String(sl.id), round: sl.seq, source: 'manual', deliveredAt: Date.now() });
+        plan.updatedAt = Date.now();
         return true;
     }
     function projectFuturePlans(root, days) {
@@ -2409,7 +2420,9 @@ const Core = (() => {
                 if (date === today && keepToday) return;
                 const plan = root.deliveryPlans[date];
                 if (!plan || !Array.isArray(plan.items)) return;
+                const before = plan.items.length;
                 plan.items = plan.items.filter(it => !(String(it.loopId) === String(loopId) && (!it.smallLoopId || String(it.smallLoopId) === String(sl.id))));
+                if (plan.items.length !== before) plan.updatedAt = Date.now();
             });
         }
         return sl || null;
@@ -4451,6 +4464,7 @@ const Core = (() => {
                     if (!(m >= 1 && m <= 4)) return { ok: false, error: '主攻上限须为 1～4 个' };
                     s.maxFocus = m;
                 }
+                s.updatedAt = Date.now();
                 return { ok: true, settings: s };
             });
             if (r.ok) RenderBus.emitAll(['delivery', 'planning']);
@@ -4546,6 +4560,7 @@ const Core = (() => {
                 if (plan.items.length >= quota) return { ok: false, code: 'QUOTA_FULL', error: '今日投递名额已满（' + quota + '/' + quota + '）：把其他卡改期或今天不执行，或调高每日额度', quota };
                 if (sl.skipDates.includes(today)) sl.skipDates = sl.skipDates.filter(d => d !== today);
                 plan.items.push({ loopId: String(loopId), smallLoopId: sl.id, round: sl.seq, source: 'manual', deliveredAt: Date.now() });
+                plan.updatedAt = Date.now();
                 return { ok: true, added: true };
             });
             if (r.ok) RenderBus.emitAll(['delivery', 'today', 'planning', 'secretary']);
@@ -4568,6 +4583,7 @@ const Core = (() => {
                 if (root.executionRecords.some(r => String(r.loopId) === String(loopId) && r.date === today && r.status === 'confirmed' && (Number(r.round) || 1) === targetRound)) return { ok: false, error: '今天已有实际记录，不能取消投递' };
                 if (sl && !sl.skipDates.includes(today)) sl.skipDates.push(today);
                 plan.items = plan.items.filter(it => it !== targetIt);
+                plan.updatedAt = Date.now();
                 return { ok: true };
             });
             if (r.ok) RenderBus.emitAll(['delivery', 'today', 'planning']);
@@ -4759,14 +4775,16 @@ async function syncRecord(type, date, dataObj, memoryRef, opts) {
     }
     try {
         if (memoryRef && memoryRef._cloudId) {
-            const { error } = await sb.from('health_data').update({ data: clean, ts: Date.now() }).eq('id', memoryRef._cloudId);
+            const nowTs = Date.now();
+            const { error } = await sb.from('health_data').update({ data: clean, ts: nowTs }).eq('id', memoryRef._cloudId);
             if (error) throw error;
-            lastLocalChange = Date.now();
-            return { id: memoryRef._cloudId, ts: Date.now(), data: clean };
+            lastLocalChange = nowTs;
+            return { id: memoryRef._cloudId, ts: nowTs, data: clean };
         }
-        const { data, error } = await sb.from('health_data').insert({ user_id: currentUser.id, type, date, data: clean, ts: Date.now() }).select().single();
+        const nowTs = Date.now();
+        const { data, error } = await sb.from('health_data').insert({ user_id: currentUser.id, type, date, data: clean, ts: nowTs }).select().single();
         if (error) throw error;
-        lastLocalChange = Date.now();
+        lastLocalChange = nowTs;
         if (memoryRef) memoryRef._cloudId = data.id;
         return data;
     } catch (err) {
@@ -5055,7 +5073,14 @@ function loadCache() {
         Core.state.newsData = d.news || Core.state.newsData;
         if (!Array.isArray(Core.state.newsData.briefings)) Core.state.newsData.briefings = [];
         Core.state.rhythmDaily = d.rhythm || Core.state.rhythmDaily;
-        if (d.exec) { Core.state.goalData = { ...defaultGoalData(), ...d.exec }; Core.state.goalData.goals = Core.state.goalData.goals || []; Core.state.goalData.ideas = Core.state.goalData.ideas || []; Core.state.goalData.dailyReviews = Core.state.goalData.dailyReviews || []; Core.state.goalData.gate = Core.state.goalData.gate || { date: '', picked: [] }; }
+        if (d.exec) {
+            Core.state.goalData = { ...defaultGoalData(), ...d.exec };
+            Core.state.goalData.goals = Core.state.goalData.goals || [];
+            Core.state.goalData.ideas = Core.state.goalData.ideas || [];
+            Core.state.goalData.dailyReviews = Core.state.goalData.dailyReviews || [];
+            Core.state.goalData.gate = Core.state.goalData.gate || { date: '', picked: [] };
+            try { cachedExecSnapshot = JSON.parse(JSON.stringify(d.exec)); } catch (e) { cachedExecSnapshot = null; }
+        }
         if (d.wardrobe) { Core.state.wardrobeData = { items: [], outfits: [], wishlist: [], config: Core.state.wardrobeData.config, ...d.wardrobe }; Core.state.wardrobeData.items = Core.state.wardrobeData.items || []; Core.state.wardrobeData.outfits = Core.state.wardrobeData.outfits || []; Core.state.wardrobeData.wishlist = Core.state.wardrobeData.wishlist || []; if (!Core.state.wardrobeData.config) Core.state.wardrobeData.config = { city: '安徽省合肥市长丰县陶楼镇', lat: null, lon: null }; }
         Core.state.wardrobeLog = d.wardrobeLog || Core.state.wardrobeLog;
         if (d.schedule) { Core.state.scheduleData = { tasks: [], ...d.schedule }; Core.state.scheduleData.tasks = Core.state.scheduleData.tasks || []; }
@@ -5093,8 +5118,101 @@ async function signOut() {
     location.reload();
 }
 
+
+/* ================= 规划执行数据同步：合并、冲突与旧数据恢复 ================= */
+const EXEC_CACHE_MERGE_KEY = 'pms_exec_cache_merge_v1';
+function normalizeLoopSystemRaw(ls) {
+    const base = defaultGoalData().loopSystem;
+    const src = ls && typeof ls === 'object' && !Array.isArray(ls) ? ls : {};
+    const out = { ...base, ...src };
+    ['loops', 'dailyItems', 'executionRecords', 'unassignedRecords', 'smallLoops'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
+    if (!out.deliveryPlans || typeof out.deliveryPlans !== 'object' || Array.isArray(out.deliveryPlans)) out.deliveryPlans = {};
+    if (!out.deliverySettings || typeof out.deliverySettings !== 'object' || Array.isArray(out.deliverySettings)) out.deliverySettings = { dailyQuota: 2, maxFocus: 1 };
+    out.schemaVersion = 5;
+    return out;
+}
+function normalizeGoalDataRaw(raw) {
+    const d = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    const out = { ...defaultGoalData(), ...d };
+    out.goals = Array.isArray(out.goals) ? out.goals : [];
+    out.ideas = Array.isArray(out.ideas) ? out.ideas : [];
+    out.dailyReviews = Array.isArray(out.dailyReviews) ? out.dailyReviews : [];
+    out.gate = out.gate && typeof out.gate === 'object' ? out.gate : { date: '', picked: [] };
+    out.loopSystem = normalizeLoopSystemRaw(d.loopSystem);
+    return out;
+}
+function mergeGoalEntries(aList, bList, keyFn, timeFn) {
+    const map = new Map();
+    const put = (list, preferTie) => {
+        (list || []).forEach(item => {
+            if (!item || typeof item !== 'object') return;
+            const k = keyFn(item);
+            if (!k) return;
+            if (!map.has(k)) { map.set(k, item); return; }
+            const prev = map.get(k);
+            const tNew = Number(timeFn(item)) || 0, tOld = Number(timeFn(prev)) || 0;
+            if (tNew > tOld || (tNew === tOld && preferTie)) map.set(k, item);
+        });
+    };
+    put(aList, false);
+    put(bList, true);
+    return Array.from(map.values());
+}
+function loopFreshTime(loop) { return Math.max(Number(loop && loop.updatedAt) || 0, Number(loop && loop.createdAt) || 0); }
+function smallLoopFreshTime(sl) {
+    if (!sl) return 0;
+    let t = Math.max(Number(sl.createdAt) || 0, Number(sl.awaitingAt) || 0, Number(sl.closedAt) || 0);
+    if (sl.review && sl.review.at) t = Math.max(t, Number(sl.review.at) || 0);
+    if (sl.optimization && sl.optimization.at) t = Math.max(t, Number(sl.optimization.at) || 0);
+    return t;
+}
+function recordFreshTime(rec) { return Math.max(Number(rec && rec.updatedAt) || 0, Number(rec && rec.confirmedAt) || 0, Number(rec && rec.createdAt) || 0); }
+function dailyItemMergeKey(it) { return String(it && it.loopId || '') + '|' + String(it && it.date || '') + '|' + (it && it.smallLoopId ? String(it.smallLoopId) : ('r' + (Number(it && it.round) || 1))); }
+function mergeGoalDeliveryPlans(pa, pb) {
+    const out = {};
+    const keys = new Set([...Object.keys(pa || {}), ...Object.keys(pb || {})]);
+    keys.forEach(k => {
+        const A = pa && pa[k], B = pb && pb[k];
+        if (!A) { out[k] = B; return; }
+        if (!B) { out[k] = A; return; }
+        const ta = Number(A.updatedAt || A.createdAt) || 0, tb = Number(B.updatedAt || B.createdAt) || 0;
+        if (ta !== tb) { out[k] = tb > ta ? B : A; return; }
+        const items = mergeGoalEntries(A.items || [], B.items || [], it => String(it && it.loopId || '') + '|' + (it && it.smallLoopId ? String(it.smallLoopId) : ('r' + (Number(it && it.round) || 1))), () => 0);
+        out[k] = { ...(tb >= ta ? B : A), items };
+    });
+    return out;
+}
+/* 把两份规划数据按实体合并：新增的保留，同一 id 以更新时间较新者为准；用于多设备冲突和旧记录恢复 */
+function mergeGoalData(a, b) {
+    const A = normalizeGoalDataRaw(a), B = normalizeGoalDataRaw(b);
+    const out = { ...B };
+    out.goals = mergeGoalEntries(A.goals, B.goals, g => String(g && g.id || ''), g => Number(g && (g.updatedAt || g.createdAt)) || 0);
+    out.ideas = mergeGoalEntries(A.ideas, B.ideas, x => String(x && x.id || ''), x => Number(x && (x.updatedAt || x.createdAt)) || 0);
+    out.dailyReviews = mergeGoalEntries(A.dailyReviews, B.dailyReviews, x => String(x && x.date || ''), x => Number(x && x.updatedAt) || 0);
+    out.gate = (B.gate && B.gate.date) ? B.gate : A.gate;
+    out.autoGoalPurgeVersion = Math.max(Number(A.autoGoalPurgeVersion) || 0, Number(B.autoGoalPurgeVersion) || 0);
+    const LA = A.loopSystem, LB = B.loopSystem;
+    const LS = normalizeLoopSystemRaw({});
+    LS.loops = mergeGoalEntries(LA.loops, LB.loops, x => String(x && x.id || ''), loopFreshTime);
+    LS.smallLoops = mergeGoalEntries(LA.smallLoops, LB.smallLoops, x => String(x && x.id || ''), smallLoopFreshTime);
+    LS.executionRecords = mergeGoalEntries(LA.executionRecords, LB.executionRecords, x => String(x && x.id || ''), recordFreshTime);
+    LS.unassignedRecords = mergeGoalEntries(LA.unassignedRecords, LB.unassignedRecords, x => String(x && x.id || ''), x => Number(x && (x.confirmedAt || x.createdAt)) || 0);
+    LS.dailyItems = mergeGoalEntries(LA.dailyItems, LB.dailyItems, dailyItemMergeKey, x => Number(x && x.updatedAt) || 0);
+    LS.deliveryPlans = mergeGoalDeliveryPlans(LA.deliveryPlans, LB.deliveryPlans);
+    const sa = LA.deliverySettings || {}, sb2 = LB.deliverySettings || {};
+    LS.deliverySettings = (Number(sb2.updatedAt) || 0) >= (Number(sa.updatedAt) || 0) ? sb2 : sa;
+    out.loopSystem = LS;
+    return out;
+}
+
 /* ================= 云端加载 ================= */
 async function loadAllFromCloud(silent = false) {
+    if (cloudLoadInFlight) return;
+    cloudLoadInFlight = true;
+    try { return await _loadAllFromCloud(silent); }
+    finally { cloudLoadInFlight = false; }
+}
+async function _loadAllFromCloud(silent = false) {
     if (!silent) showLoadingUI();
     try {
         const { data: records, error: err1 } = await withTimeout(sb.from('records').select('*').order('ts', { ascending: true }), 10000, '拉取账户数据');
@@ -5128,6 +5246,7 @@ async function loadAllFromCloud(silent = false) {
         Core.state.wardrobeLog = [];
         Core.state.scheduleData = { tasks: [] };
         let cloudFeeds = null;
+        const goalRows = [];
         Object.values(Core.state.cloudConfigRefs).forEach(ref => ref._cloudId = null);
         loadHabitsLocal();
 
@@ -5135,7 +5254,7 @@ async function loadAllFromCloud(silent = false) {
             const d = r.data || {};
             const item = { id: r.id, date: r.date, ts: r.ts, ...d };
 
-            if (r.type === 'goals') { Core.state.cloudConfigRefs.goals._cloudId = r.id; Core.state.goalData = { ...defaultGoalData(), ...d }; Core.state.goalData.goals = Core.state.goalData.goals || []; Core.state.goalData.ideas = Core.state.goalData.ideas || []; Core.state.goalData.dailyReviews = Core.state.goalData.dailyReviews || []; Core.state.goalData.gate = Core.state.goalData.gate || { date: '', picked: [] }; return; }
+            if (r.type === 'goals') { goalRows.push(r); return; }
             if (r.type === 'schedule') { Core.state.cloudConfigRefs.schedule._cloudId = r.id; Core.state.scheduleData = { tasks: [], ...d }; Core.state.scheduleData.tasks = Core.state.scheduleData.tasks || []; return; }
             if (r.type === 'ai_config') { Core.state.cloudConfigRefs.ai._cloudId = r.id; Core.state.aiConfig = { ...Core.state.aiConfig, ...d }; saveAIConfigLocal(Core.state.aiConfig); return; }
             if (r.type === 'habits_config') { Core.state.cloudConfigRefs.habits._cloudId = r.id; if (Array.isArray(d.habits)) { Core.state.habits = d.habits.map(h => ({ category: '其他', ...h })); saveHabitsLocal(); } return; }
@@ -5151,6 +5270,54 @@ async function loadAllFromCloud(silent = false) {
             if (listKey) Core.state.healthData[listKey].push(item);
         });
 
+        /* 可能因为旧版在加载前自动保存而出现多条 goals 记录：全部合并，避免丢规划 */
+        if (goalRows.length) {
+            const sortedRows = goalRows.slice().sort((a, b) => (Number(a.ts) || 0) - (Number(b.ts) || 0));
+            let mergedGoal = null;
+            sortedRows.forEach(r => {
+                const raw = r.data && typeof r.data === 'object' && !Array.isArray(r.data) ? r.data : {};
+                mergedGoal = mergedGoal ? mergeGoalData(mergedGoal, raw) : normalizeGoalDataRaw(raw);
+            });
+            Core.state.goalData = mergedGoal || defaultGoalData();
+            const primary = sortedRows[sortedRows.length - 1];
+            Core.state.cloudConfigRefs.goals._cloudId = primary ? primary.id : null;
+            goalsCloudRev = Number(primary && primary.ts) || 0;
+        } else {
+            goalsCloudRev = 0;
+        }
+        cloudHydrated = true;
+
+        /* 兼容恢复：首次更新后，把本机旧缓存里的规划数据并入云端（避免上次被覆盖的本机规划丢失） */
+        let cacheMergeChecked = false, cacheMergeChanged = false;
+        if (cachedExecSnapshot) {
+            const snapshot = cachedExecSnapshot;
+            cachedExecSnapshot = null;
+            let cacheMergeDone = false;
+            try { cacheMergeDone = localStorage.getItem(EXEC_CACHE_MERGE_KEY) === '1'; } catch (e) {}
+            if (!cacheMergeDone && snapshot && typeof snapshot === 'object') {
+                cacheMergeChecked = true;
+                const mergedWithCache = mergeGoalData(Core.state.goalData, snapshot);
+                if (JSON.stringify(mergedWithCache) !== JSON.stringify(Core.state.goalData)) {
+                    Core.state.goalData = mergedWithCache;
+                    cacheMergeChanged = true;
+                }
+            }
+        }
+        if (goalRows.length > 1 || cacheMergeChanged) {
+            try {
+                const saved = await syncRecord('goals', todayStr(), Core.state.goalData, Core.state.cloudConfigRefs.goals, { silent: true });
+                if (saved) {
+                    goalsCloudRev = Number(saved.ts) || Date.now();
+                    if (goalRows.length > 1) {
+                        const dupIds = goalRows.filter(r => r.id !== Core.state.cloudConfigRefs.goals._cloudId).map(r => r.id).filter(Boolean);
+                        if (dupIds.length) await sb.from('health_data').delete().in('id', dupIds);
+                    }
+                    if (cacheMergeChecked) { try { localStorage.setItem(EXEC_CACHE_MERGE_KEY, '1'); } catch (e) {} }
+                }
+            } catch (e) { console.warn('合并历史规划同步记录失败', e); }
+        } else if (cacheMergeChecked) {
+            try { localStorage.setItem(EXEC_CACHE_MERGE_KEY, '1'); } catch (e) {}
+        }
         if (purgeAutoGoalBlueprints()) await saveGoalsCloud();
         loadRssFeedsLocal();
         if (Array.isArray(cloudFeeds)) { Core.state.rssFeeds = cloudFeeds; saveRssFeedsLocal(); }
@@ -5208,9 +5375,14 @@ async function saveHabitsToCloud() {
 /* ================= 实时监听 ================= */
 function setupRealtime() {
     if (realtimeChannel) sb.removeChannel(realtimeChannel);
+    const onRemoteChange = () => {
+        if (cloudWriteInFlight > 0 || cloudLoadInFlight) return;
+        if (Date.now() - lastLocalChange < 2500) return;
+        loadAllFromCloud(true);
+    };
     realtimeChannel = sb.channel('db-realtime')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'records', filter: `user_id=eq.${currentUser.id}` }, () => { if (Date.now() - lastLocalChange < 2000) return; loadAllFromCloud(true); })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'health_data', filter: `user_id=eq.${currentUser.id}` }, () => { if (Date.now() - lastLocalChange < 2000) return; loadAllFromCloud(true); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'records', filter: `user_id=eq.${currentUser.id}` }, onRemoteChange)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'health_data', filter: `user_id=eq.${currentUser.id}` }, onRemoteChange)
         .subscribe();
 }
 
@@ -5278,11 +5450,44 @@ Core.state.goalData = defaultGoalData();
 purgeAutoGoalBlueprints();
 let gdEditingGoalId = null, gdEditingKrId = null, gdEditingPlanId = null;
 
-async function saveGoalsCloud() {
-    if (!currentUser) return true;
-    const saved = await syncRecord('goals', todayStr(), Core.state.goalData, Core.state.cloudConfigRefs.goals, { silent: true });
-    saveCache();
-    return !!saved;
+function saveGoalsCloud() {
+    const run = async () => {
+        if (!currentUser) return true;
+        if (!cloudHydrated) return false; /* 初始云端数据尚未加载完成，禁止把旧缓存写回覆盖云端 */
+        cloudWriteInFlight++;
+        try {
+            const ref = Core.state.cloudConfigRefs.goals;
+            if (ref && ref._cloudId) {
+                const { data: rows, error } = await withTimeout(
+                    sb.from('health_data').select('id,data,ts').eq('id', ref._cloudId).limit(1),
+                    8000, '检查规划同步状态'
+                );
+                if (error) throw error;
+                const remote = Array.isArray(rows) ? rows[0] : null;
+                if (remote) {
+                    if (goalsCloudRev && Number(remote.ts) !== Number(goalsCloudRev)) {
+                        /* 云端已被其他设备更新：先合并再写回，保留双方新增内容 */
+                        Core.state.goalData = mergeGoalData(remote.data || {}, Core.state.goalData);
+                    }
+                } else {
+                    ref._cloudId = null; /* 远端记录不存在，重新插入 */
+                }
+            }
+            const saved = await syncRecord('goals', todayStr(), Core.state.goalData, ref, { silent: true });
+            if (!saved) return false;
+            goalsCloudRev = Number(saved.ts) || Date.now();
+            saveCache();
+            return true;
+        } catch (e) {
+            console.warn('规划云端保存失败', e);
+            return false;
+        } finally {
+            cloudWriteInFlight--;
+        }
+    };
+    const p = goalsSaveChain.then(run, run);
+    goalsSaveChain = p.catch(() => {});
+    return p;
 }
 function goalById(id) { return Core.state.goalData.goals.find(g => g.id === id); }
 function krLocate(id) { for (const g of Core.state.goalData.goals) { const k = g.krs.find(x => x.id === id); if (k) return { goal: g, kr: k }; } return null; }
@@ -11222,6 +11427,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         alert('获取登录状态失败：' + err.message + '\n请检查网络或尝试刷新页面。');
         showLoginUI();
     }
+});
+
+/* 切回页面时拉取最新云端数据（后台标签页可能错过实时事件） */
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !currentUser || !cloudHydrated) return;
+    if (cloudWriteInFlight > 0 || cloudLoadInFlight) return;
+    if (Date.now() - lastVisibilitySync < 8000) return;
+    lastVisibilitySync = Date.now();
+    loadAllFromCloud(true);
 });
 
 /* ================= 如何添加新模块 =================
