@@ -2379,17 +2379,6 @@ const Core = (() => {
         }
         return root.deliveryPlans[d];
     }
-    function tryEnqueueTodayPlan(root, loop, sl) {
-        const today = todayStr();
-        const plan = ensureTodayDeliveryPlan(root, today, true);
-        if (planItemsOf(plan).some(it => String(it.loopId) === String(loop.id))) return true;
-        if (!cardEligibleOn(root, loop, sl, today)) return false;
-        const quota = getDeliverySettings(root).dailyQuota;
-        if (plan.items.length >= quota) return false;
-        plan.items.push({ loopId: String(loop.id), smallLoopId: String(sl.id), round: sl.seq, source: 'manual', deliveredAt: Date.now() });
-        plan.updatedAt = Date.now();
-        return true;
-    }
     function projectFuturePlans(root, days) {
         const today = todayStr();
         const sim = { ...root.deliveryPlans };
@@ -2434,7 +2423,6 @@ const Core = (() => {
         const sl = root.smallLoops.find(x => String(x.loopId) === String(loopId) && x.seq === seq);
         if (sl && sl.status === 'awaiting_review') {
             sl.status = 'active'; sl.awaitingAt = null;
-            tryEnqueueTodayPlan(root, loop, sl);
         }
     }
     function loopAvailableOnDate(loop, date) {
@@ -3926,15 +3914,13 @@ const Core = (() => {
                     direction: { kind: target.kind, text: target.directionText, outcomeTarget: target.outcomeTarget, targetDate: target.targetDate },
                     plan: { stageIntent: target.stageIntent, startItem: target.startItem, actionContent: target.actionContent, doneWhen: target.doneWhen, resultWatch: target.resultWatch, startDate: target.startDate, endDate: target.endDate, timesPerWeek: target.timesPerWeek, execTime: target.execTime, sortOrder: target.sortOrder, recordMode: 'free_text', reviewDate: target.reviewDate }
                 });
-                /* 首个小 loop（执行卡）创建；进入投递系统，按当天名额决定是否今天投递 */
+                /* 首个小 loop（执行卡）创建后只进入投递系统；今天页只显示投递系统投递出来的卡 */
                 if (!currentSmallLoopFor(root, target)) {
                     target.round = 1;
                     const firstSl = makeSmallLoop(target, 1, { status: 'active', anchorDate: todayStr(), createdAt: now });
                     root.smallLoops.push(firstSl);
-                    tryEnqueueTodayPlan(root, target, firstSl);
                 }
-                const dailyItem = ensureDailyItem(root, target, target.startDate || todayStr());
-                return { ok: true, id: target.id, dailyItemId: dailyItem.id };
+                return { ok: true, id: target.id };
             });
             if (r.ok) {
                 const saved = findLoop(id);
@@ -4364,16 +4350,21 @@ const Core = (() => {
                 return { loopId: String(loop.id), loopTitle: loop.title, tier: loop.delivery.tier, smallLoopId: sl.id, seq: sl.seq, startItem: sl.startItem, actionContent: sl.actionContent, doneWhen: sl.doneWhen, execTime: sl.execTime, priority: sl.priority, sortOrder: sl.sortOrder, source: it.source, status: di ? di.status : 'pending', slStatus: sl.status, isGoal: loop.kind === 'goal' };
             }).filter(Boolean).sort(orderCmp);
             const projected = projectFuturePlans(root, 10);
+            const quotaLeft = Math.max(0, settings.dailyQuota - todayPlan.items.length);
             const activeLoops = root.loops.filter(l => l.status === 'active');
             const queue = [];
             activeLoops.forEach(loop => {
                 const sl = currentSmallLoopFor(root, loop);
                 if (!sl) return;
                 const inToday = todayPlan.items.some(it => String(it.loopId) === String(loop.id) && (String(it.smallLoopId) === String(sl.id) || (!it.smallLoopId && (Number(it.round) || 1) === sl.seq)));
-                let nextDate = inToday ? today : '';
-                if (!nextDate) { const hit = projected.find(p => p.items.some(it => String(it.loopId) === String(loop.id))); if (hit) nextDate = hit.date; }
                 const paused = loop.delivery.tier === 'paused';
-                const label = sl.status === 'awaiting_review' ? '待复盘' : (paused ? '已暂停投递' : (inToday ? '今天已投递' : (sl.status === 'active' ? (nextDate ? '预计 ' + nextDate + ' 投递' : '暂无名额，继续排队') : '已关闭')));
+                let nextDate = inToday ? today : '';
+                if (!nextDate) {
+                    /* 今天还有名额且这张卡今天可投：留在投递系统里显示待投递，由用户决定或按排程投递 */
+                    if (sl.status === 'active' && !paused && quotaLeft > 0 && cardEligibleOn(root, loop, sl, today)) nextDate = today;
+                }
+                if (!nextDate) { const hit = projected.find(p => p.items.some(it => String(it.loopId) === String(loop.id))); if (hit) nextDate = hit.date; }
+                const label = sl.status === 'awaiting_review' ? '待复盘' : (paused ? '已暂停投递' : (inToday ? '今天已投递' : (sl.status === 'active' ? (nextDate === today ? '待投递 · 今天可投' : (nextDate ? '预计 ' + nextDate + ' 投递' : '暂无名额，继续排队')) : '已关闭')));
                 queue.push({
                     loopId: String(loop.id), loopTitle: loop.title, tier: loop.delivery.tier, pace: loop.delivery.pace,
                     smallLoop: sl, smallLoopId: sl.id, seq: sl.seq, priority: sl.priority, execTime: sl.execTime, sortOrder: sl.sortOrder,
@@ -9259,12 +9250,12 @@ function renderToday() {
     }
     const start = $('td-start');
     if (start) {
-        let emptyHint = '今天暂无执行卡';
+        let emptyHtml = '<div class="empty-hint">今天暂无执行卡</div>';
         if (!q.focus && !q.loopActions.length) {
             const waiting = (Core.queryDeliveryOverview().queue || []).some(x => x.status === 'active' && x.tier !== 'paused');
-            if (waiting) emptyHint = '今天还没有投递执行卡，去「投递」安排';
+            if (waiting) emptyHtml = '<div class="empty-hint">今天还没有投递执行卡 <button type="button" class="btn btn-secondary btn-sm" data-action="td-go-delivery" style="margin-left:6px;">去投递 →</button></div>';
         }
-        start.innerHTML = q.focus ? tdFocusHtml(q.focus) : '<div class="empty-hint">' + emptyHint + '</div>';
+        start.innerHTML = q.focus ? tdFocusHtml(q.focus) : emptyHtml;
     }
 
     const pending = q.pendingItems || [];
@@ -10184,7 +10175,8 @@ function renderDelivery() {
         if (awaiting) { statusText = '待复盘'; statusCls = ' warn'; }
         else if (paused) statusText = '已暂停';
         else if (q.inToday) { statusText = '今天' + (q.execTime ? ' ' + q.execTime : ''); statusCls = ' ok'; }
-        else if (q.nextDate) { statusText = dayLabel(q.nextDate); if (q.nextDate === today) statusCls = ' ok'; }
+        else if (q.nextDate === today) { statusText = '待投递'; statusCls = ' ok'; }
+        else if (q.nextDate) { statusText = dayLabel(q.nextDate); }
         let actionBtn = '';
         if (awaiting) actionBtn = '<button type="button" class="btn btn-primary btn-sm" data-action="dlv-review" data-id="' + esc(q.loopId) + '">去复盘</button>';
         else if (q.inToday && q.status === 'active') actionBtn = '<button type="button" class="btn btn-secondary btn-sm" data-action="dlv-go-today">去今天</button>';
@@ -11063,6 +11055,7 @@ bindEvent('[data-action="dlv-skip"]', 'click', async (e, el) => {
     if (!r || !r.ok) alert((r && r.error) || '操作失败');
 });
 bindEvent('[data-action="dlv-go-today"]', 'click', () => switchTab('today'));
+bindEvent('[data-action="td-go-delivery"]', 'click', () => switchTab('delivery'));
 bindEvent('[data-action="dlv-review"]', 'click', (e, el) => { switchTab('review'); loopReviewOpen(el.dataset.id); });
 bindEvent('[data-action="dlv-config-open"]', 'click', (e, el) => dlvConfigOpen(el.dataset.id));
 bindEvent('#dlv-cfg-cancel', 'click', dlvConfigClose);
